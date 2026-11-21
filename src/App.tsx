@@ -94,10 +94,10 @@ function LegalNoticePage() {
       <div className="stack legal-notice">
         <h1 className="page-heading">Mentions légales</h1>
 
-        <section className="stack stack--sm">
-          <h2>Édition et hébergement</h2>
-          <p>Les informations d’identification de l’éditeur du site et de son hébergeur sont en cours de mise à jour.</p>
-        </section>
+        <div className="stack stack--sm">
+          <p>SIRET 131 232 266 00018</p>
+          <p>SIRET 949 241 616 00018</p>
+        </div>
 
         <section className="stack stack--sm">
           <h2>Propriété intellectuelle</h2>
@@ -134,21 +134,88 @@ function LegalNoticePage() {
   )
 }
 
-function LegalPage({ privacy = false }: { privacy?: boolean }) {
+function PrivacyPolicyPage() {
   return (
     <section className="container page-section legal-page">
-      <h1 className="page-heading">
-        {privacy ? 'Confidentialité' : 'Conditions'}
-      </h1>
+      <div className="stack legal-notice">
+        <h1 className="page-heading">Politique de confidentialité</h1>
+        <p>
+          Pixelito utilise vos données pour étudier votre demande, vous recontacter et suivre votre projet.
+          Les SIRET des deux entreprises figurent dans les <Link className="text-link" to="/mentions-legales">mentions légales</Link>.
+        </p>
+
+        <section className="stack stack--sm">
+          <h2>Données collectées</h2>
+          <p>
+            Pour envoyer une demande, vous devez indiquer votre nom, votre prénom, votre e-mail, votre téléphone
+            et répondre aux questions signalées comme obligatoires. Le formulaire transmet aussi les choix de forfait
+            et d’options associés à votre demande. Vous pouvez ajouter des images ou un lien de partage.
+          </p>
+          <p>
+            Si vous utilisez l’espace client, nous traitons aussi les données de votre compte, les échanges et les
+            fichiers que vous y déposez pour suivre votre projet. Votre mot de passe est stocké sous forme d’empreinte.
+          </p>
+        </section>
+
+        <section className="stack stack--sm">
+          <h2>Utilisation de vos données</h2>
+          <p>
+            Les informations servent à répondre à votre demande, à préparer un devis et, si vous confiez un projet
+            à Pixelito, à le réaliser. Ces traitements sont nécessaires aux démarches précontractuelles que vous
+            demandez ou à l’exécution de votre contrat. L’adresse IP peut être utilisée pour limiter les envois abusifs,
+            sur la base de l’intérêt légitime de Pixelito à protéger le site.
+          </p>
+        </section>
+
+        <section className="stack stack--sm">
+          <h2>Accès et conservation</h2>
+          <p>
+            Les demandes et leurs pièces jointes sont enregistrées dans un espace privé accessible aux personnes
+            autorisées à les traiter. Un récapitulatif peut leur être transmis par notre prestataire d’envoi d’e-mails.
+          </p>
+          <p>
+            Les demandes enregistrées ne sont pas effacées automatiquement à une date fixe. Vous pouvez en demander
+            la suppression via le formulaire de contact. Certaines données peuvent être conservées pour respecter une
+            obligation légale ou pour établir, exercer ou défendre un droit.
+          </p>
+        </section>
+
+        <section className="stack stack--sm">
+          <h2>Cookies et stockage local</h2>
+          <p>
+            Lorsque vous vous connectez à l’espace client, un cookie maintient votre session pendant sept jours au
+            maximum. Le configurateur enregistre vos choix dans votre navigateur pour vous permettre de les retrouver
+            pendant 30 jours. Vous pouvez effacer ces données depuis les réglages de votre navigateur.
+          </p>
+        </section>
+
+        <section className="stack stack--sm">
+          <h2>Vos droits</h2>
+          <p>
+            Vous pouvez demander l’accès à vos données, leur rectification ou leur effacement, ainsi que la limitation
+            du traitement. Selon le traitement, vous pouvez aussi vous y opposer ou demander la portabilité de vos données.
+          </p>
+          <p>
+            Pour exercer vos droits, utilisez le <Link className="text-link" to="/contact">formulaire de contact</Link>.
+            Vous pouvez aussi <a className="text-link" href="https://www.cnil.fr/fr/adresser-une-plainte">adresser une réclamation à la CNIL</a>.
+          </p>
+        </section>
+      </div>
+    </section>
+  )
+}
+
+function ConditionsPage() {
+  return (
+    <section className="container page-section legal-page">
+      <h1 className="page-heading">Conditions</h1>
       <div className="stack">
         <p>
           Les informations de l’éditeur et les conditions commerciales seront complétées avant
           l’ouverture des commandes.
         </p>
         <p>
-          {privacy
-            ? 'Votre prénom, votre nom, votre e-mail et votre téléphone servent à étudier votre demande et à vous recontacter. Votre message et votre choix de forfait et de fonctionnalités sont conservés dans un espace privé réservé à l’équipe du studio. Le récapitulatif de votre demande peut être transmis à l’équipe par e-mail.'
-            : 'Les références externes présentées illustrent les formats de sites. Elles ne sont pas présentées comme des réalisations ou des clients du studio.'}
+          Les références externes présentées illustrent les formats de sites. Elles ne sont pas présentées comme des réalisations ou des clients du studio.
         </p>
         <Link to="/contact">Nous contacter</Link>
       </div>
@@ -256,9 +323,9 @@ export const appRoutes = createRoutesFromElements(
       <Route path="mot-de-passe-oublie" element={<Forgot />} />
       <Route path="reinitialiser-mot-de-passe" element={<Reset />} />
       <Route path="commande/:projectId" element={<RequireAuth><Checkout /></RequireAuth>} />
-      <Route path="confidentialite" element={<LegalPage privacy />} />
+      <Route path="confidentialite" element={<PrivacyPolicyPage />} />
       <Route path="mentions-legales" element={<LegalNoticePage />} />
-      <Route path="conditions" element={<LegalPage />} />
+      <Route path="conditions" element={<ConditionsPage />} />
       <Route path="*" element={<NotFound />} />
     </Route>
     <Route element={<PortalLayout />}>
