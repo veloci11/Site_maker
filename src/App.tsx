@@ -147,13 +147,9 @@ function PrivacyPolicyPage() {
         <section className="stack stack--sm">
           <h2>Données collectées</h2>
           <p>
-            Pour envoyer une demande, vous devez indiquer votre nom, votre prénom, votre e-mail, votre téléphone
-            et répondre aux questions signalées comme obligatoires. Le formulaire transmet aussi les choix de forfait
-            et d’options associés à votre demande. Vous pouvez ajouter des images ou un lien de partage.
-          </p>
-          <p>
-            Si vous utilisez l’espace client, nous traitons aussi les données de votre compte, les échanges et les
-            fichiers que vous y déposez pour suivre votre projet. Votre mot de passe est stocké sous forme d’empreinte.
+            Quand vous envoyez une demande, nous recevons votre prénom, votre nom, votre e-mail, votre téléphone et
+            votre message. Vous pouvez aussi indiquer votre entreprise et votre activité, si vous le souhaitez.
+            Si vous envoyez votre demande depuis le configurateur, nous recevons également le forfait et les options choisis.
           </p>
         </section>
 
@@ -170,8 +166,8 @@ function PrivacyPolicyPage() {
         <section className="stack stack--sm">
           <h2>Accès et conservation</h2>
           <p>
-            Les demandes et leurs pièces jointes sont enregistrées dans un espace privé accessible aux personnes
-            autorisées à les traiter. Un récapitulatif peut leur être transmis par notre prestataire d’envoi d’e-mails.
+            L’accès aux demandes est limité aux personnes chargées de les traiter.
+            Un récapitulatif peut leur être transmis par notre prestataire d’envoi d’e-mails.
           </p>
           <p>
             Les demandes enregistrées ne sont pas effacées automatiquement à une date fixe. Vous pouvez en demander
@@ -181,11 +177,10 @@ function PrivacyPolicyPage() {
         </section>
 
         <section className="stack stack--sm">
-          <h2>Cookies et stockage local</h2>
+          <h2>Stockage dans votre navigateur</h2>
           <p>
-            Lorsque vous vous connectez à l’espace client, un cookie maintient votre session pendant sept jours au
-            maximum. Le configurateur enregistre vos choix dans votre navigateur pour vous permettre de les retrouver
-            pendant 30 jours. Vous pouvez effacer ces données depuis les réglages de votre navigateur.
+            Le configurateur enregistre vos choix dans votre navigateur pour vous permettre de les retrouver pendant
+            30 jours. Vous pouvez effacer ces données depuis les réglages de votre navigateur.
           </p>
         </section>
 
