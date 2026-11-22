@@ -23,9 +23,6 @@ test('every public route renders its actual content without JavaScript or stream
     assert.match(html, /href="\/contact"/, route);
     assert.match(html, /href="\/mentions-legales"/, route);
     if (route === '/forfaits') assert.match(html, /<a\b[^>]*href="\/options"[^>]*>Voir les fonctionnalités/);
-    if (route === '/forfaits/connecte') {
-      assert.match(html, /Services en ligne[\s\S]*id="option-booking"[\s\S]*id="option-user-accounts"[\s\S]*Votre site[\s\S]*Votre site sera traduit dans une autre langue de votre choix\./);
-    }
     if (route === '/faq') for (const faq of faqs) assert.ok(html.includes(faq.question), faq.question);
     const texturePreloads = html.match(/<link rel="preload"[^>]*grain-plasma[^>]*>/g) ?? [];
     if (route.startsWith('/forfaits/')) {
@@ -46,6 +43,31 @@ test('every public route renders its actual content without JavaScript or stream
       assert.match(html, /<noscript><p>Activez JavaScript/);
       assert.match(html, /<form[^>]*method="post"/);
     }
+  }
+});
+
+test('all public offers prioritize their main options in the configurator and public list', async () => {
+  const offers = [
+    { id: 'vitrine', slug: 'vitrine', group: 'content', title: 'Vos contenus', first: 'extra-pages', second: 'content-import' },
+    { id: 'connecte', slug: 'connecte', group: 'features', title: 'Services en ligne', first: 'booking', second: 'online-store' },
+    { id: 'immersif', slug: 'immersif-3d', group: 'content', title: '3D et contenus', first: 'extra-scene-3d', second: 'custom-3d' },
+  ];
+  const inOrder = (html, tokens, context) => {
+    let position = -1;
+    for (const token of tokens) {
+      position = html.indexOf(token, position + 1);
+      assert.ok(position >= 0, `${context}: missing or out of order: ${token}`);
+    }
+  };
+
+  for (const { id, slug, group, title, first, second } of offers) {
+    const configurator = await renderPublicPage(`/forfaits/${slug}`, defaultPricing);
+    inOrder(configurator, [`>01</span><span>${title}</span>`, `id="option-${first}"`, `id="option-${second}"`, 'id="option-additional-language"', 'Votre site sera traduit dans une autre langue de votre choix.'], slug);
+    inOrder(configurator, ['id="option-online-store"', 'id="option-online-payment"'], slug);
+
+    const list = await renderPublicPage(`/options?forfait=${id}`, defaultPricing);
+    assert.equal(list.match(/<h2 id="options-([^"]+)"/)?.[1], group, id);
+    inOrder(list, [`?option=${first}"`, `?option=${second}"`, '?option=additional-language"'], id);
   }
 });
 

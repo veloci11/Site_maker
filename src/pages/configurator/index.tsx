@@ -25,7 +25,7 @@ import {
   type OptionId,
   type Pricing,
 } from '../../../shared/catalog'
-import { changePublicOffer, getPublicOptions, prunePublicConfiguration } from '../../../shared/offer-options'
+import { changePublicOffer, getPublicOptionGroups, getPublicOptions, prunePublicConfiguration } from '../../../shared/offer-options'
 import {
   Accordion,
   AccordionContent,
@@ -56,9 +56,6 @@ import {
 import { includedGuidance, planEstimateNote } from '../../content/configurator-copy'
 import { getPlanReturnHref } from '../../lib/plan-return'
 import { useOptionReflow } from '../../components/layout/use-option-reflow'
-
-const businessGroupOrder = ['features', 'content', 'visibility', 'essentials', 'launch'] as const
-const businessServicePriority: Partial<Record<OptionId, number>> = { booking: 0, 'online-store': 1, 'online-payment': 2 }
 
 function FeatureGroupSummary({ text, hidden }: { text: string; hidden: boolean }) {
   const previousText = useRef(text)
@@ -176,26 +173,14 @@ export function ConfiguratorPage() {
   const title = custom ? 'Sur mesure' : `Site ${offer.title}`
   const totalLabel = editingId ? formatQuoteTotal(quote) : formatPublicCreationEstimate(quote)
   const monthly = quote.lines.some((line) => line.billing === 'monthly')
-  const publicBusiness = !editingId && offer.id === 'connecte'
-  const availableOptions = editingId ? [...optionDefinitions] : getPublicOptions(offer.id)
-  // Place the dependent payment choice after its toggle so the shop stays
-  // under the pointer while the row below opens or closes.
-  if (!editingId) {
-    const paymentIndex = availableOptions.findIndex(option => option.id === 'online-payment')
-    const shopIndex = availableOptions.findIndex(option => option.id === 'online-store')
-    if (paymentIndex >= 0 && shopIndex > paymentIndex) {
-      const [payment] = availableOptions.splice(paymentIndex, 1)
-      availableOptions.splice(shopIndex, 0, payment)
-    }
-  }
+  const visibleGroups = editingId
+    ? optionGroups.map(group => ({
+      ...group,
+      options: optionDefinitions.filter(option => option.group === group.id),
+    })).filter(group => group.options.length > 0)
+    : getPublicOptionGroups(offer.id)
+  const availableOptions = editingId ? optionDefinitions : visibleGroups.flatMap(group => group.options)
   const visibleOptions = editingId ? optionDefinitions : getPublicOptions(configuration)
-  const visibleGroups = optionGroups.filter((group) =>
-    visibleOptions.some((option) => option.group === group.id),
-  )
-  if (publicBusiness) {
-    visibleGroups.sort((left, right) => businessGroupOrder.indexOf(left.id) - businessGroupOrder.indexOf(right.id))
-    availableOptions.sort((left, right) => (businessServicePriority[left.id] ?? 3) - (businessServicePriority[right.id] ?? 3))
-  }
 
   // On a phone the summary is above the controls. Keep the touched row in
   // place after its new height commits, before the browser paints the result.
@@ -574,7 +559,6 @@ export function ConfiguratorPage() {
               >
                 {visibleGroups.map((group, index) => {
                   const isOpen = openGroups.includes(group.id)
-                  const options = availableOptions.filter((option) => option.group === group.id)
                   const selectedOptions = visibleOptions.filter((option) =>
                     option.group === group.id && isOptionSelected(configuration, option.id),
                   )
@@ -626,7 +610,7 @@ export function ConfiguratorPage() {
                         <div className="configurator-group__body">
                           {group.id === 'launch' ? <p className="configurator-notice">Choisissez une formule mensuelle facultative. Chaque formule remplace la précédente.</p> : null}
                           <div className="configurator-choice-list">
-                            {options.map((option) => {
+                            {group.options.map((option) => {
                               const included = isOptionIncluded(configuration, option.id)
                               const animatesVisibility = !editingId && option.id === 'online-payment'
                               const hidden = animatesVisibility && included

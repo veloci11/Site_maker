@@ -1,6 +1,6 @@
 import { lazy, Suspense, useEffect, useLayoutEffect, useRef, type ReactNode } from 'react'
 import { Navigate, useLocation, useParams, useSearchParams } from 'react-router-dom'
-import { ArrowRight, Check, ShieldCheck } from 'lucide-react'
+import { ArrowRight, ShieldCheck } from 'lucide-react'
 import {
   publicOffers,
   isPublicOffer,
@@ -8,13 +8,10 @@ import {
   getOptionDescription,
   examples,
   faqs,
-  optionGroups,
   formatOptionPrice,
-  normalizeConfiguration,
-  isOptionIncluded,
   type OfferId,
 } from '../../../shared/catalog'
-import { getPublicOptions } from '../../../shared/offer-options'
+import { getPublicOptionGroups } from '../../../shared/offer-options'
 import { PricingCard } from '../../components/layout/PricingCard'
 import { PixelitoLoading } from '../../components/layout/PixelitoLogo'
 import { MotionLink as Link, canAnimatePlanNavigation } from '../../components/layout/plan-transition'
@@ -221,48 +218,34 @@ export function OffersPage() {
 
 function OptionRows({ offerId = 'vitrine' }: { offerId?: OfferId }) {
   const pricing = usePricing()
-  const configuration = normalizeConfiguration({ offerId })
   return (
     <div className="public-option-list">
-      {optionGroups.filter(group => getPublicOptions(offerId).some(option => option.group === group.id)).map((group) => (
+      {getPublicOptionGroups(offerId).map((group) => (
         <section
           className="public-option-group"
           key={group.id}
           aria-labelledby={`options-${group.id}`}
         >
           <h2 id={`options-${group.id}`}>{group.title}</h2>
-          {getPublicOptions(offerId)
-            .filter((option) => option.group === group.id)
-            .map((option) => {
-              const included = isOptionIncluded(configuration, option.id)
-              return (
-                <div className="public-option" key={option.id}>
-                  <div>
-                    <h3>{option.title}</h3>
-                    <p>{getOptionDescription(offerId, option)}</p>
-                  </div>
-                  <div className="public-option__action">
-                    <span>
-                      {included
-                        ? 'Compris'
-                        : formatOptionPrice(option.id, pricing)}
-                    </span>
-                    {included ? (
-                      <Check size={22} aria-label="Compris dans le forfait" />
-                    ) : (
-                      <Button asChild variant="outline" size="sm">
-                        <Link
-                          aria-label={`Choisir ${option.title}`}
-                          to={`${configureHref(offerId)}?option=${option.id}`}
-                        >
-                          Choisir <ArrowRight size={16} aria-hidden="true" />
-                        </Link>
-                      </Button>
-                    )}
-                  </div>
-                </div>
-              )
-            })}
+          {group.options.map((option) => (
+            <div className="public-option" key={option.id}>
+              <div>
+                <h3>{option.title}</h3>
+                <p>{getOptionDescription(offerId, option)}</p>
+              </div>
+              <div className="public-option__action">
+                <span>{formatOptionPrice(option.id, pricing)}</span>
+                <Button asChild variant="outline" size="sm">
+                  <Link
+                    aria-label={`Choisir ${option.title}`}
+                    to={`${configureHref(offerId)}?option=${option.id}`}
+                  >
+                    Choisir <ArrowRight size={16} aria-hidden="true" />
+                  </Link>
+                </Button>
+              </div>
+            </div>
+          ))}
         </section>
       ))}
     </div>
