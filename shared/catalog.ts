@@ -396,7 +396,7 @@ export const faqs: readonly {
   {
     question: "Ai-je besoin de liens de paiement ou d’une boutique ?",
     answer:
-      "Envoyez un lien de paiement à vos clients pour qu’ils puissent régler une prestation ou une commande en ligne. Avec une boutique, ils parcourent votre catalogue, ajoutent des produits à leur panier et paient directement sur votre site. Vous pouvez y gérer jusqu’à dix produits simples.",
+      "Envoyez un lien de paiement à vos clients pour qu’ils puissent régler une prestation ou une commande en ligne. Avec une boutique, ils parcourent votre catalogue, ajoutent des produits à leur panier et paient directement sur votre site.",
     category: "Fonctionnalités",
     topics: ['livraison'],
   },
@@ -410,7 +410,7 @@ export const faqs: readonly {
   {
     question: "Peut-on prendre rendez-vous directement depuis mon site ?",
     answer:
-      "Oui. La prise de rendez-vous en ligne fait partie des fonctionnalités que vous pouvez ajouter aux trois forfaits. Vos visiteurs peuvent choisir un créneau depuis votre site. Si vous utilisez déjà un outil de réservation, dites-le-nous et nous verrons ensemble comment l’intégrer.",
+      "Oui. La prise de rendez-vous en ligne est disponible avec les trois forfaits. Si vous utilisez déjà un outil de réservation, nous voyons ensemble comment l’intégrer. L’abonnement éventuel à l’outil et les besoins sur mesure sont traités séparément.",
     category: "Fonctionnalités",
     topics: ['livraison'],
   },
@@ -488,7 +488,7 @@ export const optionDefinitions = [
   {
     id: 'booking',
     title: 'Prise de rendez-vous en ligne',
-    description: 'Laissez vos clients choisir un créneau depuis votre site. Nous configurons, intégrons et testons un outil compatible. Un simple lien de réservation peut être ajouté sans cette option. L’abonnement éventuel et les intégrations sur mesure sont traités séparément.',
+    description: 'Vos clients réservent en ligne aux horaires que vous proposez. Nous mettons en place la réservation sur votre site.',
     billing: 'once',
     group: 'features',
   },
@@ -509,7 +509,7 @@ export const optionDefinitions = [
   {
     id: 'online-store',
     title: 'Boutique en ligne',
-    description: 'Vendez directement sur votre site avec un catalogue, un panier et le paiement en ligne. Gérez jusqu’à 10 produits simples depuis votre espace. Nous précisons la livraison, les taxes et les frais de paiement au devis.',
+    description: 'Vendez directement sur votre site avec un catalogue, un panier et le paiement en ligne. Nous précisons la livraison, les taxes et les frais de paiement au devis.',
     billing: 'once',
     group: 'features',
   },
