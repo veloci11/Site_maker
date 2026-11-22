@@ -591,7 +591,10 @@ button.mobile-nav-heading { cursor:pointer; }
   .site-header { width: calc(100% - 32px); min-height: 54px; padding: 4px 8px 4px 16px; }
   .navigation-logo { width: clamp(92px, calc(100vw - 228px), 138px); }
   .wordmark { font-size: 30px; }
-  .header-login { gap: 6px; min-height: 44px; padding: 8px 12px; font-size: 13px; }
+  .header-login { position: relative; isolation: isolate; min-height: 44px; padding: 0 9px; border: 0; background: transparent; font-size: 12px; }
+  .header-login::before { content: ""; position: absolute; inset: 6px 0; z-index: -1; border-radius: inherit; background: #111; pointer-events: none; transition: background-color 120ms ease; }
+  .header-login:hover { background: transparent; }
+  .header-login:hover::before { background: #2c2c2c; }
   .header-login > svg { display: none; }
   .site-footer { flex-wrap: wrap; align-items: flex-start; gap: 20px; margin-top: 40px; padding-block: 24px; }
   .site-footer p { order: 3; width: 100%; }
@@ -627,7 +630,6 @@ button.mobile-nav-heading { cursor:pointer; }
 @media (max-width: 420px) {
   .site-header { width: calc(100% - 24px); padding-left: 16px; gap: 8px; }
   .header-actions { gap: 5px; }
-  .header-login { padding-inline: 10px; font-size: 12px; }
 }
 @media (max-width: 380px) {
   .portal-project-name { max-width: 130px; }
