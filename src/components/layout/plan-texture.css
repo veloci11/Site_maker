@@ -1,6 +1,9 @@
 /* All frames crop one width-based canvas. Height changes reveal more paint,
    without recropping the image or moving its landmarks to another corner. */
 .plan-texture {
+  --texture-master: url('/assets/textures/grain-plasma-master.webp');
+  --texture-continuation: url('/assets/textures/grain-plasma-vitrine-continuation.webp');
+  --texture-short-continuation: url('/assets/textures/grain-plasma-vitrine-continuation-top.webp');
   position:absolute;
   inset:0;
   display:block;
@@ -43,7 +46,7 @@
   z-index:-2;
   top:var(--texture-top);
   height:var(--texture-image-height);
-  background-image:url('/assets/textures/grain-plasma-master.webp'),url('/assets/textures/grain-plasma-card.webp');
+  background-image:var(--texture-master),url('/assets/textures/grain-plasma-card.webp');
   transform:scale(var(--card-scale-x,1),var(--card-scale-y,1));
 }
 .plan-texture__continuation {
@@ -56,14 +59,14 @@
   content:"";
   position:absolute;
   inset:0;
-  background-image:url('/assets/textures/grain-plasma-vitrine-continuation.webp'),url('/assets/textures/grain-plasma-vitrine-continuation-1x.webp');
+  background-image:var(--texture-continuation),url('/assets/textures/grain-plasma-vitrine-continuation-1x.webp');
   background-size:100% 100%;
   transform:scale(var(--card-scale-x,1),var(--card-scale-y,1));
 }
 :is(.pricing-card--custom,.pricing-card--immersif,.pricing-card--refonte) .plan-texture__continuation {
   height:var(--texture-image-height);
 }
-:is(.pricing-card--custom,.pricing-card--immersif,.pricing-card--refonte) .plan-texture__continuation::before { background-image:url('/assets/textures/grain-plasma-vitrine-continuation-top.webp'),url('/assets/textures/grain-plasma-vitrine-continuation-top-1x.webp'); }
+:is(.pricing-card--custom,.pricing-card--immersif,.pricing-card--refonte) .plan-texture__continuation::before { background-image:var(--texture-short-continuation),url('/assets/textures/grain-plasma-vitrine-continuation-top-1x.webp'); }
 /* Small resting previews keep the lightweight exports. Intent preloads the
    original before a plan opens; its native snapshot stays above the preview. */
 .plan-texture--preview .plan-texture__master { background-image:url('/assets/textures/grain-plasma-card.webp'); }
@@ -75,12 +78,12 @@
    on high-density screens, and before its snapshot is enlarged. Keep the
    small export underneath so a fast click never captures an empty surface. */
 @container (width > 495px) {
-  .plan-texture--preview .plan-texture__master { background-image:url('/assets/textures/grain-plasma-master.webp'),url('/assets/textures/grain-plasma-card.webp'); }
+  .plan-texture--preview .plan-texture__master { background-image:var(--texture-master),url('/assets/textures/grain-plasma-card.webp'); }
 }
 @media (min-resolution:1.5dppx) {
-  .plan-texture--preview .plan-texture__master { background-image:url('/assets/textures/grain-plasma-master.webp'),url('/assets/textures/grain-plasma-card.webp'); }
-  .plan-texture--preview .plan-texture__continuation::before { background-image:url('/assets/textures/grain-plasma-vitrine-continuation.webp'),url('/assets/textures/grain-plasma-vitrine-continuation-1x.webp'); }
-  :is(.pricing-card--custom,.pricing-card--immersif,.pricing-card--refonte) .plan-texture--preview .plan-texture__continuation::before { background-image:url('/assets/textures/grain-plasma-vitrine-continuation-top.webp'),url('/assets/textures/grain-plasma-vitrine-continuation-top-1x.webp'); }
+  .plan-texture--preview .plan-texture__master { background-image:var(--texture-master),url('/assets/textures/grain-plasma-card.webp'); }
+  .plan-texture--preview .plan-texture__continuation::before { background-image:var(--texture-continuation),url('/assets/textures/grain-plasma-vitrine-continuation-1x.webp'); }
+  :is(.pricing-card--custom,.pricing-card--immersif,.pricing-card--refonte) .plan-texture--preview .plan-texture__continuation::before { background-image:var(--texture-short-continuation),url('/assets/textures/grain-plasma-vitrine-continuation-top-1x.webp'); }
 }
 .pricing-card:is(:hover,:focus-visible) .plan-texture--preview .plan-texture__master,
 .comparison-cta:is(:hover,:focus-visible) .plan-texture--preview .plan-texture__master,
@@ -88,6 +91,13 @@
   background-image:url('/assets/textures/grain-plasma-master.webp'),url('/assets/textures/grain-plasma-card.webp');
 }
 .pricing-card--immersif .plan-texture { background:#090719; }
+@media (width <= 760px) {
+  .plan-texture--mobile-optimized,.plan-texture--preview {
+    --texture-master: url('/assets/textures/grain-plasma-master-mobile.webp');
+    --texture-continuation: url('/assets/textures/grain-plasma-vitrine-continuation-mobile.webp');
+    --texture-short-continuation: url('/assets/textures/grain-plasma-vitrine-continuation-top-mobile.webp');
+  }
+}
 .plan-texture__paint::after {
   content:"";
   position:absolute;

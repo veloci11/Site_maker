@@ -27,8 +27,13 @@ test('every public route renders its actual content without JavaScript or stream
     const texturePreloads = html.match(/<link rel="preload"[^>]*grain-plasma[^>]*>/g) ?? [];
     if (route.startsWith('/forfaits/')) {
       assert.match(html, /Continuer|Décrire mon projet/, route);
-      assert.equal(texturePreloads.length, 1, route);
-      assert.match(texturePreloads[0], /grain-plasma-master\.webp"[^>]*fetchPriority="high"/, route);
+      const master = texturePreloads.find(link => link.includes('grain-plasma-master.webp'));
+      assert.match(master ?? '', /fetchPriority="high"/, route);
+      assert.equal(texturePreloads.length, 2, route);
+      assert.ok(master.includes('media="(width &gt; 760px)"'), route);
+      const mobile = texturePreloads.find(link => link.includes('grain-plasma-master-mobile.webp'));
+      assert.match(mobile ?? '', /fetchPriority="high"/, route);
+      assert.ok(mobile.includes('media="(width &lt;= 760px)"'), route);
     } else {
       assert.equal(texturePreloads.length, 0, route);
     }

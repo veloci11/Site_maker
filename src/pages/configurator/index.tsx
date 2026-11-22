@@ -433,6 +433,7 @@ export function ConfiguratorPage() {
         <aside className="configurator-card-column" aria-label="Votre forfait et son prix">
           <SelectedPlanCard
             plan={offer}
+            optimizedMobile={!editingId && isPublicOffer(offer.id)}
             disabled={sending || stage === 'success'}
             onOfferChange={changeOffer}
           >
