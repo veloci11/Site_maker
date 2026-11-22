@@ -432,6 +432,8 @@ export const optionGroups = [
 ] as const
 export type OptionGroupId = (typeof optionGroups)[number]['id']
 const additionalLanguageDescription = 'Votre site sera traduit dans une autre langue de votre choix.'
+const extraPageDescription = 'Présentez un service, une réalisation ou une nouvelle offre sur une page dédiée. Nous la créons dans le style de votre site avec vos textes et images.'
+const interactiveModelIntegration = 'Nous intégrons votre modèle sur une page, avec des interactions simples et un chargement optimisé.'
 export const optionDefinitions = [
   {
     id: 'mobile',
@@ -471,7 +473,7 @@ export const optionDefinitions = [
   {
     id: 'user-accounts',
     title: 'Espace membres',
-    description: 'Inscription, connexion et profil simple avec un mécanisme d’authentification. Rôles complexes, abonnements et espace métier exclus ; périmètre confirmé avant devis.',
+    description: 'Proposez à vos membres un compte personnel avec inscription, connexion et profil simple. Nous confirmons le périmètre avec vous. Les rôles avancés, les abonnements et les espaces métier sont étudiés séparément.',
     billing: 'once',
     group: 'features',
   },
@@ -486,7 +488,7 @@ export const optionDefinitions = [
   {
     id: 'booking',
     title: 'Prise de rendez-vous en ligne',
-    description: 'Permettez à vos visiteurs de choisir un créneau en ligne. Configuration, intégration autorisée et tests d’un outil compatible ; un simple lien seul ne nécessite pas cette prestation. L’abonnement éventuel à l’outil reste séparé. Une réservation développée spécialement ou une connexion à une API particulière fait l’objet d’une étude distincte.',
+    description: 'Laissez vos clients choisir un créneau depuis votre site. Nous configurons, intégrons et testons un outil compatible. Un simple lien de réservation peut être ajouté sans cette option. L’abonnement éventuel et les intégrations sur mesure sont traités séparément.',
     billing: 'once',
     group: 'features',
   },
@@ -500,14 +502,14 @@ export const optionDefinitions = [
   {
     id: 'online-payment',
     title: 'Liens de paiement',
-    description: 'Encaissez directement le prix d’un produit ou d’une prestation via un lien. Nous configurons le prestataire et intégrons les liens au site. Les frais du prestataire sont précisés dans le devis.',
+    description: 'Vos clients règlent un produit ou une prestation en cliquant sur un lien. Nous configurons le service de paiement et ajoutons les liens à votre site. Les frais du prestataire sont précisés au devis.',
     billing: 'once',
     group: 'features',
   },
   {
     id: 'online-store',
-    title: 'Boutique avec panier et paiement',
-    description: 'Vos clients choisissent leurs produits et paient sur votre site. Vous disposez d’un catalogue et d’un espace pour gérer jusqu’à 10 produits simples. Nous précisons la livraison, les taxes et les frais du prestataire dans le devis.',
+    title: 'Boutique en ligne',
+    description: 'Vendez directement sur votre site avec un catalogue, un panier et le paiement en ligne. Gérez jusqu’à 10 produits simples depuis votre espace. Nous précisons la livraison, les taxes et les frais de paiement au devis.',
     billing: 'once',
     group: 'features',
   },
@@ -521,7 +523,7 @@ export const optionDefinitions = [
   {
     id: 'blog',
     title: 'Blog prêt à publier',
-    description: 'Nous installons une rubrique Blog avec son éditeur. Vous rédigez, modifiez et publiez vos articles depuis votre site.',
+    description: 'Partagez vos conseils, vos nouveautés ou vos réalisations. Nous ajoutons un blog et son éditeur pour que vous puissiez rédiger, modifier et publier vos articles vous-même.',
     billing: 'once',
     group: 'content',
   },
@@ -535,7 +537,7 @@ export const optionDefinitions = [
   {
     id: 'extra-pages',
     title: 'Ajouter une page',
-    description: 'Une page de plus dans le design de votre site, avec vos textes et images. Précisez si vous souhaitez la gérer avec le CMS ou lui ajouter d’autres fonctions pour que nous puissions les chiffrer.',
+    description: `${extraPageDescription} Nous chiffrons au besoin la gestion de cette page via votre éditeur de contenu ou l’ajout de fonctions particulières.`,
     billing: 'once',
     group: 'content',
   },
@@ -548,22 +550,22 @@ export const optionDefinitions = [
   },
   {
     id: 'content-import',
-    title: 'Reprendre mon ancien contenu',
-    description: 'Nous réintégrons les contenus de votre site existant, jusqu’à 5 pages et 15 médias que vous êtes autorisé à utiliser. Au-delà de ce volume, le complément est chiffré sur devis.',
+    title: 'Reprise de vos contenus',
+    description: 'Retrouvez vos contenus utiles sur votre nouveau site. Nous reprenons jusqu’à 5 pages et 15 médias que vous êtes autorisé à réutiliser. Nous chiffrons séparément les reprises plus importantes.',
     billing: 'once',
     group: 'content',
   },
   {
     id: 'custom-3d',
-    title: 'Créer mon modèle 3D',
-    description: 'Nous créons un modèle 3D simple avec une révision. L’intégration du modèle sur le site est une prestation distincte.',
+    title: 'Création d’un modèle 3D',
+    description: 'Donnez forme en 3D à un produit ou à un objet. Nous réalisons un modèle simple et prévoyons une révision. L’intégration sur votre site est proposée séparément.',
     billing: 'once',
     group: 'content',
   },
   {
     id: 'extra-scene-3d',
-    title: 'Ajouter un élément 3D',
-    description: 'Nous intégrons un modèle 3D fourni sur une page, avec des interactions simples et un chargement optimisé.',
+    title: 'Ajout d’un élément 3D interactif',
+    description: `Laissez vos visiteurs explorer un produit ou un objet en 3D. ${interactiveModelIntegration}`,
     billing: 'once',
     group: 'content',
   },
@@ -576,15 +578,15 @@ export const optionDefinitions = [
   },
   {
     id: 'analytics',
-    title: 'Suivre mes visites',
-    description: 'Nous configurons Google Analytics 4 ou un outil adapté à votre site pour suivre les visites et une action utile, comme l’envoi du formulaire. Les frais éventuels de l’outil sont précisés dans le devis.',
+    title: 'Statistiques de visites',
+    description: 'Voyez combien de visites reçoit votre site et suivez une action utile, comme l’envoi d’un formulaire. Nous configurons Google Analytics 4 ou un outil adapté. Les frais éventuels de l’outil sont précisés au devis.',
     billing: 'once',
     group: 'visibility',
   },
   {
     id: 'newsletter',
     title: 'Inscription à la newsletter',
-    description: 'Un formulaire de 2 champs pour que vos visiteurs s’inscrivent à votre newsletter. Nous le relions à une liste de votre outil d’envoi. L’abonnement à l’outil et les campagnes sont gérés séparément.',
+    description: 'Invitez vos visiteurs à s’inscrire pour recevoir vos nouvelles. Nous relions un formulaire à deux champs à votre liste d’envoi. L’abonnement à l’outil et les campagnes sont gérés séparément.',
     billing: 'once',
     group: 'visibility',
   },
@@ -606,21 +608,21 @@ export const optionDefinitions = [
   {
     id: 'hosting-monthly',
     title: 'Hébergement',
-    description: 'Hébergement du site, certificat SSL et surveillance de sa disponibilité. Nom de domaine et abonnements aux outils externes séparés.',
+    description: 'Gardez votre site en ligne avec l’hébergement, une connexion HTTPS et un suivi de sa disponibilité. Le nom de domaine et les éventuels abonnements à des outils externes sont à prévoir séparément.',
     billing: 'monthly',
     group: 'launch',
   },
   {
     id: 'maintenance-monthly',
     title: 'Maintenance',
-    description: 'Hébergement, mises à jour, sauvegardes et petites modifications de contenus existants.',
+    description: 'Gardez votre site à jour et confiez-nous vos petites retouches de contenu. La formule comprend l’hébergement, les mises à jour et les sauvegardes.',
     billing: 'monthly',
     group: 'launch',
   },
   {
     id: 'serenity-monthly',
     title: 'Sérénité',
-    description: 'Tous les services de Maintenance, plus 1 heure de modifications par mois et un support prioritaire.',
+    description: 'Faites évoluer votre site avec une heure de modifications par mois et un support prioritaire. La formule reprend tous les services de Maintenance.',
     billing: 'monthly',
     group: 'launch',
   },
@@ -815,9 +817,9 @@ export function withExtraPageCount(configuration: Configuration, count: number):
 }
 export function getOptionDescription(offerId: OfferId, option: (typeof optionDefinitions)[number]): string {
   if (option.id === 'extra-pages' && offerId === 'vitrine')
-    return 'Une page de plus dans le design de votre site, avec vos textes et images.'
+    return extraPageDescription
   if (option.id === 'extra-scene-3d' && offerId === 'immersif')
-    return `${option.description} Cette fonctionnalité ajoute un élément 3D supplémentaire.`
+    return `Ajoutez un élément 3D à ceux prévus dans votre forfait. ${interactiveModelIntegration}`
   return option.description
 }
 export function getOptionScope(configuration: Configuration, id: OptionId): string | null {
