@@ -125,7 +125,7 @@ test('sitemap includes canonical indexable public pages only, without invented m
   assert.match(sitemap, /^<\?xml version="1.0" encoding="UTF-8"\?>\n<urlset xmlns="http:\/\/www.sitemaps.org\/schemas\/sitemap\/0.9">/);
   const locations = Array.from(sitemap.matchAll(/<loc>(.*?)<\/loc>/g), match => match[1].replaceAll('&amp;', '&'));
   assert.equal(new Set(locations).size, locations.length);
-  assert.equal(locations.length, 9);
+  assert.equal(locations.length, 8);
   for (const location of locations) {
     const url = new URL(location);
     assert.equal(url.origin, siteOrigin);
@@ -135,7 +135,7 @@ test('sitemap includes canonical indexable public pages only, without invented m
     assert.equal(metadata.canonical, location);
   }
   assert.ok(locations.includes(`${siteOrigin}/contact`));
-  assert.doesNotMatch(sitemap, /lastmod|priority|changefreq|connexion|espace|conditions|formules|exemples\/|sur-mesure|besoin=/);
+  assert.doesNotMatch(sitemap, /lastmod|priority|changefreq|connexion|espace|conditions|formules|\/options|exemples\/|sur-mesure|besoin=/);
 });
 
 test('robots keeps public resources and noindex HTML crawlable while excluding protected APIs', () => {

@@ -1,17 +1,12 @@
-import { lazy, Suspense, useEffect, useLayoutEffect, useRef, type ReactNode } from 'react'
+import { lazy, Suspense, useEffect, useLayoutEffect, useRef } from 'react'
 import { Navigate, useLocation, useParams, useSearchParams } from 'react-router-dom'
 import { ArrowRight, ShieldCheck } from 'lucide-react'
 import {
   publicOffers,
-  isPublicOffer,
   getOffer,
-  getOptionDescription,
   examples,
   faqs,
-  formatOptionPrice,
-  type OfferId,
 } from '../../../shared/catalog'
-import { getPublicOptionGroups } from '../../../shared/offer-options'
 import { PricingCard } from '../../components/layout/PricingCard'
 import { PixelitoLoading } from '../../components/layout/PixelitoLogo'
 import { MotionLink as Link, canAnimatePlanNavigation } from '../../components/layout/plan-transition'
@@ -35,21 +30,18 @@ function Intro({
   title,
   description,
   eyebrow,
-  action,
 }: {
   title: string
   description?: string
   eyebrow?: string
-  action?: ReactNode
 }) {
   return (
-    <section className={`container page-intro public-intro${action ? ' public-intro--split' : ''}`}>
+    <section className="container page-intro public-intro">
       <div>
         {eyebrow ? <p className="eyebrow">{eyebrow}</p> : null}
         <h1 className="page-heading">{title}</h1>
         {description ? <p className="page-subtitle">{description}</p> : null}
       </div>
-      {action ? <div className="public-intro__action">{action}</div> : null}
     </section>
   )
 }
@@ -202,53 +194,12 @@ export function OffersPage() {
       <Intro
         title="Comparer les forfaits"
         description="Comparez ce que comprend chaque forfait, puis personnalisez votre site."
-        action={(
-          <Link className="text-link" to="/options" viewTransition={canAnimatePlanNavigation()}>
-            Voir les fonctionnalités <ArrowRight size={18} aria-hidden="true" />
-          </Link>
-        )}
       />
       <section className="container public-comparison" aria-label="Comparaison des forfaits">
         <OfferComparison pricing={pricing} id="forfaits-comparison" />
         <p className="pricing-estimate-note">{priceEstimateNote}</p>
       </section>
     </>
-  )
-}
-
-function OptionRows({ offerId = 'vitrine' }: { offerId?: OfferId }) {
-  const pricing = usePricing()
-  return (
-    <div className="public-option-list">
-      {getPublicOptionGroups(offerId).map((group) => (
-        <section
-          className="public-option-group"
-          key={group.id}
-          aria-labelledby={`options-${group.id}`}
-        >
-          <h2 id={`options-${group.id}`}>{group.title}</h2>
-          {group.options.map((option) => (
-            <div className="public-option" key={option.id}>
-              <div>
-                <h3>{option.title}</h3>
-                <p>{getOptionDescription(offerId, option)}</p>
-              </div>
-              <div className="public-option__action">
-                <span>{formatOptionPrice(option.id, pricing)}</span>
-                <Button asChild variant="outline" size="sm">
-                  <Link
-                    aria-label={`Choisir ${option.title}`}
-                    to={`${configureHref(offerId)}?option=${option.id}`}
-                  >
-                    Choisir <ArrowRight size={16} aria-hidden="true" />
-                  </Link>
-                </Button>
-              </div>
-            </div>
-          ))}
-        </section>
-      ))}
-    </div>
   )
 }
 
@@ -275,34 +226,6 @@ export function OfferDetailPage() {
   const { slug } = useParams()
   const offer = getOffer(slug)
   return offer ? <Navigate to={configureHref(offer.id)} replace /> : <MissingPage />
-}
-
-export function OptionsPage() {
-  const [search, setSearch] = useSearchParams()
-  const candidate = getOffer(search.get('forfait'))
-  const offer = candidate && isPublicOffer(candidate.id) ? candidate : publicOffers[0]
-  return (
-    <>
-      <Intro title="Fonctionnalités du site" description="À ajouter à votre forfait selon vos besoins." />
-      <section className="container public-options-page">
-        <div className="field">
-          <label htmlFor="options-offer">Votre forfait</label>
-          <select id="options-offer" className="input" value={offer.id} onChange={event => setSearch({ forfait: event.target.value })}>
-            {publicOffers.map(item => <option value={item.id} key={item.id}>{item.title}</option>)}
-          </select>
-        </div>
-        <OptionRows offerId={offer.id} />
-        <p className="public-reference-note">
-          La mise en production est comprise dans chaque forfait. Les offres d’hébergement et de suivi sont facultatives et mensuelles ; un seul abonnement est facturé à la fois.
-        </p>
-        <Button asChild>
-          <Link to="/forfaits" viewTransition={canAnimatePlanNavigation()}>
-            Choisir mon forfait <ArrowRight size={18} aria-hidden="true" />
-          </Link>
-        </Button>
-      </section>
-    </>
-  )
 }
 
 const exampleFilters = [

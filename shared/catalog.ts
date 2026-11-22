@@ -283,7 +283,7 @@ export const faqs: readonly {
   {
     question: "Quels frais dois-je prévoir après la création du site ?",
     answer:
-      "La mise en ligne est comprise dans les trois forfaits. Pour la suite, vous pouvez choisir une formule mensuelle facultative.",
+      "La mise en ligne est comprise dans les trois forfaits. Pour la suite, vous pouvez choisir une formule mensuelle. Le nom de domaine et les éventuels abonnements à des outils payants sont à prévoir à part.",
     monthlyPlans: true,
     category: "Budget et suivi",
     topics: ['prix', 'suivi'],
@@ -359,7 +359,7 @@ export const faqs: readonly {
   {
     question: "Comment sont définis le nombre de pages et les fonctionnalités supplémentaires ?",
     answer:
-      "Vitrine comprend jusqu’à 3 pages et Business jusqu’à 6. Pour Premium / 3D, nous définissons le nombre de pages selon les contenus, les animations et la 3D de votre projet. Le configurateur indique le tarif et le périmètre de chaque fonctionnalité. Si plusieurs petites pages partagent la même mise en page, nous pouvons les compter comme une seule lors de l’étude de votre projet.",
+      "Vitrine comprend jusqu’à 3 pages et Business jusqu’à 6. Pour Premium / 3D, le nombre de pages dépend de votre projet. Si une page supplémentaire doit être modifiable depuis votre espace de gestion ou inclure une fonction particulière, nous le précisons dans le devis. Plusieurs pages courtes qui partagent la même mise en page peuvent compter comme une seule.",
     category: "Budget et suivi",
     topics: ['prix', 'deroulement'],
   },
@@ -396,7 +396,7 @@ export const faqs: readonly {
   {
     question: "Ai-je besoin de liens de paiement ou d’une boutique ?",
     answer:
-      "Envoyez un lien de paiement à vos clients pour qu’ils puissent régler une prestation ou une commande en ligne. Avec une boutique, ils parcourent votre catalogue, ajoutent des produits à leur panier et paient directement sur votre site.",
+      "Envoyez un lien de paiement à vos clients pour qu’ils puissent régler une prestation ou une commande en ligne. Avec une boutique, ils parcourent votre catalogue, ajoutent des produits à leur panier et paient directement sur votre site. Nous précisons les frais de paiement au devis. Pour une boutique, nous y détaillons aussi la livraison et les taxes.",
     category: "Fonctionnalités",
     topics: ['livraison'],
   },
@@ -432,7 +432,6 @@ export const optionGroups = [
 ] as const
 export type OptionGroupId = (typeof optionGroups)[number]['id']
 const additionalLanguageDescription = 'Votre site sera traduit dans une autre langue de votre choix.'
-const extraPageDescription = 'Présentez un service, une réalisation ou une nouvelle offre sur une page dédiée. Nous la créons dans le style de votre site avec vos textes et images.'
 const interactiveModelIntegration = 'Nous intégrons votre modèle 3D sur une page de votre site. Vos visiteurs peuvent l’explorer sous plusieurs angles, par exemple en le faisant pivoter.'
 export const optionDefinitions = [
   {
@@ -502,14 +501,14 @@ export const optionDefinitions = [
   {
     id: 'online-payment',
     title: 'Liens de paiement',
-    description: 'Vos clients règlent un produit ou une prestation en cliquant sur un lien. Nous configurons le service de paiement et ajoutons les liens à votre site. Les frais du prestataire sont précisés au devis.',
+    description: 'Vos clients règlent une commande ou une prestation à partir d’un lien que vous leur envoyez. Nous mettons en place le service de paiement et ajoutons les liens à votre site.',
     billing: 'once',
     group: 'features',
   },
   {
     id: 'online-store',
     title: 'Boutique en ligne',
-    description: 'Vendez directement sur votre site avec un catalogue, un panier et le paiement en ligne. Nous précisons la livraison, les taxes et les frais de paiement au devis.',
+    description: 'Vos clients remplissent leur panier et paient directement sur votre site. Vous pouvez ajouter ou modifier vos produits depuis votre espace de gestion.',
     billing: 'once',
     group: 'features',
   },
@@ -537,7 +536,7 @@ export const optionDefinitions = [
   {
     id: 'extra-pages',
     title: 'Ajouter une page',
-    description: `${extraPageDescription} Nous chiffrons au besoin la gestion de cette page via votre éditeur de contenu ou l’ajout de fonctions particulières.`,
+    description: 'Présentez un service, une réalisation ou une nouvelle offre sur une page dédiée. Nous la créons dans le style de votre site avec vos textes et images.',
     billing: 'once',
     group: 'content',
   },
@@ -579,7 +578,7 @@ export const optionDefinitions = [
   {
     id: 'analytics',
     title: 'Statistiques de visites',
-    description: 'Voyez combien de visites reçoit votre site et suivez une action utile, comme l’envoi d’un formulaire. Nous configurons Google Analytics 4 ou un outil adapté. Les frais éventuels de l’outil sont précisés au devis.',
+    description: 'Voyez combien de personnes consultent votre site et suivez un résultat qui compte pour vous, comme les demandes envoyées depuis votre formulaire.',
     billing: 'once',
     group: 'visibility',
   },
@@ -608,21 +607,21 @@ export const optionDefinitions = [
   {
     id: 'hosting-monthly',
     title: 'Hébergement',
-    description: 'Gardez votre site en ligne avec l’hébergement, une connexion HTTPS et un suivi de sa disponibilité. Le nom de domaine et les éventuels abonnements à des outils externes sont à prévoir séparément.',
+    description: 'Nous hébergeons votre site, sécurisons la connexion des visiteurs et surveillons sa disponibilité.',
     billing: 'monthly',
     group: 'launch',
   },
   {
     id: 'maintenance-monthly',
     title: 'Maintenance',
-    description: 'Gardez votre site à jour et confiez-nous vos petites retouches de contenu. La formule comprend l’hébergement, les mises à jour et les sauvegardes.',
+    description: 'Nous hébergeons votre site, le tenons à jour et le sauvegardons. Vous pouvez aussi nous confier les retouches de vos textes et de vos images.',
     billing: 'monthly',
     group: 'launch',
   },
   {
     id: 'serenity-monthly',
     title: 'Sérénité',
-    description: 'Faites évoluer votre site avec une heure de modifications par mois et un support prioritaire. La formule reprend tous les services de Maintenance.',
+    description: 'Vous bénéficiez de tous les services de Maintenance, d’une heure de modifications par mois et d’un traitement prioritaire de vos demandes.',
     billing: 'monthly',
     group: 'launch',
   },
@@ -816,8 +815,6 @@ export function withExtraPageCount(configuration: Configuration, count: number):
   })
 }
 export function getOptionDescription(offerId: OfferId, option: (typeof optionDefinitions)[number]): string {
-  if (option.id === 'extra-pages' && offerId === 'vitrine')
-    return extraPageDescription
   if (option.id === 'extra-scene-3d' && offerId === 'immersif')
     return `Ajoutez un élément 3D à ceux prévus dans votre forfait. ${interactiveModelIntegration}`
   return option.description

@@ -22,7 +22,7 @@ test('every public route renders its actual content without JavaScript or stream
     assert.doesNotMatch(html, /<script\b|id="[BS]:|\$RC\(|\$RV\(/, route);
     assert.match(html, /href="\/contact"/, route);
     assert.match(html, /href="\/mentions-legales"/, route);
-    if (route === '/forfaits') assert.match(html, /<a\b[^>]*href="\/options"[^>]*>Voir les fonctionnalités/);
+    assert.doesNotMatch(html, /href="\/options(?:[?"#\/])/);
     if (route === '/faq') for (const faq of faqs) assert.ok(html.includes(faq.question), faq.question);
     const texturePreloads = html.match(/<link rel="preload"[^>]*grain-plasma[^>]*>/g) ?? [];
     if (route.startsWith('/forfaits/')) {
@@ -46,11 +46,11 @@ test('every public route renders its actual content without JavaScript or stream
   }
 });
 
-test('all public offers prioritize their main options in the configurator and public list', async () => {
+test('all public offers prioritize their main options in the configurator', async () => {
   const offers = [
-    { id: 'vitrine', slug: 'vitrine', group: 'content', title: 'Vos contenus', first: 'extra-pages', second: 'content-import' },
-    { id: 'connecte', slug: 'connecte', group: 'features', title: 'Services en ligne', first: 'booking', second: 'online-store' },
-    { id: 'immersif', slug: 'immersif-3d', group: 'content', title: '3D et contenus', first: 'extra-scene-3d', second: 'custom-3d' },
+    { slug: 'vitrine', title: 'Vos contenus', first: 'extra-pages', second: 'content-import' },
+    { slug: 'connecte', title: 'Services en ligne', first: 'booking', second: 'online-store' },
+    { slug: 'immersif-3d', title: '3D et contenus', first: 'extra-scene-3d', second: 'custom-3d' },
   ];
   const inOrder = (html, tokens, context) => {
     let position = -1;
@@ -60,14 +60,10 @@ test('all public offers prioritize their main options in the configurator and pu
     }
   };
 
-  for (const { id, slug, group, title, first, second } of offers) {
+  for (const { slug, title, first, second } of offers) {
     const configurator = await renderPublicPage(`/forfaits/${slug}`, defaultPricing);
     inOrder(configurator, [`>01</span><span>${title}</span>`, `id="option-${first}"`, `id="option-${second}"`, 'id="option-additional-language"', 'Votre site sera traduit dans une autre langue de votre choix.'], slug);
     inOrder(configurator, ['id="option-online-store"', 'id="option-online-payment"'], slug);
-
-    const list = await renderPublicPage(`/options?forfait=${id}`, defaultPricing);
-    assert.equal(list.match(/<h2 id="options-([^"]+)"/)?.[1], group, id);
-    inOrder(list, [`?option=${first}"`, `?option=${second}"`, '?option=additional-language"'], id);
   }
 });
 
@@ -154,6 +150,17 @@ test('production HTML, API prices and metadata agree; private pages never receiv
     const socialImage = await fetch(`${base}${new URL(siteSocialImage).pathname}`);
     assert.equal(socialImage.status, 200);
     assert.match(socialImage.headers.get('content-type'), /image\/png/);
+    for (const legacyRoute of ['/options', '/options/?forfait=connecte']) {
+      const response = await fetch(`${base}${legacyRoute}`, { redirect: 'manual' });
+      assert.equal(response.status, 301, legacyRoute);
+      assert.equal(response.headers.get('location'), '/#forfaits', legacyRoute);
+    }
+    const sitemap = await (await fetch(`${base}/sitemap.xml`)).text();
+    assert.ok(!sitemap.includes(`${siteOrigin}/options`));
+    const home = await (await fetch(base)).text();
+    const offerCards = home.split('id="forfaits"')[1]?.split('</section>')[0] ?? '';
+    for (const slug of ['vitrine', 'connecte', 'immersif-3d'])
+      assert.ok(offerCards.includes(`href="/forfaits/${slug}"`), slug);
     for (const route of publicPagePaths) {
       const response = await fetch(`${base}${route}`);
       const html = await response.text();

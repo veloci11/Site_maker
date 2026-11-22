@@ -314,7 +314,7 @@ export const appRoutes = createRoutesFromElements(
       <Route path="forfaits/:slug" lazy={loadForfait} />
       <Route path="formules" element={<Navigate to="/forfaits" replace />} />
       <Route path="formules/:slug" element={<LegacyOffer />} />
-      <Route path="options" lazy={loadPublicPage('OptionsPage')} />
+      <Route path="options" element={<Navigate to="/#forfaits" replace />} />
       <Route path="exemples" lazy={loadPublicPage('ExamplesPage')} />
       <Route path="exemples/:slug" lazy={loadPublicPage('ExampleDetailPage')} />
       <Route path="methode" element={<Navigate to="/#fonctionnement" replace />} />

@@ -33,11 +33,6 @@ const publicPages: Record<string, RouteSeo> = {
     'Comparez les trois forfaits Vitrine, Business et Premium / 3D : pages, gestion des contenus, référencement, statistiques et animations pour votre site internet.',
     '/forfaits',
   ),
-  '/options': page(
-    'Les fonctionnalités de votre site',
-    'Découvrez les fonctionnalités disponibles selon votre forfait de création de site internet et choisissez celles qui sont utiles à votre projet.',
-    '/options',
-  ),
   '/exemples': page(
     'Exemples de sites',
     'Explorez des références externes créditées pour comparer les formats Vitrine, Business et Premium / 3D. Elles illustrent les possibilités de votre site.',
@@ -109,7 +104,6 @@ export const publicPagePaths = [
   '/',
   '/forfaits',
   ...publicOffers.map(offer => `/forfaits/${offer.slug}`),
-  '/options',
   '/exemples',
   '/faq',
   '/contact',
@@ -146,6 +140,9 @@ export function getRouteSeo(pathname: string, search = '', pricing: Pricing = de
   if (normalized === '/methode') {
     return { ...publicPages['/'], status: 301, redirect: '/#fonctionnement' }
   }
+  if (normalized === '/options') {
+    return { ...publicPages['/'], status: 301, redirect: '/#forfaits' }
+  }
   const legacyExample = /^\/exemples\/([^/]+)$/.exec(normalized)
   if (legacyExample) {
     const example = examples.find(item => item.id === legacyExample[1])
@@ -178,7 +175,7 @@ export function getStructuredData(metadata: RouteSeo, pricing: Pricing = default
     url: `${siteOrigin}/`, inLanguage: 'fr-FR',
   }
   const page = {
-    '@type': pathname === '/faq' ? 'FAQPage' : ['/forfaits', '/exemples', '/options'].includes(pathname) ? 'CollectionPage' : pathname === '/contact' ? 'ContactPage' : 'WebPage',
+    '@type': pathname === '/faq' ? 'FAQPage' : ['/forfaits', '/exemples'].includes(pathname) ? 'CollectionPage' : pathname === '/contact' ? 'ContactPage' : 'WebPage',
     '@id': `${metadata.canonical}#webpage`, url: metadata.canonical,
     name: metadata.title, description: metadata.description, inLanguage: 'fr-FR',
     isPartOf: { '@id': website['@id'] },
