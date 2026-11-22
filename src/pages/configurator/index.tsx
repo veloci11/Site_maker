@@ -455,6 +455,7 @@ export function ConfiguratorPage() {
                       ).map((option, fallbackIndex) => {
                         const active = selectionRanks.has(option.id)
                         const index = selectionRanks.get(option.id) ?? fallbackIndex
+                        const scope = !editingId && option.id === 'content-import' ? null : getOptionScope(configuration, option.id)
                         // 1–3 left, 4–6 right; then left/right pairs below.
                         const column = index < 3 ? 1 : index < 6 ? 2 : index % 2 === 0 ? 1 : 2
                         const row = index < 3 ? index + 1 : index < 6 ? index - 2 : 4 + Math.floor((index - 6) / 2)
@@ -475,7 +476,7 @@ export function ConfiguratorPage() {
                                 <Check size={15} strokeWidth={1.6} aria-hidden="true" />
                                 <span>
                                   {selected.find(line => line.key === option.id)?.label ?? option.title}
-                                  {getOptionScope(configuration, option.id) ? <small>{getOptionScope(configuration, option.id)}</small> : null}
+                                  {scope ? <small>{scope}</small> : null}
                                 </span>
                                 <strong>
                                   {`+ ${option.id === 'extra-pages'

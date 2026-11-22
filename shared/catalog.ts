@@ -433,7 +433,7 @@ export const optionGroups = [
 export type OptionGroupId = (typeof optionGroups)[number]['id']
 const additionalLanguageDescription = 'Votre site sera traduit dans une autre langue de votre choix.'
 const extraPageDescription = 'Présentez un service, une réalisation ou une nouvelle offre sur une page dédiée. Nous la créons dans le style de votre site avec vos textes et images.'
-const interactiveModelIntegration = 'Nous intégrons votre modèle sur une page, avec des interactions simples et un chargement optimisé.'
+const interactiveModelIntegration = 'Nous intégrons votre modèle 3D sur une page de votre site. Vos visiteurs peuvent l’explorer sous plusieurs angles, par exemple en le faisant pivoter.'
 export const optionDefinitions = [
   {
     id: 'mobile',
@@ -473,7 +473,7 @@ export const optionDefinitions = [
   {
     id: 'user-accounts',
     title: 'Espace membres',
-    description: 'Proposez à vos membres un compte personnel avec inscription, connexion et profil simple. Nous confirmons le périmètre avec vous. Les rôles avancés, les abonnements et les espaces métier sont étudiés séparément.',
+    description: 'Offrez à vos membres un espace sur votre site où ils peuvent créer un compte, se connecter et accéder à leur profil.',
     billing: 'once',
     group: 'features',
   },
@@ -551,21 +551,21 @@ export const optionDefinitions = [
   {
     id: 'content-import',
     title: 'Reprise de vos contenus',
-    description: 'Retrouvez vos contenus utiles sur votre nouveau site. Nous reprenons jusqu’à 5 pages et 15 médias que vous êtes autorisé à réutiliser. Nous chiffrons séparément les reprises plus importantes.',
+    description: 'Nous voyons avec vous quels textes, images et pages de votre ancien site reprendre, puis nous les intégrons au nouveau.',
     billing: 'once',
     group: 'content',
   },
   {
     id: 'custom-3d',
     title: 'Création d’un modèle 3D',
-    description: 'Donnez forme en 3D à un produit ou à un objet. Nous réalisons un modèle simple et prévoyons une révision. L’intégration sur votre site est proposée séparément.',
+    description: 'Montrez votre produit ou votre objet en volume. Nous créons un modèle 3D à partir de vos références. Vous pouvez ensuite choisir son intégration à votre site.',
     billing: 'once',
     group: 'content',
   },
   {
     id: 'extra-scene-3d',
     title: 'Ajout d’un élément 3D interactif',
-    description: `Laissez vos visiteurs explorer un produit ou un objet en 3D. ${interactiveModelIntegration}`,
+    description: interactiveModelIntegration,
     billing: 'once',
     group: 'content',
   },
@@ -586,7 +586,7 @@ export const optionDefinitions = [
   {
     id: 'newsletter',
     title: 'Inscription à la newsletter',
-    description: 'Invitez vos visiteurs à s’inscrire pour recevoir vos nouvelles. Nous relions un formulaire à deux champs à votre liste d’envoi. L’abonnement à l’outil et les campagnes sont gérés séparément.',
+    description: 'Développez votre liste d’abonnés depuis votre site. Quand un visiteur s’inscrit, son adresse e-mail rejoint automatiquement votre liste d’envoi.',
     billing: 'once',
     group: 'visibility',
   },

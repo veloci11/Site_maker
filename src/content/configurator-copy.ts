@@ -10,7 +10,7 @@ export const includedGuidance: Record<OfferId, string> = {
   connecte:
     'Tout le forfait Vitrine est inclus dans Business, avec jusqu’à 6 pages. Un CMS vous permet de gérer vos textes et images. Le référencement local, les statistiques et la mise en place d’une adresse e-mail professionnelle sont compris.',
   immersif:
-    'Tout le forfait Business est inclus, avec des animations avancées et l’intégration interactive d’un modèle 3D fourni. Nous définissons le nombre de pages selon votre projet et reprenons jusqu’à 5 pages et 15 médias de votre ancien site.',
+    'Tout le forfait Business est inclus, avec des animations avancées et l’intégration interactive d’un modèle 3D fourni. Nous définissons le nombre de pages selon votre projet et choisissons avec vous les contenus de votre ancien site à reprendre.',
   'sur-mesure':
     'Le périmètre et les fonctions de ce dossier historique restent définis par son devis.',
 }
