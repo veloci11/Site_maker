@@ -107,7 +107,13 @@ export const offers = [
     headline: 'Votre site évolue avec votre activité.',
     description:
       'Gardez la main sur vos textes et images grâce à votre espace de gestion (CMS). Jusqu’à 6 pages personnalisées pour détailler vos services, avec référencement local de base et statistiques pour suivre les visites.',
-    features: [`Tout le forfait Vitrine inclus · ${publicPageCounts.connecte.toLowerCase()}`, 'CMS pour gérer vos textes et images', 'Référencement local et statistiques', 'Mise en place d’un e-mail professionnel'],
+    features: [
+      `Tout le forfait Vitrine inclus · ${publicPageCounts.connecte.toLowerCase()}`,
+      'CMS pour gérer vos textes et images',
+      'Statistiques de visites',
+      'Référencement local',
+      'Mise en place d’un e-mail professionnel',
+    ],
     exampleId: 'lactel',
     variant: 'connecte',
   },
@@ -487,7 +493,7 @@ export const optionDefinitions = [
   {
     id: 'booking',
     title: 'Prise de rendez-vous en ligne',
-    description: 'Vos clients réservent en ligne aux horaires que vous proposez. Nous mettons en place la réservation sur votre site.',
+    description: 'Vos clients voient les créneaux disponibles et prennent rendez-vous directement sur votre site.',
     billing: 'once',
     group: 'features',
   },
@@ -557,7 +563,7 @@ export const optionDefinitions = [
   {
     id: 'custom-3d',
     title: 'Création d’un modèle 3D',
-    description: 'Montrez votre produit ou votre objet en volume. Nous créons un modèle 3D à partir de vos références. Vous pouvez ensuite choisir son intégration à votre site.',
+    description: 'Nous créons votre modèle 3D à partir de vos références, puis nous l’intégrons à votre site selon le forfait et les options choisis.',
     billing: 'once',
     group: 'content',
   },
@@ -578,7 +584,7 @@ export const optionDefinitions = [
   {
     id: 'analytics',
     title: 'Statistiques de visites',
-    description: 'Voyez combien de personnes consultent votre site et suivez un résultat qui compte pour vous, comme les demandes envoyées depuis votre formulaire.',
+    description: 'Voyez combien de personnes visitent votre site et combien envoient une demande via votre formulaire de contact.',
     billing: 'once',
     group: 'visibility',
   },

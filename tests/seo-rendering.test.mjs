@@ -23,6 +23,7 @@ test('every public route renders its actual content without JavaScript or stream
     assert.match(html, /href="\/contact"/, route);
     assert.match(html, /href="\/mentions-legales"/, route);
     assert.doesNotMatch(html, /href="\/options(?:[?"#\/])/);
+    if (route === '/') assert.match(html, /<span>Statistiques de visites<\/span>/);
     if (route === '/faq') for (const faq of faqs) assert.ok(html.includes(faq.question), faq.question);
     const texturePreloads = html.match(/<link rel="preload"[^>]*grain-plasma[^>]*>/g) ?? [];
     if (route.startsWith('/forfaits/')) {
@@ -46,24 +47,29 @@ test('every public route renders its actual content without JavaScript or stream
   }
 });
 
-test('all public offers prioritize their main options in the configurator', async () => {
-  const offers = [
-    { slug: 'vitrine', title: 'Vos contenus', first: 'extra-pages', second: 'content-import' },
-    { slug: 'connecte', title: 'Services en ligne', first: 'booking', second: 'online-store' },
-    { slug: 'immersif-3d', title: '3D et contenus', first: 'extra-scene-3d', second: 'custom-3d' },
+test('the three configurators use the same public group and option order', async () => {
+  const groupOrder = ['Services en ligne', 'Vos contenus', 'Visibilité et outils', 'Votre site', 'Mise en ligne et suivi'];
+  const optionOrder = [
+    'booking', 'online-store', 'online-payment', 'user-accounts',
+    'extra-pages', 'content-import', 'blog', 'custom-3d', 'extra-scene-3d',
+    'analytics', 'newsletter', 'additional-language',
+    'hosting-monthly', 'maintenance-monthly', 'serenity-monthly',
   ];
-  const inOrder = (html, tokens, context) => {
-    let position = -1;
-    for (const token of tokens) {
-      position = html.indexOf(token, position + 1);
-      assert.ok(position >= 0, `${context}: missing or out of order: ${token}`);
-    }
+  const unavailable = {
+    vitrine: ['user-accounts'],
+    connecte: ['analytics'],
+    'immersif-3d': ['analytics', 'content-import'],
   };
 
-  for (const { slug, title, first, second } of offers) {
+  for (const [slug, excluded] of Object.entries(unavailable)) {
     const configurator = await renderPublicPage(`/forfaits/${slug}`, defaultPricing);
-    inOrder(configurator, [`>01</span><span>${title}</span>`, `id="option-${first}"`, `id="option-${second}"`, 'id="option-additional-language"', 'Votre site sera traduit dans une autre langue de votre choix.'], slug);
-    inOrder(configurator, ['id="option-online-store"', 'id="option-online-payment"'], slug);
+    const groups = [...configurator.matchAll(/class="configurator-group__number">\d+<\/span><span>([^<]+)/g)].map(([, title]) => title);
+    const options = [...configurator.matchAll(/id="option-([a-z0-9-]+)"/g)].map(([, id]) => id);
+    assert.deepEqual(groups, groupOrder, slug);
+    assert.deepEqual(options, optionOrder.filter(id => !excluded.includes(id)), slug);
+    assert.match(configurator, /Votre site sera traduit dans une autre langue de votre choix\./, slug);
+    assert.doesNotMatch(configurator, /href="\/faq#maintenance"|Que comprend la maintenance/, slug);
+    if (slug === 'connecte') assert.match(configurator, />Statistiques de visites<\/li>/);
   }
 });
 

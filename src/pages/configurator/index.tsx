@@ -180,7 +180,6 @@ export function ConfiguratorPage() {
     })).filter(group => group.options.length > 0)
     : getPublicOptionGroups(offer.id)
   const availableOptions = editingId ? optionDefinitions : visibleGroups.flatMap(group => group.options)
-  const visibleOptions = editingId ? optionDefinitions : getPublicOptions(configuration)
 
   // On a phone the summary is above the controls. Keep the touched row in
   // place after its new height commits, before the browser paints the result.
@@ -560,8 +559,8 @@ export function ConfiguratorPage() {
               >
                 {visibleGroups.map((group, index) => {
                   const isOpen = openGroups.includes(group.id)
-                  const selectedOptions = visibleOptions.filter((option) =>
-                    option.group === group.id && isOptionSelected(configuration, option.id),
+                  const selectedOptions = group.options.filter((option) =>
+                    isOptionSelected(configuration, option.id) && (editingId || !isOptionIncluded(configuration, option.id)),
                   )
                   return (
                     <AccordionItem value={group.id} key={group.id} className="configurator-group">
@@ -618,7 +617,6 @@ export function ConfiguratorPage() {
                               const checked = !hidden && isOptionSelected(configuration, option.id)
                               const extraPage = option.id === 'extra-pages'
                               const showQuantity = extraPage && checked
-                              const showMaintenanceHelp = !editingId && option.id === 'maintenance-monthly'
                               const quantityControl = extraPage ? (
                                 <input
                                   id="extra-page-count"
@@ -642,7 +640,7 @@ export function ConfiguratorPage() {
                                 />
                               ) : null
                               const choice = (
-                                <div key={option.id} className={`configurator-choice-item${extraPage && !editingId ? ' configurator-choice-item--quantity' : ''}${showMaintenanceHelp ? ' configurator-choice-item--help' : ''}`} data-quantity={showQuantity}>
+                                <div key={option.id} className={`configurator-choice-item${extraPage && !editingId ? ' configurator-choice-item--quantity' : ''}`} data-quantity={showQuantity}>
                                   <label
                                     className={`configurator-choice${included && !hidden ? ' configurator-choice--included' : ''}`}
                                     data-selected={checked}
@@ -666,9 +664,6 @@ export function ConfiguratorPage() {
                                       {extraPage ? <small>par page</small> : null}
                                     </span>
                                   </label>
-                                  {showMaintenanceHelp ? (
-                                    <Link className="configurator-choice__help" to="/faq#maintenance">Que comprend la maintenance ?</Link>
-                                  ) : null}
                                   {extraPage && !editingId ? (
                                     <div className="configurator-choice-quantity" data-open={showQuantity} aria-hidden={!showQuantity} inert={!showQuantity}>
                                       <div className="configurator-choice-quantity__clip">

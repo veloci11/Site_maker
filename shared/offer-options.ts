@@ -10,7 +10,6 @@ import {
   type OfferId,
   type OptionGroupId,
   type OptionId,
-  type PublicOfferId,
 } from './catalog.ts'
 
 // Keep legacy IDs in the catalogue for saved dossiers; expose only approved additions.
@@ -44,37 +43,31 @@ export function getPublicOptions(offer: OfferId | Configuration) {
   )
 }
 
-const publicGroupOrder: Record<PublicOfferId, readonly OptionGroupId[]> = {
-  vitrine: ['content', 'features', 'visibility', 'essentials', 'launch'],
-  connecte: ['features', 'content', 'visibility', 'essentials', 'launch'],
-  immersif: ['content', 'features', 'visibility', 'essentials', 'launch'],
-}
-
-const contentOptionOrder: Record<PublicOfferId, readonly OptionId[]> = {
-  vitrine: ['extra-pages', 'content-import'],
-  connecte: [],
-  immersif: ['extra-scene-3d', 'custom-3d'],
-}
+const publicGroupOrder: readonly OptionGroupId[] = ['features', 'content', 'visibility', 'essentials', 'launch']
+const publicOptionOrder: readonly OptionId[] = [
+  'booking', 'online-store', 'online-payment', 'user-accounts',
+  'extra-pages', 'content-import', 'blog', 'custom-3d', 'extra-scene-3d',
+  'analytics', 'newsletter',
+  'additional-language',
+  'hosting-monthly', 'maintenance-monthly', 'serenity-monthly',
+]
 
 export function getPublicOptionGroups(offerId: OfferId) {
   if (!isPublicOffer(offerId)) return []
 
-  const groupOrder = publicGroupOrder[offerId]
   // Keep payment directly after the shop, which can hide that row.
-  const priority: readonly OptionId[] = ['booking', 'online-store', 'online-payment', ...contentOptionOrder[offerId]]
   const rank = (id: OptionId) => {
-    const index = priority.indexOf(id)
-    return index < 0 ? priority.length : index
+    const index = publicOptionOrder.indexOf(id)
+    return index < 0 ? publicOptionOrder.length : index
   }
   const options = getPublicOptions(offerId).sort((left, right) => rank(left.id) - rank(right.id))
 
   return optionGroups.map(group => ({
     ...group,
-    title: offerId === 'immersif' && group.id === 'content' ? '3D et contenus' : group.title,
     options: options.filter(option => option.group === group.id),
   }))
     .filter(group => group.options.length > 0)
-    .sort((left, right) => groupOrder.indexOf(left.id) - groupOrder.indexOf(right.id))
+    .sort((left, right) => publicGroupOrder.indexOf(left.id) - publicGroupOrder.indexOf(right.id))
 }
 
 /** Validate new public requests; do not apply this restriction to saved projects. */
