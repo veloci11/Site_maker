@@ -352,7 +352,7 @@ test('page quantities are validated without coercion and use server pricing rath
   assert.equal(unknown.lines.find(line => line.key === 'extra-pages').amountCents, null);
 });
 
-test('capped language, CMS and import lots never expand or multiply with page quantities', () => {
+test('translation, CMS and import charges do not multiply with page quantities', () => {
   const config = withExtraPageCount(normalizeConfiguration({ offerId: 'vitrine', managedContent: true, extras: ['additional-language', 'content-import'] }), 5);
   const quote = quoteConfiguration(config);
   assert.equal(quote.totalCents, 169000);
@@ -362,12 +362,15 @@ test('capped language, CMS and import lots never expand or multiply with page qu
     assert.equal(line.amountCents, minimum);
     assert.equal(line.maximumCents, maximum);
     assert.equal(line.quantity, undefined);
-    assert.match(line.scope, /5 pages/);
-    assert.match(line.scope, /devis complémentaire/);
+    if (id !== 'additional-language') {
+      assert.match(line.scope, /5 pages/);
+      assert.match(line.scope, /devis complémentaire/);
+    }
   }
   assert.match(getOptionScope(config, 'content-import'), /15 médias/);
-  assert.match(getOptionScope(config, 'additional-language'), /Traduction et intégration par notre équipe/);
-  assert.doesNotMatch(getOptionScope(config, 'additional-language'), /devis complémentaire/, 'cards receive the compact scope');
+  const translation = 'Votre site sera traduit dans une autre langue de votre choix.';
+  assert.equal(getOptionScope(config, 'additional-language'), translation);
+  assert.equal(quote.lines.find(line => line.key === 'additional-language').scope, translation);
   for (const offerId of ['connecte', 'immersif']) {
     const base = normalizeConfiguration({ offerId });
     assert.equal(getOptionScope(base, 'managed-content'), null);
@@ -380,8 +383,7 @@ test('capped language, CMS and import lots never expand or multiply with page qu
     assert.match(cms.scope, /pages supplémentaires.*à confirmer/);
     const language = lines.find(line => line.key === 'additional-language');
     assert.equal(language.amountCents, 10000);
-    assert.match(language.scope, /jusqu’à 6 pages.*au-delà de 6 pages/);
-    assert.match(language.scope, /Traduction et intégration par notre équipe/);
+    assert.equal(language.scope, translation);
     assert.match(getOptionScope(base, 'language-en'), /5 pages/);
   }
 });

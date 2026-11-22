@@ -23,10 +23,14 @@ test('every public route renders its actual content without JavaScript or stream
     assert.match(html, /href="\/contact"/, route);
     assert.match(html, /href="\/mentions-legales"/, route);
     if (route === '/forfaits') assert.match(html, /<a\b[^>]*href="\/options"[^>]*>Voir les fonctionnalités/);
+    if (route === '/forfaits/connecte') {
+      assert.match(html, /Services en ligne[\s\S]*id="option-booking"[\s\S]*id="option-user-accounts"[\s\S]*Votre site[\s\S]*Votre site sera traduit dans une autre langue de votre choix\./);
+    }
     if (route === '/faq') for (const faq of faqs) assert.ok(html.includes(faq.question), faq.question);
     const texturePreloads = html.match(/<link rel="preload"[^>]*grain-plasma[^>]*>/g) ?? [];
     if (route.startsWith('/forfaits/')) {
       assert.match(html, /Continuer|Décrire mon projet/, route);
+      assert.match(html, /data-desktop-slices="0"/, route);
       const master = texturePreloads.find(link => link.includes('grain-plasma-master.webp'));
       assert.match(master ?? '', /fetchPriority="high"/, route);
       assert.equal(texturePreloads.length, 2, route);

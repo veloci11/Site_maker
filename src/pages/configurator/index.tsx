@@ -57,6 +57,9 @@ import { includedGuidance, planEstimateNote } from '../../content/configurator-c
 import { getPlanReturnHref } from '../../lib/plan-return'
 import { useOptionReflow } from '../../components/layout/use-option-reflow'
 
+const businessGroupOrder = ['features', 'content', 'visibility', 'essentials', 'launch'] as const
+const businessServicePriority: Partial<Record<OptionId, number>> = { booking: 0, 'online-store': 1, 'online-payment': 2 }
+
 function FeatureGroupSummary({ text, hidden }: { text: string; hidden: boolean }) {
   const previousText = useRef(text)
   useLayoutEffect(() => { if (text) previousText.current = text }, [text])
@@ -173,6 +176,7 @@ export function ConfiguratorPage() {
   const title = custom ? 'Sur mesure' : `Site ${offer.title}`
   const totalLabel = editingId ? formatQuoteTotal(quote) : formatPublicCreationEstimate(quote)
   const monthly = quote.lines.some((line) => line.billing === 'monthly')
+  const publicBusiness = !editingId && offer.id === 'connecte'
   const availableOptions = editingId ? [...optionDefinitions] : getPublicOptions(offer.id)
   // Place the dependent payment choice after its toggle so the shop stays
   // under the pointer while the row below opens or closes.
@@ -188,6 +192,10 @@ export function ConfiguratorPage() {
   const visibleGroups = optionGroups.filter((group) =>
     visibleOptions.some((option) => option.group === group.id),
   )
+  if (publicBusiness) {
+    visibleGroups.sort((left, right) => businessGroupOrder.indexOf(left.id) - businessGroupOrder.indexOf(right.id))
+    availableOptions.sort((left, right) => (businessServicePriority[left.id] ?? 3) - (businessServicePriority[right.id] ?? 3))
+  }
 
   // On a phone the summary is above the controls. Keep the touched row in
   // place after its new height commits, before the browser paints the result.
@@ -250,7 +258,7 @@ export function ConfiguratorPage() {
       resize.disconnect()
       mobile.removeEventListener('change', observeFeatureGroup)
     }
-  }, [editingId, editingLoaded, stage, hasReachedFeatures])
+  }, [editingId, editingLoaded, stage, hasReachedFeatures, offer.id])
   useEffect(() => {
     if (!routeOffer || editingId) return
     setConfiguration((current) => changePublicOffer(current, routeOffer.id))

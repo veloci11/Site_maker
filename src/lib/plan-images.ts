@@ -19,9 +19,9 @@ export function preloadPlanImages(variant: string) {
   const optimizedMobile = isPublicOffer(variant)
   const continuation = variant === 'custom' || variant === 'immersif' ? '-top' : ''
   preloadPlanMasterImage(optimizedMobile)
-  if (variant !== 'evolution' && variant !== 'refonte') {
+  if (!optimizedMobile && variant !== 'evolution' && variant !== 'refonte') {
     preload(`/assets/textures/grain-plasma-vitrine-continuation${continuation}.webp`, {
-      as: 'image', type: 'image/webp', fetchPriority: 'low', media: optimizedMobile ? desktopViewport : undefined,
+      as: 'image', type: 'image/webp', fetchPriority: 'low',
     })
   }
   if (optimizedMobile) preload(`/assets/textures/grain-plasma-vitrine-continuation${continuation}-mobile.webp`, {

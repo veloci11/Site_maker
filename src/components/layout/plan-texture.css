@@ -91,6 +91,28 @@
   background-image:url('/assets/textures/grain-plasma-master.webp'),url('/assets/textures/grain-plasma-card.webp');
 }
 .pricing-card--immersif .plan-texture { background:#090719; }
+@media (width > 760px) {
+  /* The selected Vitrine and Business cards reveal a two-part continuation.
+     Load each original-pixel slice only as the card approaches it. */
+  .plan-texture[data-desktop-slices="1"],.plan-texture[data-desktop-slices="2"] {
+    --desktop-continuation-start: url('/assets/textures/grain-plasma-continuation-desktop-start.webp');
+    --desktop-continuation-short: var(--texture-short-continuation);
+  }
+  .plan-texture[data-desktop-slices="2"] {
+    --desktop-continuation-end: url('/assets/textures/grain-plasma-continuation-desktop-end.webp');
+  }
+  .plan-texture[data-desktop-slices] .plan-texture__continuation::before {
+    background-image:var(--desktop-continuation-start,none),var(--desktop-continuation-end,none),url('/assets/textures/grain-plasma-vitrine-continuation-1x.webp');
+    background-size:100% 50%,100% 50%,100% 100%;
+    background-position:top,bottom,center;
+    background-repeat:no-repeat;
+  }
+  .pricing-card--immersif .plan-texture[data-desktop-slices] .plan-texture__continuation::before {
+    background-image:var(--desktop-continuation-short,none),url('/assets/textures/grain-plasma-vitrine-continuation-top-1x.webp');
+    background-size:100% 100%;
+    background-position:center;
+  }
+}
 @media (width <= 760px) {
   .plan-texture--mobile-optimized,.plan-texture--preview {
     --texture-master: url('/assets/textures/grain-plasma-master-mobile.webp');

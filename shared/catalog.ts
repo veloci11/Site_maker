@@ -31,7 +31,6 @@ export const EXTRA_OPTION_IDS = [
 export type ExtraOptionId = (typeof EXTRA_OPTION_IDS)[number]
 /** Technical input limit, not a commitment to deliver projects of this size. */
 export const MAX_EXTRA_PAGE_COUNT = 100
-const ADDITIONAL_LANGUAGE_PAGE_LIMIT = { vitrine: 5, connecte: 6, immersif: 6, 'sur-mesure': 5 } as const
 export type Configuration = {
   offerId: OfferId
   language: 'fr' | 'fr-en'
@@ -432,6 +431,7 @@ export const optionGroups = [
   { id: 'launch', title: 'Mise en ligne et suivi' },
 ] as const
 export type OptionGroupId = (typeof optionGroups)[number]['id']
+const additionalLanguageDescription = 'Votre site sera traduit dans une autre langue de votre choix.'
 export const optionDefinitions = [
   {
     id: 'mobile',
@@ -450,7 +450,7 @@ export const optionDefinitions = [
   {
     id: 'additional-language',
     title: 'Langue supplémentaire',
-    description: 'Nous traduisons vos textes et intégrons la langue au site, navigation comprise. Indiquez la langue souhaitée dans votre message.',
+    description: additionalLanguageDescription,
     billing: 'once',
     group: 'essentials',
   },
@@ -814,8 +814,6 @@ export function withExtraPageCount(configuration: Configuration, count: number):
   })
 }
 export function getOptionDescription(offerId: OfferId, option: (typeof optionDefinitions)[number]): string {
-  if (option.id === 'additional-language')
-    return `Jusqu’à ${ADDITIONAL_LANGUAGE_PAGE_LIMIT[offerId]} pages. ${option.description} Au-delà de ce périmètre, le complément est chiffré sur devis.`
   if (option.id === 'extra-pages' && offerId === 'vitrine')
     return 'Une page de plus dans le design de votre site, avec vos textes et images.'
   if (option.id === 'extra-scene-3d' && offerId === 'immersif')
@@ -835,7 +833,7 @@ export function getOptionScope(configuration: Configuration, id: OptionId): stri
     case 'language-en':
       return 'Une langue, jusqu’à 5 pages, traductions fournies.'
     case 'additional-language':
-      return `Une langue, jusqu’à ${ADDITIONAL_LANGUAGE_PAGE_LIMIT[configuration.offerId]} pages. Traduction et intégration par notre équipe.`
+      return additionalLanguageDescription
     case 'managed-content':
       return 'Gestion des textes et images de 5 pages maximum.'
     default:
@@ -845,9 +843,8 @@ export function getOptionScope(configuration: Configuration, id: OptionId): stri
 function optionScopeDetail(configuration: Configuration, id: OptionId): string | null {
   const scope = getOptionScope(configuration, id)
   if (!scope) return null
-  if (id === 'language-en' || id === 'additional-language') {
-    const pageLimit = id === 'language-en' ? 5 : ADDITIONAL_LANGUAGE_PAGE_LIMIT[configuration.offerId]
-    return `${scope} Un devis complémentaire est nécessaire au-delà de ${pageLimit} pages ou pour plusieurs langues.`
+  if (id === 'language-en') {
+    return `${scope} Un devis complémentaire est nécessaire au-delà de 5 pages ou pour plusieurs langues.`
   }
   if (id === 'managed-content')
     return `${scope} ${isOptionIncluded(configuration, id)

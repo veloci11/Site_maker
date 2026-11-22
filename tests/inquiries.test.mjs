@@ -233,7 +233,7 @@ test('the short public form stores optional booking and its full estimated range
   }
 });
 
-test('page quantities and capped scopes are calculated by the API, saved and included in the operator message', async t => {
+test('page quantities and translation scope are calculated by the API, saved and included in the operator message', async t => {
   const f = await fixture(t);
   const request = validInquiry('vitrine', {
     briefFormat: 'contact', brief: { message: 'Trois pages supplémentaires et une langue.' },
@@ -259,7 +259,7 @@ test('page quantities and capped scopes are calculated by the API, saved and inc
   const message = getDb().prepare('SELECT message FROM inquiries WHERE id=?').get(first.body.id).message;
   assert.match(message, /3 pages/);
   assert.match(message, /180\s€–360\s€/);
-  assert.match(message, /5 pages.*devis complémentaire/);
+  assert.match(message, /Votre site sera traduit dans une autre langue de votre choix\./);
   assert.equal((await f.post(request)).status, 200);
   assert.equal((await f.post({ ...request, configuration: { ...request.configuration, extraPageCount: 4 } })).status, 409);
   assert.deepEqual(getDb().prepare('SELECT * FROM inquiry_details WHERE inquiry_id=?').get(first.body.id), detail);
