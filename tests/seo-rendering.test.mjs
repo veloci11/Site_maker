@@ -4,7 +4,7 @@ import { mkdtempSync, rmSync, writeFileSync } from 'node:fs';
 import express from 'express';
 import { tmpdir } from 'node:os';
 import path from 'node:path';
-import { defaultPricing, faqs } from '../shared/catalog.ts';
+import { defaultPricing, faqs, getFaqAnswerItems } from '../shared/catalog.ts';
 import { getRouteSeo, getStructuredData, publicPagePaths, siteOrigin, siteSocialImage } from '../shared/seo.ts';
 import { createSeoHandlers, renderSeoDocument, safeJson } from '../server/seo.mjs';
 import { renderPublicPage } from '../dist/ssr/entry-server.js';
@@ -22,8 +22,16 @@ test('every public route renders its actual content without JavaScript or stream
     assert.doesNotMatch(html, /<script\b|id="[BS]:|\$RC\(|\$RV\(/, route);
     assert.match(html, /href="\/contact"/, route);
     assert.match(html, /href="\/mentions-legales"/, route);
+    if (route === '/forfaits') assert.match(html, /<a\b[^>]*href="\/options"[^>]*>Voir les fonctionnalités/);
     if (route === '/faq') for (const faq of faqs) assert.ok(html.includes(faq.question), faq.question);
-    if (route.startsWith('/forfaits/')) assert.match(html, /Continuer|Décrire mon projet/, route);
+    const texturePreloads = html.match(/<link rel="preload"[^>]*grain-plasma[^>]*>/g) ?? [];
+    if (route.startsWith('/forfaits/')) {
+      assert.match(html, /Continuer|Décrire mon projet/, route);
+      assert.equal(texturePreloads.length, 1, route);
+      assert.match(texturePreloads[0], /grain-plasma-master\.webp"[^>]*fetchPriority="high"/, route);
+    } else {
+      assert.equal(texturePreloads.length, 0, route);
+    }
     if (route === '/contact') {
       assert.match(html, /<fieldset[^>]*disabled=""/);
       assert.match(html, /<noscript><p>Activez JavaScript/);
@@ -36,7 +44,7 @@ test('structured data matches the shared FAQ and excludes unconfirmed business i
   const graph = getStructuredData(getRouteSeo('/faq'))['@graph'];
   const faq = graph.find(item => item['@type'] === 'FAQPage');
   assert.deepEqual(faq.mainEntity.map(item => item.name), faqs.map(item => item.question));
-  assert.deepEqual(faq.mainEntity.map(item => item.acceptedAnswer.text), faqs.map(item => [item.answer, ...(item.items ?? [])].join('\n')));
+  assert.deepEqual(faq.mainEntity.map(item => item.acceptedAnswer.text), faqs.map(item => [item.answer, ...(getFaqAnswerItems(item) ?? [])].join('\n')));
   assert.doesNotMatch(JSON.stringify(graph), /LocalBusiness|Organization|aggregateRating|reviewCount|contact@pixelito/);
   for (const route of ['/connexion', '/mentions-legales', '/espace']) assert.equal(getStructuredData(getRouteSeo(route)), null);
 });
@@ -142,12 +150,25 @@ test('production HTML, API prices and metadata agree; private pages never receiv
     pricing.currency = 'CHF';
     pricing.base.vitrine = 123400;
     pricing.base.connecte = null;
+    pricing.options['maintenance-monthly'] = 4900;
+    pricing.options['serenity-monthly'] = null;
     getDb().prepare("INSERT INTO studio_settings(key,value,updated_at) VALUES ('pricing',?,?) ON CONFLICT(key) DO UPDATE SET value=excluded.value").run(JSON.stringify(pricing), new Date().toISOString());
     const html = await (await fetch(`${base}/`)).text();
     const catalogue = await (await fetch(`${base}/api/catalogue`)).json();
     assert.deepEqual(scriptData(html, 'studio-public-data').pricing, catalogue.pricing);
     assert.match(html, /name="description" content="Votre site internet personnalisé à petit prix, à partir de 1[\s\u00a0\u202f]?234[\s\u00a0\u202f]?CHF/);
     assert.doesNotMatch(html, /<script>private-breakout<\/script>/);
+    const faqHtml = await (await fetch(`${base}/faq`)).text();
+    const faqData = scriptData(faqHtml, 'studio-structured-data')['@graph'].find(item => item['@type'] === 'FAQPage');
+    for (const text of [html, faqHtml]) {
+      assert.match(text, /Maintenance \(49\s+CHF \/ mois\)/);
+      assert.match(text, /Sérénité \(Sur devis\)/);
+    }
+    for (const item of faqs.filter(item => item.monthlyPlans)) {
+      const answer = faqData.mainEntity.find(entry => entry.name === item.question)?.acceptedAnswer.text;
+      assert.match(answer, /Maintenance \(49\s+CHF \/ mois\)/);
+      assert.match(answer, /Sérénité \(Sur devis\)/);
+    }
     pricing.base.vitrine = null;
     getDb().prepare("UPDATE studio_settings SET value=? WHERE key='pricing'").run(JSON.stringify(pricing));
     const unpriced = await (await fetch(`${base}/`)).text();

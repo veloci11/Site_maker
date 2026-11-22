@@ -123,6 +123,7 @@ function LegalNoticePage() {
             Le devis ou le contrat précise le prix, le périmètre, les livrables, la remise éventuelle du code source,
             les droits d’utilisation accordés et, le cas échéant, les droits cédés.
           </p>
+          <Link className="text-link" to="/conditions">Conditions des demandes de devis</Link>
         </section>
 
         <div className="cluster">
@@ -148,7 +149,8 @@ function PrivacyPolicyPage() {
           <h2>Données collectées</h2>
           <p>
             Quand vous envoyez une demande, nous recevons votre prénom, votre nom, votre e-mail, votre téléphone et
-            votre message. Vous pouvez aussi indiquer votre entreprise et votre activité, si vous le souhaitez.
+            votre message. L’envoi nécessite de renseigner les champs marqués comme obligatoires.
+            L’entreprise et l’activité sont facultatives.
             Si vous envoyez votre demande depuis le configurateur, nous recevons également le forfait et les options choisis.
           </p>
         </section>
@@ -156,10 +158,10 @@ function PrivacyPolicyPage() {
         <section className="stack stack--sm">
           <h2>Utilisation de vos données</h2>
           <p>
-            Les informations servent à répondre à votre demande, à préparer un devis et, si vous confiez un projet
-            à Pixelito, à le réaliser. Ces traitements sont nécessaires aux démarches précontractuelles que vous
-            demandez ou à l’exécution de votre contrat. L’adresse IP peut être utilisée pour limiter les envois abusifs,
-            sur la base de l’intérêt légitime de Pixelito à protéger le site.
+            Nous utilisons les informations du formulaire pour répondre à vos questions et assurer le suivi des échanges,
+            dans notre intérêt légitime à traiter vos demandes. Si vous demandez un devis ou signez un contrat en votre nom,
+            nous traitons les données nécessaires à la préparation du devis ou à l’exécution de ce contrat.
+            L’adresse IP sert à limiter les envois abusifs, dans notre intérêt légitime à protéger le site.
           </p>
         </section>
 
@@ -203,16 +205,22 @@ function PrivacyPolicyPage() {
 function ConditionsPage() {
   return (
     <section className="container page-section legal-page">
-      <h1 className="page-heading">Conditions</h1>
-      <div className="stack">
+      <div className="stack legal-notice">
+        <h1 className="page-heading">Conditions des demandes de devis</h1>
         <p>
-          Les informations de l’éditeur et les conditions commerciales seront complétées avant
-          l’ouverture des commandes.
+          Vous pouvez nous décrire votre projet depuis le formulaire de contact ou nous transmettre les choix faits
+          dans le configurateur. L’envoi de votre demande est gratuit et sans engagement.
         </p>
         <p>
-          Les références externes présentées illustrent les formats de sites. Elles ne sont pas présentées comme des réalisations ou des clients du studio.
+          Les montants affichés sont des estimations. Après étude du projet, le devis précise le prestataire, le prix,
+          les travaux prévus, les livrables et le calendrier. La mise en ligne est incluse dans les forfaits.
+          Le nom de domaine, l’hébergement et les éventuels abonnements à des services tiers peuvent entraîner des frais distincts.
         </p>
-        <Link to="/contact">Nous contacter</Link>
+        <div className="cluster">
+          <Link className="text-link" to="/contact">Nous contacter</Link>
+          <Link className="text-link" to="/mentions-legales">Mentions légales</Link>
+          <Link className="text-link" to="/confidentialite">Politique de confidentialité</Link>
+        </div>
       </div>
     </section>
   )

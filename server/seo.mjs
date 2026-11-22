@@ -9,7 +9,7 @@ export function escapeHtml(value) {
   return String(value).replace(/[&<>"']/g, character => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[character]);
 }
 
-export function renderSeoHead(metadata) {
+export function renderSeoHead(metadata, pricing = defaultPricing) {
   const tags = [
     `<title>${escapeHtml(metadata.title)}</title>`,
     `<meta name="description" content="${escapeHtml(metadata.description)}" />`,
@@ -33,7 +33,7 @@ export function renderSeoHead(metadata) {
       `<meta name="twitter:description" content="${escapeHtml(metadata.description)}" />`,
       `<meta name="twitter:image" content="${siteSocialImage}" />`,
       '<meta name="twitter:image:alt" content="Symbole pixelito" />',
-      `<script type="application/ld+json" id="studio-structured-data">${safeJson(getStructuredData(metadata))}</script>`,
+      `<script type="application/ld+json" id="studio-structured-data">${safeJson(getStructuredData(metadata, pricing))}</script>`,
     );
   }
   return tags.join('\n    ');
@@ -45,7 +45,7 @@ export function renderSeoDocument(template, metadata, { body, pricing, assets = 
     if (!root.test(template)) throw new Error('Missing public HTML root');
     template = template.replace(root, () => `<div id="root" data-ssr="true">${body}</div><script type="application/json" id="studio-public-data">${safeJson({ pricing })}</script>`);
   }
-  const head = renderSeoHead(metadata) + (assets ? `\n    ${assets}` : '');
+  const head = renderSeoHead(metadata, pricing) + (assets ? `\n    ${assets}` : '');
   const marker = /<!-- studio:seo:start -->[\s\S]*?<!-- studio:seo:end -->/;
   if (marker.test(template)) return template.replace(marker, () => `<!-- studio:seo:start -->\n    ${head}\n    <!-- studio:seo:end -->`);
   // HTML build tools may remove comments. Preserve scripts, styles and other head tags.

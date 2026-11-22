@@ -124,12 +124,13 @@ export function ConfiguratorPage() {
   const navigatePlan = usePlanNavigate()
   const { user, loading: authLoading } = useAuth()
   const { refresh, selectProject } = useProject()
+  const editingId = params.get('projet') || params.get('projectId')
   const [storedConfiguration, setConfiguration] = useState(() => initialConfiguration(params, slug))
   const initialPricing = useInitialPublicPricing()
   const [pricing, setPricing] = useState<Pricing>(initialPricing)
   const [pricingError, setPricingError] = useState(false)
   const [stage, setStage] = useState<'options' | 'contact' | 'success'>('options')
-  const [openGroups, setOpenGroups] = useState<string[]>(['essentials'])
+  const [openGroups, setOpenGroups] = useState<string[]>(() => editingId ? ['essentials'] : [])
   const [sending, setSending] = useState(false)
   const [error, setError] = useState('')
   const [result, setResult] = useState<InquiryResult | null>(null)
@@ -145,7 +146,6 @@ export function ConfiguratorPage() {
   const [estimateOutsideViewport, setEstimateOutsideViewport] = useState(false)
   const [hasReachedFeatures, setHasReachedFeatures] = useState(false)
   const mobileBarRef = useRef<HTMLDivElement>(null)
-  const editingId = params.get('projet') || params.get('projectId')
   const [loadedProjectKey, setLoadedProjectKey] = useState('')
   const [projectError, setProjectError] = useState('')
   const [loadAttempt, setLoadAttempt] = useState(0)
@@ -550,6 +550,7 @@ export function ConfiguratorPage() {
                   Configurez votre site.
                 </h2>
                 <p>{includedGuidance[offer.id]}</p>
+                {!editingId ? <p className="configurator-category-hint">Ouvrez les rubriques qui vous intéressent. Les fonctionnalités sont facultatives.</p> : null}
               </header>
               <Accordion
                 {...(editingId

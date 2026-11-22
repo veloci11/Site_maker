@@ -54,7 +54,7 @@ export function RouteMetadata() {
     setMeta('name', 'twitter:image', publicPage ? siteSocialImage : null)
     setMeta('name', 'twitter:image:alt', publicPage ? 'Symbole pixelito' : null)
     const previous = document.getElementById('studio-structured-data')
-    const data = getStructuredData(metadata)
+    const data = getStructuredData(metadata, pricing)
     if (data) {
       const script = previous ?? document.createElement('script')
       script.id = 'studio-structured-data'

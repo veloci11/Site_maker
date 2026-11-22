@@ -1,4 +1,4 @@
-import { defaultPricing, examples, faqs, getOffer, publicOffers, type Pricing } from './catalog.ts'
+import { defaultPricing, examples, faqs, getFaqAnswerItems, getOffer, publicOffers, type Pricing } from './catalog.ts'
 import { homeMetaDescription } from '../src/content/home-copy.ts'
 
 // A fixed, verified public origin keeps canonicals independent of request headers.
@@ -70,7 +70,7 @@ const privatePages: Record<string, string> = {
   '/admin': 'Administration',
   '/confidentialite': 'Confidentialité',
   '/mentions-legales': 'Mentions légales',
-  '/conditions': 'Conditions',
+  '/conditions': 'Conditions des demandes de devis',
 }
 
 const excludedPage = (title: string, status: 200 | 404 = 200): RouteSeo => ({
@@ -170,7 +170,7 @@ export function getRouteSeo(pathname: string, search = '', pricing: Pricing = de
 }
 
 /** Describe the site and visible pages without inventing a legal entity or reviews. */
-export function getStructuredData(metadata: RouteSeo) {
+export function getStructuredData(metadata: RouteSeo, pricing: Pricing = defaultPricing) {
   if (!metadata.canonical || metadata.robots.startsWith('noindex')) return null
   const pathname = new URL(metadata.canonical).pathname
   const website = {
@@ -184,7 +184,7 @@ export function getStructuredData(metadata: RouteSeo) {
     isPartOf: { '@id': website['@id'] },
     ...(pathname === '/faq' ? { mainEntity: faqs.map(item => ({
       '@type': 'Question', name: item.question,
-      acceptedAnswer: { '@type': 'Answer', text: [item.answer, ...(item.items ?? [])].join('\n') },
+      acceptedAnswer: { '@type': 'Answer', text: [item.answer, ...(getFaqAnswerItems(item, pricing) ?? [])].join('\n') },
     })) } : {}),
   }
   const crumbs = pathname === '/' ? [] : [

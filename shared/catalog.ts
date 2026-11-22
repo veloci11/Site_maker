@@ -276,6 +276,7 @@ export const faqs: readonly {
   question: string
   answer: string
   items?: readonly string[]
+  monthlyPlans?: true
   category: string
   topics: readonly FaqTopic[]
   anchor?: string
@@ -284,11 +285,7 @@ export const faqs: readonly {
     question: "Quels frais dois-je prévoir après la création du site ?",
     answer:
       "La mise en ligne est comprise dans les trois forfaits. Pour la suite, vous pouvez choisir une formule mensuelle facultative.",
-    items: [
-      "Hébergement à 19 €/mois comprend l’hébergement du site, le certificat SSL et la surveillance de sa disponibilité.",
-      "Maintenance à 39 €/mois comprend l’hébergement, les mises à jour, les sauvegardes et de petites modifications de contenus existants.",
-      "Sérénité à 69 €/mois comprend tous les services de Maintenance, plus une heure de modifications par mois et un support prioritaire.",
-    ],
+    monthlyPlans: true,
     category: "Budget et suivi",
     topics: ['prix', 'suivi'],
   },
@@ -378,7 +375,8 @@ export const faqs: readonly {
     anchor: 'maintenance',
     question: "Quelle différence entre Hébergement, Maintenance et Sérénité ?",
     answer:
-      "Hébergement à 19 €/mois couvre l’hébergement, le certificat SSL et la surveillance de disponibilité. Maintenance à 39 €/mois ajoute les mises à jour, les sauvegardes et de petites modifications de contenus existants. Sérénité à 69 €/mois comprend Maintenance, une heure de modifications par mois et un support prioritaire.",
+      "Les trois formules sont facultatives. Voici les tarifs et les services inclus dans chacune.",
+    monthlyPlans: true,
     category: "Budget et suivi",
     topics: ['prix', 'suivi'],
   },
@@ -977,6 +975,14 @@ export function formatOptionPrice(id: OptionId, pricing: Pricing = defaultPricin
     return `À partir de ${formatMoney(amount, pricing.currency)}`
   }
   return `${formatMoney(amount, pricing.currency)}${suffix}`
+}
+
+/** Keep the public FAQ and its structured data aligned with the catalogue. */
+export function getFaqAnswerItems(faq: (typeof faqs)[number], pricing: Pricing = defaultPricing): readonly string[] | undefined {
+  if (!faq.monthlyPlans) return faq.items
+  return optionDefinitions.filter(option => MONTHLY_PLAN_IDS.some(id => id === option.id)).map(option =>
+    `${option.title} (${formatOptionPrice(option.id, pricing)}). ${option.description}`,
+  )
 }
 export function formatMoney(amountCents: number | null | undefined, currency = 'EUR'): string {
   if (amountCents == null) return currency === 'EUR' ? '… €' : `… ${currency}`

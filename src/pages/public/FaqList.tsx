@@ -1,7 +1,8 @@
 import { useEffect, useRef, useState } from 'react'
-import type { faqs, FaqTopic } from '../../../shared/catalog'
+import { getFaqAnswerItems, type faqs, type FaqTopic } from '../../../shared/catalog'
 import { Accordion, AccordionContent, AccordionItem, AccordionTrigger } from '../../components/ui/accordion'
 import { Button } from '../../components/ui/button'
+import { useInitialPublicPricing } from '../../lib/public-pricing'
 
 const filters: readonly { id: FaqTopic | 'all'; label: string }[] = [
   { id: 'all', label: 'Tout' },
@@ -22,6 +23,7 @@ export function FaqList({
   filterable?: boolean
   anchor?: string
 }) {
+  const pricing = useInitialPublicPricing()
   const [topic, setTopic] = useState<FaqTopic | 'all'>('all')
   const [openItem, setOpenItem] = useState('')
   const linkedTrigger = useRef<HTMLButtonElement>(null)
@@ -67,6 +69,7 @@ export function FaqList({
       <Accordion id={listId} type="single" collapsible value={openItem} onValueChange={setOpenItem} className="public-faq-list">
         {visibleItems.map((item, index) => {
           const value = item.anchor ?? `${prefix}-${index}`
+          const answerItems = getFaqAnswerItems(item, pricing)
           return (
             <AccordionItem id={item.anchor} key={item.question} value={value}>
               <AccordionTrigger ref={item.anchor && item.anchor === linkedAnchor ? linkedTrigger : undefined}>
@@ -75,9 +78,9 @@ export function FaqList({
               <AccordionContent forceMount aria-hidden={openItem !== value} inert={openItem !== value}>
                 <div className="public-faq-answer">
                   <p>{item.answer}</p>
-                  {item.items ? (
+                  {answerItems ? (
                     <ul>
-                      {item.items.map((text) => <li key={text}>{text}</li>)}
+                      {answerItems.map((text) => <li key={text}>{text}</li>)}
                     </ul>
                   ) : null}
                 </div>

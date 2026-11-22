@@ -113,7 +113,7 @@ test('the marked template retains app resources and removes previous route metad
   assert.equal((rendered.match(/rel="canonical"/g) ?? []).length, 1);
   assert.ok(rendered.includes('Questions fréquentes · pixelito'));
   assert.ok(rendered.includes('<script type="module" src="/src/main.tsx"></script>'));
-  assert.ok(rendered.includes('/assets/textures/grain-plasma-card.webp'));
+  assert.doesNotMatch(rendered, /rel="preload"[^>]*grain-plasma/);
   assert.doesNotMatch(rendered, /Sans compte/);
   const privateRendered = renderSeoDocument(rendered, getRouteSeo('/connexion'));
   assert.doesNotMatch(privateRendered, /rel="canonical"|property="og:|name="twitter:/);

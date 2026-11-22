@@ -205,6 +205,11 @@ export function OffersPage() {
       <Intro
         title="Comparer les forfaits"
         description="Comparez ce que comprend chaque forfait, puis personnalisez votre site."
+        action={(
+          <Link className="text-link" to="/options" viewTransition={canAnimatePlanNavigation()}>
+            Voir les fonctionnalités <ArrowRight size={18} aria-hidden="true" />
+          </Link>
+        )}
       />
       <section className="container public-comparison" aria-label="Comparaison des forfaits">
         <OfferComparison pricing={pricing} id="forfaits-comparison" />

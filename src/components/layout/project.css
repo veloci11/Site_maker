@@ -128,6 +128,7 @@
 .configurator-section-heading h2 { font-size:clamp(29px,3vw,40px); font-weight:500; line-height:1.12; letter-spacing:-.045em; margin:0 0 12px; }
 .configurator-section-heading h2:focus,.configurator-success h2:focus { outline:none; }
 .configurator-section-heading p { font-size:15px; color:#625a6c; }
+.configurator-category-hint { margin-top:8px; }
 .configurator-groups { border-top:1px solid #dbd4e0; }
 .configurator-group { border-bottom:1px solid #dbd4e0; }
 .configurator-group > .accordion-heading > .accordion-trigger { padding:22px 0; gap:12px; font-size:17px; font-weight:500; text-align:left; letter-spacing:-.02em; }
