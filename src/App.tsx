@@ -94,6 +94,20 @@ function LegalNoticePage() {
       <div className="stack legal-notice">
         <h1 className="page-heading">Mentions légales</h1>
 
+        <section className="stack stack--sm">
+          <h2>Devis et livrables</h2>
+          <p>
+            Les prestations présentées sous le nom Pixelito sont proposées par deux entrepreneurs individuels.
+            Pour chaque projet, le devis identifie l’entrepreneur qui s’engage auprès du client et émet la facture.
+          </p>
+          <p>
+            Les prix et estimations affichés sont indicatifs. La demande de devis est sans engagement.
+            Le devis ou le contrat précise le prix, le périmètre, les livrables, la remise éventuelle du code source,
+            les droits d’utilisation accordés et, le cas échéant, les droits cédés.
+          </p>
+          <Link className="text-link" to="/conditions">Conditions des demandes de devis</Link>
+        </section>
+
         <div className="stack stack--sm">
           <p>SIRET 131 232 266 00018</p>
           <p>SIRET 949 241 616 00018</p>
@@ -110,20 +124,6 @@ function LegalNoticePage() {
             Les bibliothèques, polices, images et autres éléments de tiers restent soumis à leurs licences et aux droits
             de leurs titulaires. Les références externes de la galerie illustrent les formats de sites et leurs usages.
           </p>
-        </section>
-
-        <section className="stack stack--sm">
-          <h2>Devis et livrables</h2>
-          <p>
-            Les prestations présentées sous le nom Pixelito sont proposées par deux entrepreneurs individuels.
-            Pour chaque projet, le devis identifie l’entrepreneur qui s’engage auprès du client et émet la facture.
-          </p>
-          <p>
-            Les prix et estimations affichés sont indicatifs. La demande de devis est sans engagement.
-            Le devis ou le contrat précise le prix, le périmètre, les livrables, la remise éventuelle du code source,
-            les droits d’utilisation accordés et, le cas échéant, les droits cédés.
-          </p>
-          <Link className="text-link" to="/conditions">Conditions des demandes de devis</Link>
         </section>
 
         <div className="cluster">
