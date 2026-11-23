@@ -11,7 +11,7 @@ type ComparisonRow = { title: string; values: readonly ComparisonStatus[]; hint:
 const comparisonCheckStops = {
   vitrine: ['#104dc3', '#673b79', '#ca3c2b'],
   connecte: ['#e65592', '#843b87', '#137b73'],
-  immersif: ['#e94606', '#a53963', '#3554da'],
+  immersif: ['#df312f', '#c62539', '#9c2348'],
 } as const satisfies Record<PublicOfferId, readonly [string, string, string]>
 
 const comparisonSections: readonly { title: string; rows: readonly ComparisonRow[] }[] = [

@@ -49,13 +49,13 @@ function Intro({
 export function HomePage() {
   const pricing = usePricing()
   const location = useLocation()
-  const { hash } = location
   useEffect(() => {
+    const { hash } = location
     if (hash && !didRestorePlanScroll(location))
       document
         .getElementById(hash.slice(1))
         ?.scrollIntoView({ behavior: 'instant', block: 'start' })
-  }, [hash])
+  }, [location])
   const homeFaqs = faqs.slice(0, 3)
   return (
     <>

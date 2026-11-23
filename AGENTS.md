@@ -6,7 +6,13 @@ Présenter quatre points par carte et reprendre le même résumé dans le config
 
 ## Filtres et flèches de la galerie — 23 novembre 2026
 
-Le dégradé identifie le filtre actif et le soulignement indique le focus clavier. Garder les filtres seuls au-dessus des cartes. La flèche du titre de chaque site reprend le mouvement de « Nous contacter » au survol.
+Le dégradé identifie le filtre actif et le soulignement indique le focus clavier. Garder les filtres seuls au-dessus des cartes. Le filtre « Tous » inactif reprend le lavande de la FAQ au survol et au focus. Décaler la flèche de la galerie de 16 px vers l’intérieur et jouer son mouvement depuis tout le lien, titre compris.
+
+## Ancres et flèches des boutons — 23 novembre 2026
+
+Chaque navigation vers une section de l’accueil déclenche le défilement, même quand l’ancre est déjà dans l’adresse. Garder la restauration de position au retour d’un forfait. Faire partager aux flèches des boutons noirs, à celle du menu mobile et à celles de la galerie le glissement de 2 px de « Nous contacter », avec la préférence de mouvement réduit. La coche Premium / 3D reste dans les tons rouges pour se distinguer de Vitrine.
+
+Ajouter chaque nouvelle remarque à la liste dans `docs/SUIVI_DEMANDES.md` et cocher après vérification en ligne.
 
 ## Classement des exemples par usage — 17 novembre 2026
 

@@ -201,7 +201,7 @@
 .public-example-tile { display: block; min-width: 0; }
 .public-example-tile__image { overflow: hidden; border: 1px solid var(--border); border-radius: 12px; background: var(--paper); }
 .public-example-tile img { width: 100%; aspect-ratio: 1.5; object-fit: cover; object-position: top center; }
-.public-example-tile__title { display: flex; justify-content: space-between; gap: 24px; align-items: center; padding-top: 16px; }
+.public-example-tile__title { display: flex; justify-content: space-between; gap: 24px; align-items: center; padding-top: 16px; padding-inline-end: 16px; }
 .public-example-tile__title h2 { font-size: 26px; }
 .public-example-tile__title > svg { flex-shrink: 0; }
 .public-example-tile > p { margin-top: 6px; color: var(--muted-foreground); font-size: 14px; }
@@ -209,7 +209,8 @@
 .public-faq-page { max-width: 1120px; padding-top: 12px; }
 .public-faq-filters { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 24px; }
 .public-faq-filters > .button { min-height: 44px; }
-.public-faq-filters > .button--outline:is(:hover, :focus-visible) { background: var(--lavender); border-color: #9784c0; color: #322453; }
+.public-faq-filters > .button--outline:is(:hover, :focus-visible),
+.public-gallery-filters > button:not(.public-gallery-filter)[aria-pressed="false"]:is(:hover, :focus-visible) { background: var(--lavender); border-color: #9784c0; color: #322453; }
 .public-faq-contact { display: flex; flex-direction: column; align-items: center; gap: 16px; padding-top: 44px; }
 .public-faq-contact > p { color: var(--muted-foreground); }
 .public-contact-page { display: grid; grid-template-columns: minmax(0,.85fr) minmax(0,1fr); gap: 80px; padding-top: 24px; }
@@ -310,7 +311,6 @@
 .public-examples-page { padding-top: 28px; }
 .public-gallery-filters { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; padding-bottom: 24px; margin-bottom: 32px; border-bottom: 1px solid var(--border); }
 .public-gallery-filters > button { min-height: 44px; padding: 10px 18px; border: 1px solid var(--border); border-radius: 999px; background: var(--background); color: var(--muted-foreground); font-size: 13px; transition: color 140ms, background-color 140ms, border-color 140ms; }
-.public-gallery-filters > button:not(.public-gallery-filter):hover { background: var(--muted); color: var(--foreground); }
 .public-gallery-filters > button[aria-pressed="true"] { border-color: var(--foreground); background: var(--foreground); color: var(--background); }
 .public-gallery-filters > .public-gallery-filter[aria-pressed="true"] { border-color: transparent; background-clip: padding-box; }
 .public-gallery-filters > button:focus-visible { outline: none; text-decoration: underline; text-decoration-thickness: 2px; text-underline-offset: 4px; }
