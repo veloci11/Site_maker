@@ -109,8 +109,9 @@ function LegalNoticePage() {
         </section>
 
         <div className="stack stack--sm">
-          <p>SIRET 131 232 266 00018</p>
-          <p>SIRET 949 241 616 00018</p>
+          <p><strong>Mathis Gil</strong> · SIRET 131 232 266 00018</p>
+          <p><strong>Raphaël Ferreira</strong> · SIRET 949 241 616 00018</p>
+          <p><a className="text-link" href="mailto:contact@pixelito.dev">contact@pixelito.dev</a></p>
         </div>
 
         <section className="stack stack--sm">
