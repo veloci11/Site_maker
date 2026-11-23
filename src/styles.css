@@ -294,9 +294,11 @@ html:has(.public-shell .configurator-page) { scroll-padding-top: calc(24px + env
 .nav-link:hover, .nav-link.is-active { color: #080808; }
 .nav-link:hover::after, .nav-link.is-active::after { transform: scaleX(1); }
 .header-actions { display: flex; align-items: center; gap: 10px; }
-.header-login { display: inline-flex; align-items: center; justify-content: center; gap: 9px; min-height: 42px; padding: 10px 16px; border: 1px solid #111; border-radius: 999px; background: #111; color: #fff; font-size: 14px; line-height: 1.3; white-space: nowrap; transition: background-color 120ms ease, border-color 120ms ease; }
-.header-login > svg { transition: transform 220ms ease; }
-.header-login:hover { color: #fff; background: #2c2c2c; border-color: #2c2c2c; }
+.header-login { display: inline-flex; align-items: center; justify-content: center; gap: 9px; min-height: 42px; padding: 10px 16px; border: 1px solid #111; border-radius: 999px; background: #111; color: #fff; font-size: 14px; line-height: 1.3; white-space: nowrap; }
+.header-login, .home-hero__actions > .button--primary { transition: background-color 120ms ease, border-color 120ms ease; }
+.header-login > svg, .home-hero__actions > .button--primary > svg { transition: transform 220ms ease; }
+.header-login:hover, .home-hero__actions > .button--primary:hover { color: #fff; background: #2c2c2c; border-color: #2c2c2c; }
+.header-login:hover > svg, .home-hero__actions > .button--primary:hover > svg { transform: translateX(2px); }
 .header-login:focus-visible { outline: 3px solid var(--ring); outline-offset: 3px; }
 .public-offers-menu .public-offer-link {
   position: relative;
@@ -331,7 +333,6 @@ html:has(.public-shell .configurator-page) { scroll-padding-top: calc(24px + env
 .public-offers-menu .dropdown-item > svg { color: #77717d; }
 .public-offers-menu .public-offer-link:is(:hover, :focus-visible, [data-highlighted]) > svg { color: inherit; }
 .public-offers-menu .dropdown-item[aria-current="page"] { background: var(--muted); }
-.header-login:hover > svg { transform: translateX(2px); }
 .mobile-menu-button { display: none; }
 .public-main { min-height: calc(100svh - var(--public-header-height)); }
 .site-footer { display: flex; align-items: center; justify-content: space-between; gap: 32px; margin-top: 64px; padding-block: 28px; border-top: 1px solid var(--border); }

@@ -1,6 +1,6 @@
 import { useLayoutEffect, useRef, useState, type ReactNode } from 'react'
 import { Check, ChevronDown } from 'lucide-react'
-import { publicOffers, publicPageCounts, type Pricing } from '../../../shared/catalog'
+import { publicOffers, publicPageCounts, type Pricing, type PublicOfferId } from '../../../shared/catalog'
 import { MotionLink as Link, canAnimatePlanNavigation, usePlanTransition } from '../../components/layout/plan-transition'
 import { configureHref, startingPrice } from './pricing'
 import { preloadPlanImages } from '../../lib/plan-images'
@@ -8,6 +8,12 @@ import { PlanTexture } from '../../components/layout/PlanTexture'
 
 type ComparisonStatus = 'included' | 'absent' | (typeof publicPageCounts)[keyof typeof publicPageCounts]
 type ComparisonRow = { title: string; values: readonly ComparisonStatus[]; hint: string }
+const comparisonCheckStops = {
+  vitrine: ['#104dc3', '#673b79', '#ca3c2b'],
+  connecte: ['#e65592', '#843b87', '#137b73'],
+  immersif: ['#e94606', '#a53963', '#3554da'],
+} as const satisfies Record<PublicOfferId, readonly [string, string, string]>
+
 const comparisonSections: readonly { title: string; rows: readonly ComparisonRow[] }[] = [
   {
     title: 'Inclus dès Vitrine',
@@ -101,7 +107,7 @@ export function OfferComparison({ pricing, id }: { pricing: Pricing; id: string 
   const [details, setDetails] = useState(false)
   const scrollRef = useRef<HTMLDivElement>(null)
   const mobileFrameRef = useRef<HTMLDivElement>(null)
-  const checkGradientId = `${id}-check-gradient`
+  const checkGradientId = (offerId: PublicOfferId) => `${id}-check-gradient-${offerId}`
 
   useLayoutEffect(() => {
     const frame = mobileFrameRef.current
@@ -249,14 +255,16 @@ export function OfferComparison({ pricing, id }: { pricing: Pricing; id: string 
     <div className="offer-comparison" data-details-open={details}>
       <svg className="public-sr-only" width="0" height="0" aria-hidden="true" focusable="false">
         <defs>
-          {/* Slightly deeper logo hues keep the narrow strokes legible on white. */}
-          <linearGradient id={checkGradientId} x1="0%" y1="50%" x2="100%" y2="50%">
-            <stop offset="0%" stopColor="#cd559f" />
-            <stop offset="25%" stopColor="#a665bb" />
-            <stop offset="50%" stopColor="#6977c9" />
-            <stop offset="75%" stopColor="#3f87b6" />
-            <stop offset="100%" stopColor="#1885a4" />
-          </linearGradient>
+          {publicOffers.map(({ id: offerId }) => {
+            const [start, middle, end] = comparisonCheckStops[offerId]
+            return (
+              <linearGradient key={offerId} id={checkGradientId(offerId)} x1="0%" y1="50%" x2="100%" y2="50%">
+                <stop offset="0%" stopColor={start} />
+                <stop offset="50%" stopColor={middle} />
+                <stop offset="100%" stopColor={end} />
+              </linearGradient>
+            )
+          })}
         </defs>
       </svg>
       <div
@@ -297,9 +305,9 @@ export function OfferComparison({ pricing, id }: { pricing: Pricing; id: string 
                       <span className="comparison-row-hint">{row.hint}</span>
                     </ComparisonReveal>
                   </th>
-                  {row.values.map((value, index) => (
-                    <td key={publicOffers[index].id}>
-                      <ComparisonCell status={value} checkGradientId={checkGradientId} />
+                  {publicOffers.map((offer, index) => (
+                    <td key={offer.id}>
+                      <ComparisonCell status={row.values[index]} checkGradientId={checkGradientId(offer.id)} />
                     </td>
                   ))}
                 </tr>
@@ -346,7 +354,7 @@ export function OfferComparison({ pricing, id }: { pricing: Pricing; id: string 
                   <tr className="comparison-mobile__values">
                     {publicOffers.map((offer, position) => (
                       <td key={offer.id} headers={`${featureId} ${id}-mobile-offer-${offer.id}`}>
-                        <ComparisonCell status={row.values[position]} checkGradientId={checkGradientId} />
+                        <ComparisonCell status={row.values[position]} checkGradientId={checkGradientId(offer.id)} />
                       </td>
                     ))}
                   </tr>
