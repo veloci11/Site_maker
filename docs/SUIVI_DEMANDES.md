@@ -1,3 +1,27 @@
+# Retouches de l’accueil, de la galerie et des boutons (23 novembre 2026)
+
+- [x] Galerie. Le filtre « Tous » reprend le lavande de la FAQ au survol.
+- [x] Comparatif. Les coches Premium / 3D utilisent un dégradé rouge.
+- [x] Accueil. « Les étapes du projet » redescend après une remontée suivie d’un nouveau clic, sur ordinateur et mobile.
+- [x] Galerie. Survoler le nom du site fait glisser sa flèche.
+- [x] Galerie. La flèche est rentrée de 16 px dans la carte.
+- [x] Forfaits. La flèche de « Continuer » est animée dans les trois configurateurs sur ordinateur et mobile.
+- [x] FAQ. La flèche de « Nous contacter » reprend le mouvement de la navigation.
+- [x] Autres boutons noirs avec flèche. Le bouton primaire utilise le mouvement partagé, appliqué aussi à « Nous contacter » dans le menu mobile.
+
+Publié sur gilmathis.com dans `a8f63ff`. Les 319 tests passent.
+
+### Retouches précédentes recontrôlées en ligne
+
+- [x] Accueil. Trois cartes avec quatre points chacune, « Tout le forfait Business inclus » sur Premium / 3D et les statistiques de visites visibles sur Business.
+- [x] Accueil. Sections Sécurité et RGPD centrées, logo de navigation de 140 px sur ordinateur et flèche de « Choisir mon forfait » animée.
+- [x] Comparatif. Coches de Vitrine et Business aux couleurs prévues, avec les trois colonnes sur mobile.
+- [x] Configurateur. « Services en ligne » en tête des trois forfaits. Téléphone facultatif dans la demande et dans Contact. Bouton « Changer » translucide sur mobile et retour centré depuis Business.
+- [x] Galerie. Filtres sans contour noir, phrase et compteur retirés. Quatre résultats pour Business et neuf pour « Tous ».
+- [x] FAQ et démo. Filtres Prix, Déroulement, Livraison et Suivi actifs, réponse Maintenance accessible directement et ancienne démo introuvable.
+- [x] Mentions légales. « Devis et livrables » précède les deux SIRET.
+- [x] Ancienne page Options. Redirection vers les trois forfaits de l’accueil.
+
 # Rose à gauche dans le logo — 20 novembre 2026
 
 Publié sur gilmathis.com dans `a8ed988a2899`. Le logo et ses icônes inversent les cinq couleurs de la bande centrale, avec le rose à gauche et le bleu cyan à droite. Vérifié en HTTPS sur ordinateur et en émulation mobile. Les 317 tests passent.
