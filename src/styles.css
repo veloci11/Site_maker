@@ -253,7 +253,7 @@ html:has(.public-shell .configurator-page) { scroll-padding-top: calc(24px + env
 .public-shell:has(.configurator-page) .public-header-wrap { position: relative; }
 .site-header { position: relative; z-index: 2; display: flex; align-items: center; justify-content: space-between; gap: 20px; width: min(1280px, calc(100% - 64px)); min-height: 64px; margin-inline: auto; padding: 8px 12px 8px 24px; border: 1px solid rgb(232 230 227 / .7); border-radius: 999px; background: #fff; pointer-events: auto; }
 .wordmark { display: inline-flex; align-items: center; width: fit-content; color: #080808; font-size: 32px; font-weight: 600; letter-spacing: -.065em; line-height: 1.1; }
-.navigation-logo { flex: none; width: 168px; height: 44px; }
+.navigation-logo { flex: none; width: 140px; height: 44px; }
 .pixelito-logo-art { display: inline-flex; align-items: center; gap: 3.4722222%; width: 168px; max-width: 100%; aspect-ratio: 1152 / 248; }
 .pixelito-logo-art img { display: block; flex: none; height: auto; }
 .pixelito-symbol { position: relative; display: block; flex: none; width: 19.7916667%; aspect-ratio: 228 / 217; }

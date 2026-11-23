@@ -41,11 +41,11 @@ const comparisonSections: readonly { title: string; rows: readonly ComparisonRow
   },
 ]
 
-function ComparisonCell({ status }: { status: ComparisonStatus }) {
+function ComparisonCell({ status, checkGradientId }: { status: ComparisonStatus; checkGradientId: string }) {
   if (status === 'included')
     return (
       <span className="comparison-included">
-        <Check size={19} strokeWidth={1.8} aria-hidden="true" />
+        <Check size={19} strokeWidth={2.5} stroke={`url(#${checkGradientId}) currentColor`} aria-hidden="true" />
         <span className="public-sr-only">Compris dans le forfait</span>
       </span>
     )
@@ -101,6 +101,7 @@ export function OfferComparison({ pricing, id }: { pricing: Pricing; id: string 
   const [details, setDetails] = useState(false)
   const scrollRef = useRef<HTMLDivElement>(null)
   const mobileFrameRef = useRef<HTMLDivElement>(null)
+  const checkGradientId = `${id}-check-gradient`
 
   useLayoutEffect(() => {
     const frame = mobileFrameRef.current
@@ -246,6 +247,18 @@ export function OfferComparison({ pricing, id }: { pricing: Pricing; id: string 
 
   return (
     <div className="offer-comparison" data-details-open={details}>
+      <svg className="public-sr-only" width="0" height="0" aria-hidden="true" focusable="false">
+        <defs>
+          {/* Slightly deeper logo hues keep the narrow strokes legible on white. */}
+          <linearGradient id={checkGradientId} x1="0%" y1="50%" x2="100%" y2="50%">
+            <stop offset="0%" stopColor="#cd559f" />
+            <stop offset="25%" stopColor="#a665bb" />
+            <stop offset="50%" stopColor="#6977c9" />
+            <stop offset="75%" stopColor="#3f87b6" />
+            <stop offset="100%" stopColor="#1885a4" />
+          </linearGradient>
+        </defs>
+      </svg>
       <div
         ref={scrollRef}
         className="comparison-scroll"
@@ -286,7 +299,7 @@ export function OfferComparison({ pricing, id }: { pricing: Pricing; id: string 
                   </th>
                   {row.values.map((value, index) => (
                     <td key={publicOffers[index].id}>
-                      <ComparisonCell status={value} />
+                      <ComparisonCell status={value} checkGradientId={checkGradientId} />
                     </td>
                   ))}
                 </tr>
@@ -333,7 +346,7 @@ export function OfferComparison({ pricing, id }: { pricing: Pricing; id: string 
                   <tr className="comparison-mobile__values">
                     {publicOffers.map((offer, position) => (
                       <td key={offer.id} headers={`${featureId} ${id}-mobile-offer-${offer.id}`}>
-                        <ComparisonCell status={row.values[position]} />
+                        <ComparisonCell status={row.values[position]} checkGradientId={checkGradientId} />
                       </td>
                     ))}
                   </tr>
