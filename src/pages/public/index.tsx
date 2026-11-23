@@ -1,6 +1,6 @@
 import { lazy, Suspense, useEffect, useLayoutEffect, useRef } from 'react'
 import { Navigate, useLocation, useParams, useSearchParams } from 'react-router-dom'
-import { ArrowRight, ShieldCheck } from 'lucide-react'
+import { ArrowRight, FileLock, ShieldCheck } from 'lucide-react'
 import {
   publicOffers,
   getOffer,
@@ -79,9 +79,6 @@ export function HomePage() {
                 Choisir mon forfait <ArrowRight size={18} aria-hidden="true" />
               </Link>
             </Button>
-            <Link className="text-link" to="#fonctionnement">
-              Les étapes du projet
-            </Link>
           </div>
           <p className="home-hero__reassurance">
             Un doute sur le forfait ? Nous vérifions votre choix avec vous avant de commencer.
@@ -153,7 +150,7 @@ export function HomePage() {
           </div>
         </div>
         <div className="home-assurance__item">
-          <ShieldCheck size={20} aria-hidden="true" />
+          <FileLock size={20} aria-hidden="true" />
           <div>
             <h2>Un site conçu pour respecter le RGPD.</h2>
             <p>Formulaires, gestion du consentement et informations sur les données personnelles sont préparés selon les outils retenus.</p>
