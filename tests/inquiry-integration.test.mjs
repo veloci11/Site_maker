@@ -168,7 +168,7 @@ test('retained visitor tools and translated pages persist with each public offer
 
 test('V2 required contacts and the 64 KiB inquiry JSON limit survive the app-wide JSON middleware', async t => {
   const f = await fixture(t);
-  for (const field of ['firstName', 'lastName', 'email', 'phone']) {
+  for (const field of ['firstName', 'lastName', 'email']) {
     const payload = validInquiry('contact');
     delete payload[field];
     const response = await f.post(payload);

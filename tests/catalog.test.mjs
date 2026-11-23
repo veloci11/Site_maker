@@ -259,7 +259,7 @@ test('Premium includes every Business capability and adds its visual experience 
     assert.equal(line.amountCents, 0, id);
   }
   assert.match(quote.lines.find(line => line.key === 'content-import').scope, /5 pages et 15 médias/);
-  assert.match(getOffer('immersif').features.join(' '), /Business inclus · pages à définir/);
+  assert.equal(getOffer('immersif').features[0], 'Tout le forfait Business inclus · pages à définir');
 });
 
 test('new Business and Premium retain CMS without gallery; saved gallery inclusions stay free', () => {

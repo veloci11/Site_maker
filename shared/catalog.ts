@@ -96,7 +96,12 @@ export const offers = [
     headline: 'Votre activité, en ligne.',
     description:
       'Présentez clairement votre activité, vos services et vos coordonnées sur un site personnalisé de trois pages maximum. Un point de contact accessible sur mobile comme sur ordinateur.',
-    features: [`Site personnalisé · ${publicPageCounts.vitrine.toLowerCase()}`, 'Mobile, tablette et ordinateur', 'Contact, référencement de base, mise en ligne'],
+    features: [
+      `Site personnalisé · ${publicPageCounts.vitrine.toLowerCase()}`,
+      'Mobile, tablette et ordinateur',
+      'Formulaire de contact',
+      'Référencement de base et mise en ligne',
+    ],
     exampleId: 'satellite-story',
     variant: 'vitrine',
   },
@@ -110,8 +115,7 @@ export const offers = [
     features: [
       `Tout le forfait Vitrine inclus · ${publicPageCounts.connecte.toLowerCase()}`,
       'CMS pour gérer vos textes et images',
-      'Statistiques de visites',
-      'Référencement local',
+      'Référencement local et statistiques de visites',
       'Mise en place d’un e-mail professionnel',
     ],
     exampleId: 'lactel',
@@ -123,7 +127,12 @@ export const offers = [
     title: 'Premium / 3D',
     headline: 'Une présence visuelle distinctive.',
     description: 'Tout le forfait Business est inclus, avec la reprise de vos contenus existants, des animations avancées et la 3D interactive. Le nombre de pages et les demandes sur mesure sont étudiés selon votre projet.',
-    features: ['Business inclus · pages à définir', 'Animations avancées et 3D interactive', 'Reprise de vos anciens contenus', 'Demandes sur mesure étudiées'],
+    features: [
+      'Tout le forfait Business inclus · pages à définir',
+      'Animations avancées et 3D interactive',
+      'Reprise de vos anciens contenus',
+      'Demandes sur mesure étudiées',
+    ],
     exampleId: 'julie-thiam',
     variant: 'immersif',
   },

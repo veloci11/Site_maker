@@ -147,7 +147,7 @@ function humanMessage(value, quote, images, env, id) {
   const sections = summarizeBrief(value.requestType, value.brief, { configuration: value.configuration, contactForm: value.briefFormat === 'contact' }).map(section => [section.title, ...section.items.map(item => `${item.label}\n${item.value}`)].join('\n\n'));
   return [
     `Demande : ${requestTypeLabels[value.requestType]}`,
-    [`Prénom : ${value.firstName}`, `Nom : ${value.lastName}`, `E-mail : ${value.email}`, `Téléphone : ${value.phone}`, value.company && `Entreprise : ${value.company}`].filter(Boolean).join('\n'),
+    [`Prénom : ${value.firstName}`, `Nom : ${value.lastName}`, `E-mail : ${value.email}`, value.phone && `Téléphone : ${value.phone}`, value.company && `Entreprise : ${value.company}`].filter(Boolean).join('\n'),
     ...sections,
     summary(value.configuration, quote),
     images.length ? ['Images jointes :', ...images.map((image, index) => `${index + 1}. ${image.originalName} — ${image.mime}, ${image.size} octets (${image.width} × ${image.height})`)].join('\n') : 'Images jointes : aucune.',

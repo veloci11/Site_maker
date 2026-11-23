@@ -80,7 +80,8 @@ test('all three offers and contact submit the short form through the real API wi
   const cookie = login.headers.get('set-cookie').split(';')[0];
   let replay;
   for (const requestType of ['vitrine', 'connecte', 'immersif', 'contact']) {
-    const payload = validInquiry(requestType, { briefFormat: 'contact', brief: { message: `Projet ${requestType}.` } });
+    const payload = validInquiry(requestType, { briefFormat: 'contact', brief: { message: `Projet ${requestType}.` }, phone: '' });
+    if (requestType === 'contact') delete payload.phone;
     if (requestType === 'vitrine') payload.configuration.extras = ['booking'];
     if (requestType === 'connecte') payload.configuration.extras = ['additional-language'];
     const response = await post(payload);
@@ -88,6 +89,8 @@ test('all three offers and contact submit the short form through the real API wi
     assert.equal(response.body.notification, 'unavailable');
     const row = getDb().prepare('SELECT message FROM inquiries WHERE id=?').get(response.body.id);
     assert.ok(row.message.includes(payload.brief.message));
+    assert.doesNotMatch(row.message, /^Téléphone :/m);
+    assert.equal(getDb().prepare('SELECT phone FROM inquiry_details WHERE inquiry_id=?').get(response.body.id).phone, '');
     const saved = getDb().prepare('SELECT brief_snapshot FROM inquiry_briefs WHERE inquiry_id=?').get(response.body.id);
     assert.deepEqual(JSON.parse(saved.brief_snapshot), payload.brief);
     const adminResponse = await fetch(`${origin}/api/admin/inquiries/${response.body.id}`, { headers: { Cookie: cookie } });

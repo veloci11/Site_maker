@@ -148,9 +148,8 @@ function PrivacyPolicyPage() {
         <section className="stack stack--sm">
           <h2>Données collectées</h2>
           <p>
-            Quand vous envoyez une demande, nous recevons votre prénom, votre nom, votre e-mail, votre téléphone et
-            votre message. L’envoi nécessite de renseigner les champs marqués comme obligatoires.
-            L’entreprise et l’activité sont facultatives.
+            Quand vous envoyez une demande, nous recevons votre prénom, votre nom, votre e-mail et votre message.
+            Le numéro de téléphone, l’entreprise et l’activité sont facultatifs.
             Si vous envoyez votre demande depuis le configurateur, nous recevons également le forfait et les options choisis.
           </p>
         </section>

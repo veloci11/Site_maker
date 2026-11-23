@@ -1,5 +1,13 @@
 # studio — décisions et consignes actuelles
 
+## Résumés des forfaits — 23 novembre 2026
+
+Présenter quatre points par carte et reprendre le même résumé dans le configurateur. Premium / 3D commence par « Tout le forfait Business inclus ». Business regroupe le référencement local et les statistiques de visites dans un point.
+
+## Filtres et flèches de la galerie — 23 novembre 2026
+
+Le dégradé identifie le filtre actif et le soulignement indique le focus clavier. Garder les filtres seuls au-dessus des cartes. La flèche du titre de chaque site reprend le mouvement de « Nous contacter » au survol.
+
 ## Classement des exemples par usage — 17 novembre 2026
 
 Mathis demande de revoir les filtres. Utiliser le format et l’usage principal des références. GeoBoss et DOMTEKNIKA rejoignent Business avec Lactel et Aéma. Satellite Story et Tiny Heaven illustrent le format Vitrine d’une seule page, avec des effets 3D mentionnés dans les descriptions. Julie Thiam, Addiction Agency et Atlante 3D restent en Premium / 3D. Une catégorie par référence. Conserver les liens officiels, images et crédits.
@@ -26,9 +34,9 @@ Mathis juge encore l'arrivée trop directe et signale que sélectionner une fonc
 
 L'arrivée réelle téléphone/tactile passe à560ms, courbe(.4,0,.6,1), opacité.2→1 et déplacement18px : pas de phase entièrement vide. Fonctionnalités et enfants du bandeau en opacité seule, fond du bandeau opaque et fixe. Au retour mobile, seule la carte recentrée apparaît en fondu.65→1/300ms, sans translation, capture ni délai d'historique. Mouvement réduit prioritaire, desktop760ms et bouton Changer contrasté conservés. Preuves : `docs/qa/mobile-steady-features-2026-11-17/`.
 
-## Contraste du bouton Changer sur téléphone — 17 novembre 2026
+## Couleur du bouton Changer sur téléphone — 23 novembre 2026
 
-Mathis signale que le blanc du bouton Changer se perd sur la carte mobile. Sur760 px maximum, garder sa cible44 px et ses dimensions, mais afficher un fond noir opaque#111 et un texte blanc explicite ; état ouvert/survol#292929, contour blanc et apparence native retirée. Même règle sur le vrai bouton et son double décoratif. Ne modifier ni le menu, ni le raccord400 ms, ni l'apparence desktop. Contrôles : `docs/qa/mobile-change-contrast-2026-11-17/`.
+Mathis demande la même couleur translucide pour Changer sur ordinateur et téléphone, au repos et à l’ouverture. Sur téléphone, garder la cible de 44 px et retirer l’apparence native. Appliquer le style au bouton et à son double décoratif.
 
 ## Arrivée mobile visible après validation de la fluidité — 17 novembre 2026
 
@@ -262,7 +270,7 @@ Les fonctions déjà comprises restent hors des choix payants ; sélectionner la
 
 Trois formules mensuelles facultatives et exclusives : Hébergement 19 € (hébergement, SSL, monitoring), Maintenance 39 € (hébergement, mises à jour, sauvegardes, petites modifications), Sérénité 69 € (Maintenance + 1 h de modifications/mois + support prioritaire). Une sélection remplace la précédente. La mise en production est incluse dans les trois forfaits, jamais une option ponctuelle publique.
 
-Après Continuer, le formulaire court remplace les options à droite de la grande carte. Même formulaire que Nous contacter : prénom, nom, e-mail, téléphone, entreprise facultative, activité facultative et message. Retirer calendrier, fichiers et questionnaire détaillé du parcours public. Envoi V2 avec `briefFormat: 'contact'` ; validation serveur dédiée, anti-doublon, protection du brouillon et lecture des anciens messages/instantanés conservés. Aucun mail externe de test.
+Après Continuer, le formulaire court remplace les options à droite de la grande carte. Le formulaire commun avec Nous contacter exige prénom, nom, e-mail et message. Téléphone, entreprise et activité sont facultatifs. Retirer calendrier, fichiers et questionnaire détaillé du parcours public. Envoi V2 avec `briefFormat: 'contact'` ; validation serveur dédiée, anti-doublon, protection du brouillon et lecture des anciens messages/instantanés conservés. Aucun mail externe de test.
 
 Accueil et comparateur à trois forfaits. Business identifié « Offre principale ». Galerie : Cal.com retiré ; DOMTEKNIKA en Vitrine ; Lactel et Aéma en Business ; six références créatives/3D en Premium. Filtres, badges, menus et boutons suivent les mêmes noms et variantes. Premium reprend la composition de l’ancien Sur mesure, avec une teinte légèrement ajustée et une saturation plus sobre en CSS ; fichiers d’image originaux, prolongements et animations approuvées conservés. Le prolongement haut doit suivre le retournement vertical de cette composition.
 
@@ -327,7 +335,7 @@ Mathis demande cinq critiques spécialisés, deux chercheurs de bugs, un spécia
 
 Mathis a autorisé une équipe de quinze spécialistes par vagues pour les briefs publics, puis des revues critiques en parallèle. React 19, Vite, TypeScript, React Router ; API Express 5 / Node 24, SQLite persistant. Comptes, contenus et fichiers privés réels, jamais simulés par localStorage. Données privées et sauvegardes hors de `public/`, `dist/` et Git. Aucun message ou e-mail de test à un tiers.
 
-Les nouvelles demandes publiques suivent le schéma V2 de `docs/BRIEF_CONTRACT.md` : prénom, nom, e-mail et téléphone obligatoires, brief propre au forfait, questions techniques conditionnelles avec possibilité d’incertitude et images jointes facultatives privées. Refonte et Évolution ont de vraies questions sur l’existant, les changements et les éléments à conserver. La liste publique d’options est ciblée par offre ; les réponses du brief n’ajoutent jamais une option payante. Les questions et validations se modifient dans `shared/brief.ts`, les coordonnées dans `shared/inquiry-contact.ts`. Ne pas demander de mots de passe ou de clés API. Les anciens dossiers restent lisibles, sans réécriture de leurs noms, états ou instantanés.
+Les nouvelles demandes publiques suivent le schéma V2 de `docs/BRIEF_CONTRACT.md` : prénom, nom et e-mail obligatoires, téléphone facultatif, brief propre au forfait, questions techniques conditionnelles avec possibilité d’incertitude et images jointes facultatives privées. Refonte et Évolution ont de vraies questions sur l’existant, les changements et les éléments à conserver. La liste publique d’options est ciblée par offre ; les réponses du brief n’ajoutent jamais une option payante. Les questions et validations se modifient dans `shared/brief.ts`, les coordonnées dans `shared/inquiry-contact.ts`. Ne pas demander de mots de passe ou de clés API. Les anciens dossiers restent lisibles, sans réécriture de leurs noms, états ou instantanés.
 
 Les anciennes routes `/formules` redirigent vers `/forfaits`. Les modifications de contenu utilisent `expectedUpdatedAt` et gardent le brouillon local en cas de conflit. Les calculs de prix appartiennent au serveur et au catalogue partagé.
 

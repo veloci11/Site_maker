@@ -94,9 +94,9 @@ test('all seven V2 request types preserve contact and normalized shared answers'
   assert.equal(getDb().prepare('SELECT COUNT(*) AS count FROM users').get().count, 0);
 });
 
-test('all four contact fields are mandatory, with shared flat field errors and strict phones', async t => {
+test('required contact fields and supplied phone numbers use shared validation', async t => {
   const f = await fixture(t);
-  for (const field of ['firstName', 'lastName', 'email', 'phone']) {
+  for (const field of ['firstName', 'lastName', 'email']) {
     const request = validInquiry('contact', { [field]: undefined });
     const response = await f.post(request);
     assert.equal(response.status, 400, field);
@@ -104,7 +104,7 @@ test('all four contact fields are mandatory, with shared flat field errors and s
     const { firstName, lastName, email, phone, company } = request;
     assert.deepEqual(response.body.fields, validateInquiryContact({ firstName, lastName, email, phone, company }).fields);
   }
-  for (const phone of ['', '123456', '1234567890123456', 'appelez-moi', '+33\t123456789', '++33 123456789', '33/123456789', '33\n123456789', 33123456789, null]) {
+  for (const phone of ['123456', '1234567890123456', 'appelez-moi', '+33\t123456789', '++33 123456789', '33/123456789', '33\n123456789', 33123456789, null]) {
     const response = await f.post(validInquiry('contact', { phone }));
     assert.equal(response.status, 400, String(phone)); assert.equal(typeof response.body.fields.phone, 'string');
   }

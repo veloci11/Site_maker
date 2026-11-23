@@ -2,7 +2,7 @@
 
 ## Parcours public courant — 6 novembre 2026
 
-Le formulaire public utilise désormais `schemaVersion: 2` et le discriminant facultatif `briefFormat: 'contact'`. Ce mode accepte uniquement `brief.activity` (facultatif) et `brief.message` (requis), plus les coordonnées habituelles (prénom, nom, e-mail, téléphone requis ; entreprise facultative). Les trois offres publiques sont `vitrine`, `connecte` (Business) et `immersif` (Premium / 3D) ; Nous contacter utilise `contact` et une configuration nulle. Calendrier, questionnaire détaillé, pièces jointes et liens de transfert ont disparu de l’interface courante. L’interface courante n’envoie aucune pièce jointe ; le transport multipart historique reste compatible.
+Le formulaire public utilise désormais `schemaVersion: 2` et le discriminant facultatif `briefFormat: 'contact'`. Ce mode accepte uniquement `brief.activity` (facultatif) et `brief.message` (requis), plus les coordonnées habituelles (prénom, nom et e-mail requis, téléphone et entreprise facultatifs). Les trois offres publiques sont `vitrine`, `connecte` (Business) et `immersif` (Premium / 3D) ; Nous contacter utilise `contact` et une configuration nulle. Calendrier, questionnaire détaillé, pièces jointes et liens de transfert ont disparu de l’interface courante. L’interface courante n’envoie aucune pièce jointe ; le transport multipart historique reste compatible.
 
 `validateContactBrief` assure la validation commune au client et au serveur. Le message simple reste visible dans les résumés historiques sans migration des lignes. Un ancien appel V2 dépourvu de `briefFormat` suit son validateur historique, décrit ci-dessous. Les fichiers et réponses déjà enregistrés restent privés et lisibles. Aucun snapshot, message ou payload d’e-mail existant n’est réécrit.
 
@@ -11,7 +11,7 @@ Les options sélectionnées accompagnent la configuration, les prix sont recalcu
 Les sections suivantes documentent le contrat V2 historique et son stockage compatible.
 
 
-Les nouvelles demandes exigent prénom, nom, e-mail et téléphone. Les anciennes demandes restent lisibles, sans découper leurs noms ni réécrire leurs messages. Aucun compte, commande ou paiement n’est créé par ce formulaire.
+Les nouvelles demandes exigent prénom, nom et e-mail. Un téléphone omis ou laissé vide est enregistré comme une chaîne vide. Les anciennes demandes restent lisibles, sans découper leurs noms ni réécrire leurs messages. Aucun compte, commande ou paiement n’est créé par ce formulaire.
 
 ## Transport et validation
 
@@ -22,7 +22,7 @@ Les nouvelles demandes exigent prénom, nom, e-mail et téléphone. Les ancienne
   schemaVersion: 2,
   requestId: string, // UUID, conservé pour une nouvelle tentative identique
   requestType: 'vitrine' | 'connecte' | 'immersif' | 'sur-mesure' | 'evolution' | 'refonte' | 'contact',
-  firstName: string, lastName: string, email: string, phone: string,
+  firstName: string, lastName: string, email: string, phone?: string,
   company?: string,
   configuration: Configuration | null,
   brief: BriefAnswers,

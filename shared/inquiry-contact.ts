@@ -36,31 +36,31 @@ export function validateInquiryContact(input: unknown): {
     fields.form = 'Coordonnées invalides.'
   }
 
-  function read(key: keyof InquiryContact, limit: number, requiredMessage?: string): string {
+  function read(key: keyof InquiryContact, limit: number, message: string, required = true): string {
     const value = Object.hasOwn(source, key) ? source[key] : undefined
-    if (value === undefined && !requiredMessage) return ''
+    if (value === undefined && !required) return ''
     if (typeof value !== 'string') {
-      fields[key] = requiredMessage || 'Indiquez une entreprise valide.'
+      fields[key] = message
       return ''
     }
     const trimmed = value.trim()
     if (controls.test(value)) fields[key] = 'Caractères de contrôle interdits.'
     else if (trimmed.length > limit) fields[key] = `${limit} caractères maximum.`
-    else if (!trimmed && requiredMessage) fields[key] = requiredMessage
+    else if (!trimmed && required) fields[key] = message
     return trimmed
   }
 
   contact.firstName = read('firstName', 80, 'Indiquez votre prénom.')
   contact.lastName = read('lastName', 80, 'Indiquez votre nom.')
   contact.email = read('email', 254, 'Indiquez une adresse e-mail valide.').toLowerCase()
-  contact.phone = read('phone', 40, 'Indiquez un numéro de téléphone valide.')
-  contact.company = read('company', 160)
+  contact.phone = read('phone', 40, 'Indiquez un numéro de téléphone valide.', false)
+  contact.company = read('company', 160, 'Indiquez une entreprise valide.', false)
 
   if (!fields.email && (contact.email.length > 254 || !emailPattern.test(contact.email))) {
     fields.email = 'Indiquez une adresse e-mail valide.'
   }
   const digits = contact.phone.replace(/[^0-9]/g, '').length
-  if (!fields.phone && (!phonePattern.test(contact.phone) || digits < 7 || digits > 15)) {
+  if (contact.phone && !fields.phone && (!phonePattern.test(contact.phone) || digits < 7 || digits > 15)) {
     fields.phone = 'Indiquez un numéro de téléphone valide.'
   }
 

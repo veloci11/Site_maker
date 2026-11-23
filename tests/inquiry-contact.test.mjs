@@ -11,17 +11,22 @@ test('valid contact is trimmed and keeps Unicode names and company', () => {
   assert.deepEqual(emptyInquiryContact, { firstName: '', lastName: '', email: '', phone: '', company: '' });
 });
 
-test('each mandatory field is required and company is optional', () => {
-  for (const key of ['firstName', 'lastName', 'email', 'phone']) {
+test('first name, last name and email are required', () => {
+  for (const key of ['firstName', 'lastName', 'email']) {
     const input = validContact();
     delete input[key];
     assert.deepEqual(Object.keys(validateInquiryContact(input).fields), [key]);
     assert.deepEqual(Object.keys(validateInquiryContact(validContact({ [key]: '   ' })).fields), [key]);
   }
-  const input = validContact();
-  delete input.company;
-  assert.deepEqual(validateInquiryContact(input).fields, {});
-  assert.equal(validateInquiryContact(input).contact.company, '');
+});
+
+test('phone and company can be omitted or left blank', () => {
+  const { phone, company, ...input } = validContact();
+  for (const optional of [{}, { phone: '', company: '' }, { phone: '   ', company: '   ' }]) {
+    assert.deepEqual(validateInquiryContact({ ...input, ...optional }), {
+      contact: { ...input, phone: '', company: '' }, fields: {},
+    });
+  }
 });
 
 test('every field refuses non-string values without coercion', () => {
@@ -80,7 +85,7 @@ test('input must be a plain object with only the five contact keys', () => {
   for (const input of [undefined, null, 'contact', 42, [], new Date(), Object.create(validContact())]) {
     const result = validateInquiryContact(input);
     assert.ok(result.fields.form);
-    for (const key of ['firstName', 'lastName', 'email', 'phone']) assert.ok(result.fields[key]);
+    for (const key of ['firstName', 'lastName', 'email']) assert.ok(result.fields[key]);
   }
   for (const extra of [{ name: 'Ancien nom' }, { to: 'victim@example.test' }, JSON.parse('{"__proto__": {"polluted": true}}'), { [Symbol('extra')]: true }]) {
     assert.ok(validateInquiryContact({ ...validContact(), ...extra }).fields.form);

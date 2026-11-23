@@ -23,7 +23,7 @@ test('every public route renders its actual content without JavaScript or stream
     assert.match(html, /href="\/contact"/, route);
     assert.match(html, /href="\/mentions-legales"/, route);
     assert.doesNotMatch(html, /href="\/options(?:[?"#\/])/);
-    if (route === '/') assert.match(html, /<span>Statistiques de visites<\/span>/);
+    if (route === '/') assert.match(html, /<span>Référencement local et statistiques de visites<\/span>/);
     if (route === '/faq') for (const faq of faqs) assert.ok(html.includes(faq.question), faq.question);
     const texturePreloads = html.match(/<link rel="preload"[^>]*grain-plasma[^>]*>/g) ?? [];
     if (route.startsWith('/forfaits/')) {
@@ -69,7 +69,7 @@ test('the three configurators use the same public group and option order', async
     assert.deepEqual(options, optionOrder.filter(id => !excluded.includes(id)), slug);
     assert.match(configurator, /Votre site sera traduit dans une autre langue de votre choix\./, slug);
     assert.doesNotMatch(configurator, /href="\/faq#maintenance"|Que comprend la maintenance/, slug);
-    if (slug === 'connecte') assert.match(configurator, />Statistiques de visites<\/li>/);
+    if (slug === 'connecte') assert.match(configurator, />Référencement local et statistiques de visites<\/li>/);
   }
 });
 

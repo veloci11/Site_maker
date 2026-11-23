@@ -194,7 +194,7 @@ export function ProjectBriefForm({ requestType, configuration, onSuccess, onBusy
         <legend className="project-brief-form__sr-only">Votre demande et vos coordonnées</legend>
         <div className="project-brief-form__contact-grid">
           {contactFields.map(field => {
-            const required = field.key !== 'company'
+            const required = field.key !== 'company' && field.key !== 'phone'
             const error = fields[field.key]
             return (
               <div className="field project-brief-form__field" key={field.key}>
