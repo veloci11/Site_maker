@@ -358,7 +358,7 @@ html:has(.public-shell .configurator-page) { scroll-padding-top: calc(24px + env
 button.mobile-nav-heading { cursor:pointer; }
 .mobile-nav-heading { display: flex; align-items: center; justify-content: space-between; gap: 16px; width: 100%; min-height: 54px; padding: 12px 0; border: 0; border-bottom: 1px solid var(--border); background: transparent; font-size: 21px; font-weight: 500; letter-spacing: -.025em; text-align: left; }
 .mobile-nav-heading > svg { transition: transform 220ms ease; }
-@media (hover: hover) { .mobile-nav-heading:hover > svg:not(.mobile-offers-chevron) { transform: translateX(4px); } }
+@media (hover: hover) { .mobile-nav-heading:not(.mobile-nav-contact):hover > svg:not(.mobile-offers-chevron) { transform: translateX(4px); } }
 .mobile-nav-heading.is-active { color: var(--foreground); text-decoration: underline; text-underline-offset: 6px; text-decoration-thickness: 1px; }
 .mobile-nav-heading > .mobile-offers-chevron { transition: transform 320ms cubic-bezier(.4,0,.2,1); }
 .mobile-offers-menu[data-open="true"] .mobile-offers-chevron { transform: rotate(180deg); }
