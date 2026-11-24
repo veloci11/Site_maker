@@ -18,10 +18,7 @@ export function LegalPage() {
 
       <section className="stack stack--sm" aria-labelledby={legalSections.publisher}>
         <h2 id={legalSections.publisher} tabIndex={-1}>Mentions légales</h2>
-        <p>
-          Pixelito est le nom sous lequel deux entrepreneurs individuels présentent leurs prestations de création de sites internet.
-          Le devis identifie l’entrepreneur qui s’engage pour le projet et émet la facture.
-        </p>
+        <p>Le devis identifie l’entrepreneur qui s’engage pour le projet et émet la facture.</p>
         <ul>
           <li><strong>GIL Mathis</strong> · Entrepreneur individuel · SIRET 131 232 266 00018</li>
           <li><strong>FERREIRA Raphaël</strong> · Entrepreneur individuel · SIRET 949 241 616 00018</li>
