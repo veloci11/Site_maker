@@ -1,7 +1,7 @@
 import { existsSync, readFileSync } from 'node:fs';
 import path from 'node:path';
 import { defaultPricing } from '../shared/catalog.ts';
-import { isLegalPagePath } from '../shared/legal.ts';
+import { legalPagePath } from '../shared/legal.ts';
 import { getRouteSeo, getStructuredData, publicPagePaths, siteOrigin, siteSocialImage } from '../shared/seo.ts';
 
 export const safeJson = value => JSON.stringify(value).replace(/</g, '\\u003c').replace(/>/g, '\\u003e').replace(/&/g, '\\u0026').replace(/\u2028/g, '\\u2028').replace(/\u2029/g, '\\u2029');
@@ -78,7 +78,7 @@ export function renderRobots() {
 
 /** Include the route's real build assets so server HTML is styled without JS. */
 export function renderPublicAssets(manifest, pathname) {
-  const pageSource = isLegalPagePath(pathname) ? 'src/pages/legal/index.tsx'
+  const pageSource = pathname === legalPagePath ? 'src/pages/legal/index.tsx'
     : pathname.startsWith('/forfaits/') ? 'src/pages/configurator/index.tsx' : 'src/pages/public/index.tsx';
   const sources = [pageSource];
   if (pathname === '/contact') sources.push('src/components/inquiries/ProjectBriefForm.tsx');
@@ -147,7 +147,7 @@ export function createSeoHandlers({ clientDirectory, renderPage, getPricing = ()
         return;
       }
       if (metadata.robots.startsWith('noindex')) res.set('X-Robots-Tag', metadata.robots);
-      const publicDocument = metadata.canonical || (isLegalPagePath(req.path) && !search);
+      const publicDocument = metadata.canonical || (req.path === legalPagePath && !search);
       const body = renderPage && publicDocument && metadata.status === 200
         ? await publicBody(req.path + search, pricing) : undefined;
       const assets = body === undefined ? '' : renderPublicAssets(manifest, req.path);

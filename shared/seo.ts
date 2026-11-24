@@ -76,19 +76,9 @@ const excludedPage = (title: string, status: 200 | 404 = 200): RouteSeo => ({
   status,
 })
 
-const legalPages: Record<string, RouteSeo> = {
-  [legalPagePath]: {
-    ...excludedPage('Mentions légales'),
-    description: 'Informations sur les entrepreneurs individuels qui présentent leurs prestations sous le nom Pixelito.',
-  },
-  [privacyPath]: {
-    ...excludedPage('Politique de confidentialité'),
-    description: 'Utilisation des données personnelles, exercice de vos droits, cookies et stockage local sur Pixelito.',
-  },
-  [quoteConditionsPath]: {
-    ...excludedPage('Conditions de demande de devis'),
-    description: 'Fonctionnement des demandes de devis Pixelito, prix, livrables et droits des consommateurs.',
-  },
+const legalPage: RouteSeo = {
+  ...excludedPage('Mentions légales et confidentialité'),
+  description: 'Mentions légales, politique de confidentialité, cookies et conditions de demande de devis de Pixelito.',
 }
 
 const offerPage = (idOrSlug: string): RouteSeo | undefined => {
@@ -106,7 +96,7 @@ const offerPage = (idOrSlug: string): RouteSeo | undefined => {
 
 function currentPage(pathname: string): RouteSeo | undefined {
   if (publicPages[pathname]) return publicPages[pathname]
-  if (legalPages[pathname]) return legalPages[pathname]
+  if (pathname === legalPagePath) return legalPage
   const offer = /^\/forfaits\/([^/]+)$/.exec(pathname)
   if (offer) return offerPage(offer[1])
   if (privatePages[pathname]) return excludedPage(privatePages[pathname])
@@ -156,6 +146,9 @@ export function getRouteSeo(pathname: string, search = '', pricing: Pricing = de
   }
   if (normalized === '/options') {
     return { ...publicPages['/'], status: 301, redirect: '/#forfaits' }
+  }
+  if (normalized === '/confidentialite' || normalized === '/conditions') {
+    return { ...legalPage, status: 301, redirect: normalized === '/confidentialite' ? privacyPath : quoteConditionsPath }
   }
   const legacyExample = /^\/exemples\/([^/]+)$/.exec(normalized)
   if (legacyExample) {

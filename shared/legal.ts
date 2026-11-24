@@ -1,7 +1,10 @@
 export const legalPagePath = '/mentions-legales'
-export const privacyPath = '/confidentialite'
-export const quoteConditionsPath = '/conditions'
+export const legalSections = {
+  publisher: 'edition',
+  privacy: 'confidentialite',
+  cookies: 'cookies',
+  quotes: 'conditions',
+} as const
 
-const legalPaths = [legalPagePath, privacyPath, quoteConditionsPath]
-
-export const isLegalPagePath = (pathname: string) => legalPaths.includes(pathname)
+export const privacyPath = `${legalPagePath}#${legalSections.privacy}`
+export const quoteConditionsPath = `${legalPagePath}#${legalSections.quotes}`
