@@ -3,7 +3,7 @@ import { Outlet, useLocation } from 'react-router-dom'
 import { ArrowRight, ChevronDown, Menu, X } from 'lucide-react'
 import { PixelitoLoading, PixelitoLogo } from './PixelitoLogo'
 import { publicOffers } from '../../../shared/catalog'
-import { legalPagePath } from '../../../shared/legal'
+import { legalPagePath, privacyPath, quoteConditionsPath } from '../../../shared/legal'
 import {
   Sheet,
   SheetClose,
@@ -230,7 +230,9 @@ export function PublicFooter() {
         <Link to="/exemples" viewTransition={canAnimatePlanNavigation()}>Exemples de sites</Link>
         <Link to="/faq" viewTransition={canAnimatePlanNavigation()}>FAQ</Link>
         <Link to="/contact" viewTransition={canAnimatePlanNavigation()}>Nous contacter</Link>
-        <Link to={legalPagePath} viewTransition={canAnimatePlanNavigation()}>Mentions légales et confidentialité</Link>
+        <Link to={legalPagePath} viewTransition={canAnimatePlanNavigation()}>Mentions légales</Link>
+        <Link to={privacyPath} viewTransition={canAnimatePlanNavigation()}>Confidentialité</Link>
+        <Link to={quoteConditionsPath} viewTransition={canAnimatePlanNavigation()}>Conditions de demande de devis</Link>
       </nav>
     </footer>
   )

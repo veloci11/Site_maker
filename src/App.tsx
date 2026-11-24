@@ -59,7 +59,9 @@ const loadForfait = async () => {
 }
 const loadPublicPage = (name: keyof Awaited<ReturnType<typeof publicModule>>) =>
   async () => ({ Component: (await publicModule())[name] as ComponentType })
-const loadLegalPage = async () => ({ Component: (await import('./pages/legal')).LegalPage })
+const legalModule = () => import('./pages/legal')
+const loadLegalPage = (name: keyof Awaited<ReturnType<typeof legalModule>>) =>
+  async () => ({ Component: (await legalModule())[name] })
 const Register = page(authModule, 'RegisterPage')
 const Login = page(authModule, 'LoginPage')
 const Forgot = page(authModule, 'ForgotPasswordPage')
@@ -197,9 +199,9 @@ export const appRoutes = createRoutesFromElements(
       <Route path="mot-de-passe-oublie" element={<Forgot />} />
       <Route path="reinitialiser-mot-de-passe" element={<Reset />} />
       <Route path="commande/:projectId" element={<RequireAuth><Checkout /></RequireAuth>} />
-      <Route path={legalPagePath.slice(1)} lazy={loadLegalPage} />
-      <Route path="confidentialite" element={<Navigate to={privacyPath} replace />} />
-      <Route path="conditions" element={<Navigate to={quoteConditionsPath} replace />} />
+      <Route path={legalPagePath.slice(1)} lazy={loadLegalPage('LegalNoticePage')} />
+      <Route path={privacyPath.slice(1)} lazy={loadLegalPage('PrivacyPolicyPage')} />
+      <Route path={quoteConditionsPath.slice(1)} lazy={loadLegalPage('QuoteConditionsPage')} />
       <Route path="*" element={<NotFound />} />
     </Route>
     <Route element={<PortalLayout />}>
