@@ -1,6 +1,6 @@
 import { useLayoutEffect, useRef, type ReactNode } from 'react'
 import { Check, ChevronDown } from 'lucide-react'
-import { isPublicOffer, offers, publicOffers, type OfferId } from '../../../shared/catalog'
+import { offers, publicOffers, type OfferId } from '../../../shared/catalog'
 import { existingSiteOffers } from '../../content/existing-site'
 import {
   DropdownMenu,
@@ -134,7 +134,6 @@ export function SelectedPlanCard({
           <PlanFeatures
             className="selected-plan__features"
             features={plan.features}
-            offerId={isPublicOffer(plan.id) ? plan.id : undefined}
           />
           <div className="selected-plan__bottom">{children}</div>
         </div>

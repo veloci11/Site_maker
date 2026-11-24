@@ -25,6 +25,7 @@ export function PlanFeatures({ features, className, offerId }: {
   offerId?: PublicOfferId
 }) {
   const gradientId = `plan-features-${useId()}`
+  const stroke = offerId ? `url(#${gradientId}) currentColor` : 'currentColor'
   return (
     <div className={className}>
       {offerId ? (
@@ -37,16 +38,15 @@ export function PlanFeatures({ features, className, offerId }: {
           <li key={feature}>
             <Check
               className="plan-features__check"
-              size={18}
-              strokeWidth={2.25}
-              stroke={offerId ? `url(#${gradientId}) currentColor` : 'currentColor'}
+              size={offerId ? 18 : 15}
+              strokeWidth={offerId ? 2.25 : 1.6}
+              stroke={stroke}
               aria-hidden="true"
             />
             <span>{feature}</span>
           </li>
         ))}
       </ul>
-      {offerId ? <p className="plan-features__more">Et plus encore</p> : null}
     </div>
   )
 }

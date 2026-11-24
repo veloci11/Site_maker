@@ -25,7 +25,9 @@ test('every public route renders its actual content without JavaScript or stream
     assert.doesNotMatch(html, /href="\/options(?:[?"#\/])/);
     if (route === '/') {
       assert.match(html, /<span>Référencement local et statistiques de visites<\/span>/);
-      assert.equal((html.match(/class="plan-features__more">Et plus encore/g) ?? []).length, 3);
+      assert.equal((html.match(/class="[^"<>]*plan-features__check"/g) ?? []).length, 12);
+      assert.doesNotMatch(html, /Et plus encore/);
+      assert.match(html, /Accompagnement renforcé et reprise de contenus/);
     }
     if (route === '/faq') for (const faq of faqs) assert.ok(html.includes(faq.question), faq.question);
     const texturePreloads = html.match(/<link rel="preload"[^>]*grain-plasma[^>]*>/g) ?? [];
@@ -72,8 +74,13 @@ test('the three configurators use the same public group and option order', async
     assert.deepEqual(options, optionOrder.filter(id => !excluded.includes(id)), slug);
     assert.match(configurator, /Votre site sera traduit dans une autre langue de votre choix\./, slug);
     assert.doesNotMatch(configurator, /href="\/faq#maintenance"|Que comprend la maintenance/, slug);
-    assert.match(configurator, /class="plan-features__more">Et plus encore<\/p>/, slug);
+    assert.equal((configurator.match(/class="[^"<>]*plan-features__check"/g) ?? []).length, 4, slug);
+    assert.doesNotMatch(configurator, /Et plus encore|stroke="url\(#plan-features-/, slug);
     if (slug === 'connecte') assert.match(configurator, /<span>Référencement local et statistiques de visites<\/span><\/li>/);
+    if (slug === 'immersif-3d') {
+      assert.match(configurator, /<span>Accompagnement renforcé et reprise de contenus<\/span><\/li>/);
+      assert.match(configurator, /<span>Demande sur mesure<\/span><\/li>/);
+    }
   }
 });
 
