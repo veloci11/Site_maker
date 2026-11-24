@@ -123,6 +123,7 @@ export function LegalPage() {
           suivant la conclusion du contrat. Les modalités d’exercice et le formulaire type sont communiqués avant la signature lorsque ce droit s’applique.
         </p>
         <p>
+          Le délai de rétractation continue de courir après le versement d’un acompte.
           En cas de rétractation, l’acompte est remboursé. Si le consommateur a expressément demandé un démarrage anticipé et a reçu les informations
           requises, seul le montant correspondant à la part du service déjà fournie est dû. En cas d’exécution complète avant la fin du délai,
           le droit de rétractation prend fin si le consommateur a donné son accord exprès au démarrage et reconnu qu’il perdrait ce droit une fois la prestation terminée.
