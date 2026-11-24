@@ -2,8 +2,6 @@
 .collab-intro { margin-bottom: 36px; }
 .collab-intro .page-subtitle { margin-top: 10px; }
 .collab-loading { display: flex; align-items: center; justify-content: center; gap: 10px; min-height: 180px; color: var(--muted-foreground); }
-.collab-spinner { animation: collab-spin 1s linear infinite; }
-@keyframes collab-spin { to { transform: rotate(360deg); } }
 .collab-notice { padding: 14px 18px; margin: 0 0 20px; border: 1px solid #e9c8c4; border-radius: 12px; color: var(--destructive); font-size: 14px; line-height: 1.5; background: #fff9f8; }
 .collab-notice--success { color: #235c39; border-color: #d3e6d9; background: #f6faf7; }
 .collab-empty, .collab-preview-empty { padding: 72px 32px; display: flex; flex-direction: column; align-items: center; gap: 22px; text-align: center; }
@@ -124,4 +122,3 @@
   .collab-preview-empty { padding: 50px 20px; }
   .collab-preview-empty h2 { font-size: 24px; }
 }
-@media (prefers-reduced-motion: reduce) { .collab-spinner { animation: none; } }

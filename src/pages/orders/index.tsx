@@ -1,6 +1,7 @@
 import { useEffect, useState, type FormEvent } from 'react'
 import { Link, useParams, useSearchParams } from 'react-router-dom'
-import { ArrowLeft, ArrowRight, Check, ChevronDown, ChevronRight, ChevronUp, Download, FileText, FolderOpen, LoaderCircle, MessageSquare, Plus, RefreshCw, Save, Send, Settings2 } from 'lucide-react'
+import { ArrowLeft, ArrowRight, Check, ChevronDown, ChevronRight, ChevronUp, Download, FileText, FolderOpen, MessageSquare, Plus, RefreshCw, Save, Send, Settings2 } from 'lucide-react'
+import { PixelitoLoading, PixelitoLoadingIcon } from '../../components/layout/PixelitoLogo'
 import { Button } from '../../components/ui/button'
 import { Input } from '../../components/ui/input'
 import { Label } from '../../components/ui/label'
@@ -77,7 +78,7 @@ function OrderEditor({ projectId, portal = false }: { projectId: string; portal?
     catch (e) { setError(errorMessage(e)) } finally { setSaving(false) }
   }
   function update(key: keyof Billing, value: string) { setBilling(current => ({ ...current, [key]: value })); setSaved(false) }
-  if (loading) return <div className="loading-state" role="status"><LoaderCircle className="spin" size={22} /> Chargement de votre dossier…</div>
+  if (loading) return <PixelitoLoading label="Chargement de votre dossier…" />
   if (!project || !state) return <div className="empty-state"><FileText size={28} /><h2>Votre dossier n’a pas pu être ouvert.</h2><p role="alert">{error || 'Retrouvez vos projets depuis votre espace.'}</p><Button asChild><Link to="/espace">Mon espace</Link></Button></div>
   return <>
     <div className="order-page-heading">
@@ -102,7 +103,7 @@ function OrderEditor({ projectId, portal = false }: { projectId: string; portal?
         </div>
         {error && <p role="alert" className="field-error">{error}</p>}
         {saved && <p role="status" className="field-success order-feedback"><Check size={18} />Votre dossier est enregistré.</p>}
-        <div className="order-save-row"><Button type="submit" disabled={saving}>{saving ? <LoaderCircle className="spin" size={18} /> : <Save size={18} />}{saving ? 'Enregistrement…' : 'Enregistrer le dossier'}</Button>{state.order && <span className="order-small">Dernier enregistrement : {date(state.order.updatedAt)}</span>}</div>
+        <div className="order-save-row"><Button type="submit" disabled={saving}>{saving ? <PixelitoLoadingIcon /> : <Save size={18} />}{saving ? 'Enregistrement…' : 'Enregistrer le dossier'}</Button>{state.order && <span className="order-small">Dernier enregistrement : {date(state.order.updatedAt)}</span>}</div>
       </form>
       <aside className="order-aside"><QuoteSummary quote={state.quote} /><div className="order-next surface"><div className="order-section-heading"><span className="order-step">2</span><h2>Et ensuite ?</h2></div><p>Préparez vos textes, vos photos et votre logo depuis votre espace. Vous pourrez échanger avec nous et retrouver vos maquettes au même endroit.</p><Button asChild variant="outline"><Link to="/espace/contenus">Préparer mes contenus <ArrowRight size={17} /></Link></Button><p className="order-small">{state.payment.reason}</p></div></aside>
     </div>
@@ -115,7 +116,7 @@ export function CheckoutPage() {
 }
 export function PortalOrderPage() {
   const { project, loading, error } = useProject()
-  if (loading) return <div className="loading-state" role="status">Chargement de votre projet…</div>
+  if (loading) return <PixelitoLoading label="Chargement de votre projet…" />
   return project ? <OrderEditor key={project.id} projectId={project.id} portal /> : <div className="empty-state"><FileText size={32} /><h1>Votre dossier commence ici.</h1><p>{error || 'Choisissez un forfait pour préparer votre site.'}</p><Button asChild><Link to="/configurateur">Choisir mon site <ArrowRight size={17} /></Link></Button></div>
 }
 
@@ -160,7 +161,7 @@ function AdminProjectDetail({ id }: { id: string }) {
     try { const [details, conversation, versions] = await Promise.all([api<ProjectDetail>(`/api/admin/projects/${id}`), api<{ messages: StudioMessage[] }>(`/api/projects/${id}/messages`), api<{ previews: StudioPreview[] }>(`/api/projects/${id}/previews`)]); setDetail(details); setMessages(conversation.messages); setPreviews(versions.previews); setSuccess('Le projet est à jour.') }
     catch (e) { setError(errorMessage(e)) } finally { setBusy(false) }
   }
-  if (loading) return <div className="loading-state" role="status">Ouverture du projet…</div>
+  if (loading) return <PixelitoLoading label="Ouverture du projet…" />
   if (!detail) return <p className="field-error" role="alert">{error || 'Ce projet est introuvable.'}</p>
   return <div className="admin-project-detail stack">
     <header className="admin-detail-heading"><div><p className="eyebrow">{getOffer(detail.project.offerId)?.title}</p><h2>{detail.project.name}</h2><p>{detail.customer.name} · <a href={`mailto:${detail.customer.email}`}>{detail.customer.email}</a></p></div><div className="cluster"><span className="badge badge--outline">{statusLabel(detail.project.status)}</span><Button size="sm" variant="outline" disabled={busy} onClick={() => void refreshDetail()}><RefreshCw size={15} />Actualiser</Button></div></header>
@@ -216,7 +217,7 @@ function InquiryDetails({ id, showHeading = false }: { id: string; showHeading?:
       .finally(() => { if (!controller.signal.aborted) setLoading(false) })
     return () => controller.abort()
   }, [id, attempt])
-  if (loading) return <div className="admin-inquiry-details" role="status"><p className="admin-inquiry-loading"><LoaderCircle size={18} className="spin" aria-hidden="true" />Chargement du dossier…</p></div>
+  if (loading) return <div className="admin-inquiry-details"><PixelitoLoading className="admin-inquiry-loading" label="Chargement du dossier…" /></div>
   if (!inquiry) return <div className="admin-inquiry-details"><p role="alert" className="field-error">{error || 'Le dossier n’a pas pu être chargé.'}</p><Button variant="outline" size="sm" onClick={() => setAttempt(value => value + 1)}><RefreshCw size={15} aria-hidden="true" />Réessayer</Button></div>
   const notificationLabel = inquiry.notification ? ({
     pending: 'En attente d’envoi', processing: 'En cours d’envoi', retry: 'Nouvelle tentative prévue',
@@ -294,7 +295,7 @@ function AdminInquiries() {
   return <div className="stack">
     {error && <p role="alert" className="field-error">{error}</p>}
     {!loading && !error && expandedId && !hasExpandedInquiry && <article className="admin-inquiry panel"><Button variant="outline" size="sm" onClick={() => toggle(expandedId)}>Revenir à la liste</Button><InquiryDetails key={expandedId} id={expandedId} showHeading /></article>}
-    {loading ? <p role="status">Chargement des demandes…</p> : inquiries.length ? inquiries.map(inquiry => {
+    {loading ? <PixelitoLoading label="Chargement des demandes…" /> : inquiries.length ? inquiries.map(inquiry => {
       const expanded = expandedId === inquiry.id
       return <article className="admin-inquiry panel" id={`inquiry-${inquiry.id}`} key={inquiry.id}>
         <header><div><span className="eyebrow">{inquiry.name} · {date(inquiry.createdAt)}</span><h2>{inquiry.subject}</h2></div><span className="badge badge--outline">{inquiry.status === 'reviewed' ? 'Traitée' : 'Nouvelle'}</span></header>
@@ -322,5 +323,5 @@ export function AdminPage() {
   useEffect(() => { let active = true; api<{ projects: AdminProject[] }>('/api/admin/projects').then(result => { if (active) setProjects(result.projects) }).catch(e => { if (active) setError(errorMessage(e)) }).finally(() => { if (active) setLoading(false) }); return () => { active = false } }, [])
   function select(id: string | null) { const next = new URLSearchParams(params); if (id) next.set('projet', id); else next.delete('projet'); setParams(next) }
   const matching = projects.filter(project => [project.name, project.customer.name, project.customer.email].join(' ').toLocaleLowerCase('fr').includes(query.toLocaleLowerCase('fr')))
-  return <section className="container page-section admin-page"><div className="admin-title"><div><p className="eyebrow">pixelito · administration</p><h1 className="page-heading">Les projets, simplement.</h1><p className="page-subtitle">Retrouvez les demandes, les contenus et les échanges.</p></div><Button asChild variant="outline"><Link to="/espace">Mon espace <ArrowRight size={17} /></Link></Button></div><Tabs value={tab} onValueChange={value => { const next = new URLSearchParams(params); next.set('onglet', value); setParams(next) }}><TabsList aria-label="Administration"><TabsTrigger value="projets">Projets</TabsTrigger><TabsTrigger value="demandes">Demandes</TabsTrigger><TabsTrigger value="tarifs">Tarifs</TabsTrigger></TabsList><TabsContent value="projets">{error && <p role="alert" className="field-error">{error}</p>}{selected ? <><Button variant="ghost" className="admin-return" onClick={() => select(null)}><ArrowLeft size={17} />Tous les projets</Button><AdminProjectDetail key={selected} id={selected} /></> : <><div className="admin-search field"><Label htmlFor="admin-search">Rechercher un projet ou un client</Label><Input id="admin-search" type="search" value={query} onChange={e => setQuery(e.target.value)} placeholder="Nom du projet, nom ou e-mail…" /></div>{loading ? <p role="status">Chargement des projets…</p> : matching.length ? <div className="admin-project-list">{matching.map(project => <button key={project.id} type="button" className="admin-project-row panel" onClick={() => select(project.id)}><FolderOpen size={22} /><span><strong>{project.name}</strong><small>{project.customer.name} · {project.customer.email}</small></span><span className="admin-project-offer">{getOffer(project.offerId)?.title}</span><span className="badge badge--outline">{statusLabel(project.status)}</span><ChevronRight size={18} /></button>)}</div> : <div className="empty-state"><FolderOpen size={28} /><h2>{query ? 'Aucun projet trouvé.' : 'Les premiers projets apparaîtront ici.'}</h2><p>{query ? 'Essayez un autre nom ou e-mail.' : 'Les dossiers restent privés et rattachés à leur client.'}</p></div>}</>}</TabsContent><TabsContent value="demandes"><AdminInquiries /></TabsContent><TabsContent value="tarifs"><AdminPricing /></TabsContent></Tabs></section>
+  return <section className="container page-section admin-page"><div className="admin-title"><div><p className="eyebrow">pixelito · administration</p><h1 className="page-heading">Les projets, simplement.</h1><p className="page-subtitle">Retrouvez les demandes, les contenus et les échanges.</p></div><Button asChild variant="outline"><Link to="/espace">Mon espace <ArrowRight size={17} /></Link></Button></div><Tabs value={tab} onValueChange={value => { const next = new URLSearchParams(params); next.set('onglet', value); setParams(next) }}><TabsList aria-label="Administration"><TabsTrigger value="projets">Projets</TabsTrigger><TabsTrigger value="demandes">Demandes</TabsTrigger><TabsTrigger value="tarifs">Tarifs</TabsTrigger></TabsList><TabsContent value="projets">{error && <p role="alert" className="field-error">{error}</p>}{selected ? <><Button variant="ghost" className="admin-return" onClick={() => select(null)}><ArrowLeft size={17} />Tous les projets</Button><AdminProjectDetail key={selected} id={selected} /></> : <><div className="admin-search field"><Label htmlFor="admin-search">Rechercher un projet ou un client</Label><Input id="admin-search" type="search" value={query} onChange={e => setQuery(e.target.value)} placeholder="Nom du projet, nom ou e-mail…" /></div>{loading ? <PixelitoLoading label="Chargement des projets…" /> : matching.length ? <div className="admin-project-list">{matching.map(project => <button key={project.id} type="button" className="admin-project-row panel" onClick={() => select(project.id)}><FolderOpen size={22} /><span><strong>{project.name}</strong><small>{project.customer.name} · {project.customer.email}</small></span><span className="admin-project-offer">{getOffer(project.offerId)?.title}</span><span className="badge badge--outline">{statusLabel(project.status)}</span><ChevronRight size={18} /></button>)}</div> : <div className="empty-state"><FolderOpen size={28} /><h2>{query ? 'Aucun projet trouvé.' : 'Les premiers projets apparaîtront ici.'}</h2><p>{query ? 'Essayez un autre nom ou e-mail.' : 'Les dossiers restent privés et rattachés à leur client.'}</p></div>}</>}</TabsContent><TabsContent value="demandes"><AdminInquiries /></TabsContent><TabsContent value="tarifs"><AdminPricing /></TabsContent></Tabs></section>
 }

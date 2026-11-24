@@ -25,8 +25,9 @@ function start() {
   else createRoot(root).render(app)
 }
 
-// Preserve useful server HTML while the first route's module is loading.
-if (router.state.initialized) start()
+// Preserve useful server HTML while the first route's module is loading. When
+// there is no server content, mount now so the router can show its fallback.
+if (root.dataset.ssr !== 'true' || router.state.initialized) start()
 else {
   const unsubscribe = router.subscribe(state => {
     if (!state.initialized) return

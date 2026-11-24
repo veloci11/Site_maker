@@ -1,5 +1,8 @@
-import { memo, useId, useMemo } from 'react'
+import { memo, useEffect, useId, useMemo, useState } from 'react'
+import { cn } from '../../lib/utils'
 import symbolArtwork from '../../assets/logo-pixelito-symbole.svg?raw'
+
+const loadingIndicatorDelay = 200
 
 const symbolDefinitions = symbolArtwork.match(/<defs>[\s\S]*?<\/defs>/)![0]
 const symbolParts = [
@@ -45,13 +48,41 @@ export const PixelitoLogo = memo(function PixelitoLogo({ intro = false }: { intr
   )
 })
 
-export function PixelitoLoading({ label = 'Chargement…', page = false }: { label?: string; page?: boolean }) {
+function useLoadingIndicator() {
+  const [visible, setVisible] = useState(false)
+  useEffect(() => {
+    const timer = window.setTimeout(() => setVisible(true), loadingIndicatorDelay)
+    return () => window.clearTimeout(timer)
+  }, [])
+  return visible
+}
+
+function LoadingSymbol() {
   return (
-    <div className={`loading-state${page ? ' loading-state--page' : ''}`} role="status">
-      <span className="pixelito-loader" aria-hidden="true">
-        <PixelitoSymbol loading />
-      </span>
-      <span>{label}</span>
+    <span className="pixelito-loader" aria-hidden="true">
+      <PixelitoSymbol loading />
+    </span>
+  )
+}
+
+export function PixelitoLoadingIcon() {
+  const visible = useLoadingIndicator()
+  return <span className="pixelito-loader-inline" aria-hidden="true">{visible ? <LoadingSymbol /> : null}</span>
+}
+
+export function PixelitoLoading({
+  label = 'Chargement…',
+  placement = 'section',
+  className,
+}: {
+  label?: string
+  placement?: 'section' | 'page' | 'navigation'
+  className?: string
+}) {
+  const visible = useLoadingIndicator()
+  return (
+    <div className={cn('loading-state', placement !== 'section' && `loading-state--${placement}`, className)} role="status">
+      {visible ? <><LoadingSymbol /><span>{label}</span></> : null}
     </div>
   )
 }

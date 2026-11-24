@@ -1,6 +1,5 @@
 import { useEffect, useId, useRef, useState, type ChangeEvent, type FormEvent } from 'react'
 import { Link } from 'react-router-dom'
-import { LoaderCircle } from 'lucide-react'
 import type { Configuration } from '../../../shared/catalog'
 import {
   briefLimits,
@@ -12,6 +11,7 @@ import {
 } from '../../../shared/brief'
 import { emptyInquiryContact, validateInquiryContact, type InquiryContact } from '../../../shared/inquiry-contact'
 import { ApiError, api, errorMessage } from '../../lib/api'
+import { PixelitoLoadingIcon } from '../layout/PixelitoLogo'
 import { Button } from '../ui/button'
 import { Input } from '../ui/input'
 import { Label } from '../ui/label'
@@ -264,7 +264,7 @@ export function ProjectBriefForm({ requestType, configuration, onSuccess, onBusy
       ) : null}
       <noscript><p>Activez JavaScript puis rechargez la page pour envoyer votre demande.</p></noscript>
       <Button className="project-brief-form__submit" type="submit" disabled={!interactive || sending}>
-        {sending ? <><LoaderCircle className="spin" size={17} aria-hidden="true" />Enregistrement…</> : 'Envoyer ma demande'}
+        {sending ? <><PixelitoLoadingIcon />Enregistrement…</> : 'Envoyer ma demande'}
       </Button>
       <p className="project-brief-form__privacy">Vos coordonnées et votre message servent à étudier votre demande et à vous recontacter. <Link to="/confidentialite" target="_blank" rel="noopener noreferrer" aria-label="Confidentialité (nouvel onglet)">Confidentialité</Link></p>
       <BriefNavigationGuard active={Boolean(unfinished)} pending={sending} />

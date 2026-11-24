@@ -34,6 +34,7 @@ import {
 } from '../../components/ui/accordion'
 import { Button } from '../../components/ui/button'
 import { Checkbox } from '../../components/ui/checkbox'
+import { PixelitoLoading, PixelitoLoadingIcon } from '../../components/layout/PixelitoLogo'
 import { SelectedPlanCard } from '../../components/layout/SelectedPlanCard'
 import { MotionLink as Link, canAnimatePlanNavigation, usePlanNavigate } from '../../components/layout/plan-transition'
 import {
@@ -405,7 +406,7 @@ export function ConfiguratorPage() {
             <Button onClick={() => setLoadAttempt((value) => value + 1)}>Réessayer</Button>
           </>
         ) : (
-          <p role="status">Chargement du projet…</p>
+          <PixelitoLoading label="Chargement du projet…" />
         )}
       </section>
     )
@@ -530,7 +531,7 @@ export function ConfiguratorPage() {
                 disabled={sending}
               >
                 {sending ? 'Enregistrement…' : 'Enregistrer mes choix'}
-                <ArrowRight size={18} aria-hidden="true" />
+                {sending ? <PixelitoLoadingIcon /> : <ArrowRight size={18} aria-hidden="true" />}
               </button>
             ) : null}
           </SelectedPlanCard>
@@ -701,7 +702,7 @@ export function ConfiguratorPage() {
               <div className="configurator-next">
                 <Button size="lg" onClick={editingId ? saveExisting : goContact} disabled={sending}>
                   {editingId ? 'Enregistrer mes choix' : 'Continuer'}
-                  <ArrowRight size={17} aria-hidden="true" />
+                  {sending ? <PixelitoLoadingIcon /> : <ArrowRight size={17} aria-hidden="true" />}
                 </Button>
               </div>
             </>
@@ -779,7 +780,7 @@ export function ConfiguratorPage() {
           </div>
           <Button onClick={editingId ? saveExisting : hasReachedFeatures ? goContact : goFeatures} disabled={sending}>
             {editingId ? 'Enregistrer' : hasReachedFeatures ? 'Continuer' : 'Personnaliser'}
-            <ArrowRight size={16} aria-hidden="true" />
+            {sending ? <PixelitoLoadingIcon /> : <ArrowRight size={16} aria-hidden="true" />}
           </Button>
         </div>
       ) : null}

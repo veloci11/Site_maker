@@ -33,7 +33,7 @@ export function PortalLayout({ projectName }: { projectName?: string }) {
     return () => { document.removeEventListener("pointerdown", outside); document.removeEventListener("keydown", escape); };
   }, [accountOpen]);
 
-  if (loading) return <PixelitoLoading page label="Ouverture de votre espace…" />;
+  if (loading) return <PixelitoLoading placement="page" label="Ouverture de votre espace…" />;
   if (!user) return <Navigate to={`/connexion?retour=${encodeURIComponent(location.pathname + location.search)}`} replace />;
 
   async function signOut() {

@@ -17,6 +17,7 @@ import {
   RouterProvider,
   useLocation,
   useNavigate,
+  useNavigation,
   useNavigationType,
   useParams,
 } from 'react-router-dom'
@@ -229,7 +230,7 @@ function ConditionsPage() {
 function RequireAuth({ children, admin = false }: { children: ReactNode; admin?: boolean }) {
   const { user, loading } = useAuth()
   const location = useLocation()
-  if (loading) return <div className="loading-state" role="status">Ouverture de votre espace…</div>
+  if (loading) return <PixelitoLoading label="Ouverture de votre espace…" />
   if (!user) return <Navigate to={`/connexion?retour=${encodeURIComponent(location.pathname + location.search)}`} replace />
   if (admin && user.role !== 'admin') return <Navigate to="/espace" replace />
   return children
@@ -286,6 +287,11 @@ class AppBoundary extends Component<{ children: ReactNode }, { failed: boolean }
   }
 }
 
+function NavigationLoading() {
+  const navigation = useNavigation()
+  return navigation.state === 'idle' ? null : <PixelitoLoading placement="navigation" />
+}
+
 function ApplicationShell() {
   return (
     <AppBoundary>
@@ -293,7 +299,8 @@ function ApplicationShell() {
         <ProjectProvider>
           <ScrollTop />
           <RouteMetadata />
-          <Suspense fallback={<PixelitoLoading page />}>
+          <NavigationLoading />
+          <Suspense fallback={<PixelitoLoading placement="page" />}>
             <Outlet />
           </Suspense>
         </ProjectProvider>
@@ -306,7 +313,7 @@ export const appRoutes = createRoutesFromElements(
   <Route
     element={<ApplicationShell />}
     errorElement={<PageRecovery />}
-    hydrateFallbackElement={<PixelitoLoading page />}
+    hydrateFallbackElement={<PixelitoLoading placement="page" />}
   >
     <Route element={<PublicLayout />}>
       <Route index lazy={loadPublicPage('HomePage')} />
