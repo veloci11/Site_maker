@@ -122,7 +122,7 @@ function createSession(req, res, userId) {
 // under the write transaction before issuing a session or changing credentials.
 function unchangedCredentials(db, verified) {
   const current = db.prepare('SELECT * FROM users WHERE id = ?').get(verified.id);
-  return current && current.password_hash === verified.password_hash && current.email === verified.email ? current : null;
+  return current?.role === 'admin' && current.password_hash === verified.password_hash && current.email === verified.email ? current : null;
 }
 
 function activeSession(req, db, userId) {
@@ -139,12 +139,12 @@ export function optionalAuth(req, res, next) {
     const hash = tokenHash(token);
     const user = getDb().prepare(`SELECT users.id, users.name, users.email, users.role
       FROM sessions JOIN users ON users.id = sessions.user_id
-      WHERE sessions.id_hash = ? AND sessions.expires_at > ?`).get(hash, now());
+      WHERE sessions.id_hash = ? AND sessions.expires_at > ? AND users.role = 'admin'`).get(hash, now());
     if (user) {
       req.user = publicUser(user);
       req.sessionHash = hash;
     } else {
-      getDb().prepare('DELETE FROM sessions WHERE id_hash = ?').run(hash);
+      getDb().prepare('DELETE FROM sessions WHERE id_hash = ? AND expires_at <= ?').run(hash, now());
       res.clearCookie(COOKIE, cookieOptions(req));
     }
     return next();
@@ -238,41 +238,17 @@ function resetBaseUrl(req) {
 export function createAuthRouter({ resetTransport, limits = {} } = {}) {
   const router = Router();
   const loginLimit = makeLimiter(limits.login ?? 30, 15 * 60 * 1000);
-  const registerLimit = makeLimiter(limits.register ?? 10, 60 * 60 * 1000);
   const resetLimit = makeLimiter(limits.reset ?? 8, 30 * 60 * 1000);
   router.use((_req, res, next) => { res.set('Cache-Control', 'no-store'); next(); });
   router.use(csrfProtection, optionalAuth);
 
   router.get('/me', (req, res) => res.json({ user: req.user }));
 
-  router.post('/register', registerLimit, wrap(async (req, res) => {
-    if (process.env.NODE_ENV === 'production') return apiError(res, 403, 'La demande de site se fait sans compte depuis le configurateur.', 'REGISTRATION_CLOSED');
-    const email = emailValue(req.body?.email);
-    const name = typeof req.body?.name === 'string' ? req.body.name.trim().replace(/\s+/g, ' ') : '';
-    const password = req.body?.password;
-    if (name.length < 2 || name.length > 100 || /[\x00-\x1f\x7f]/.test(name)) return apiError(res, 400, 'Indiquez votre nom (2 à 100 caractères).', 'INVALID_NAME');
-    if (!validEmail(email)) return apiError(res, 400, 'Indiquez une adresse e-mail valide.', 'INVALID_EMAIL');
-    if (!validPassword(password)) return apiError(res, 400, 'Choisissez un mot de passe de 12 à 128 caractères.', 'INVALID_PASSWORD');
-    const db = getDb();
-    if (db.prepare('SELECT id FROM users WHERE email = ?').get(email)) return apiError(res, 409, 'Impossible de créer ce compte. Essayez de vous connecter.', 'ACCOUNT_EXISTS');
-    const passwordHash = await hashPassword(password);
-    const id = newId();
-    try {
-      db.prepare("INSERT INTO users (id, name, email, password_hash, role, created_at) VALUES (?, ?, ?, ?, 'customer', ?)")
-        .run(id, name, email, passwordHash, now());
-    } catch (error) {
-      if (String(error.message).includes('UNIQUE')) return apiError(res, 409, 'Impossible de créer ce compte. Essayez de vous connecter.', 'ACCOUNT_EXISTS');
-      throw error;
-    }
-    createSession(req, res, id);
-    return res.status(201).json({ user: publicUser(db.prepare('SELECT * FROM users WHERE id = ?').get(id)) });
-  }));
-
   router.post('/login', loginLimit, wrap(async (req, res) => {
     const email = emailValue(req.body?.email);
     const password = req.body?.password;
     if (!validEmail(email) || typeof password !== 'string' || password.length > 128 || Buffer.byteLength(password) > 512) return apiError(res, 401, GENERIC_LOGIN_ERROR, 'INVALID_CREDENTIALS');
-    const user = getDb().prepare('SELECT * FROM users WHERE email = ?').get(email);
+    const user = getDb().prepare("SELECT * FROM users WHERE email = ? AND role = 'admin'").get(email);
     if (!user && !dummyPasswordHash) dummyPasswordHash = hashPassword(randomBytes(24).toString('base64url')).catch((error) => { dummyPasswordHash = undefined; throw error; });
     const encoded = user?.password_hash || await dummyPasswordHash;
     const valid = await verifyPassword(password, encoded);
@@ -342,7 +318,7 @@ export function createAuthRouter({ resetTransport, limits = {} } = {}) {
   router.post('/forgot-password', resetLimit, wrap(async (req, res) => {
     const email = emailValue(req.body?.email);
     if (!validEmail(email)) return apiError(res, 400, 'Indiquez une adresse e-mail valide.', 'INVALID_EMAIL');
-    const user = getDb().prepare('SELECT id, email FROM users WHERE email = ?').get(email);
+    const user = getDb().prepare("SELECT id, email FROM users WHERE email = ? AND role = 'admin'").get(email);
     const base = resetBaseUrl(req);
     const canSend = typeof resetTransport === 'function' && base !== null;
     const local = process.env.NODE_ENV !== 'production' && !canSend;
@@ -352,7 +328,7 @@ export function createAuthRouter({ resetTransport, limits = {} } = {}) {
       db.prepare('DELETE FROM password_resets WHERE user_id = ? OR expires_at <= ?').run(user.id, now());
       db.prepare('INSERT INTO password_resets (token_hash, user_id, expires_at, created_at) VALUES (?, ?, ?, ?)')
         .run(tokenHash(token), user.id, new Date(Date.now() + RESET_MS).toISOString(), now());
-      const message = { to: user.email, subject: 'Retrouvez votre espace studio', resetUrl: `${base}/reinitialiser-mot-de-passe?token=${encodeURIComponent(token)}`, createdAt: now() };
+      const message = { to: user.email, subject: 'Retrouvez votre accès à Pixelito', resetUrl: `${base}/reinitialiser-mot-de-passe?token=${encodeURIComponent(token)}`, createdAt: now() };
       if (canSend) await resetTransport(message);
       else await privateResetOutbox(message);
     }
@@ -369,7 +345,8 @@ export function createAuthRouter({ resetTransport, limits = {} } = {}) {
     if (!validPassword(req.body?.password)) return apiError(res, 400, 'Choisissez un mot de passe de 12 à 128 caractères.', 'INVALID_PASSWORD');
     const db = getDb();
     const hash = tokenHash(token);
-    const reset = db.prepare('SELECT user_id FROM password_resets WHERE token_hash = ? AND expires_at > ?').get(hash, now());
+    const reset = db.prepare(`SELECT r.user_id FROM password_resets r JOIN users u ON u.id = r.user_id
+      WHERE r.token_hash = ? AND r.expires_at > ? AND u.role = 'admin'`).get(hash, now());
     if (!reset) return apiError(res, 400, 'Ce lien est invalide ou a expiré.', 'INVALID_RESET');
     const passwordHash = await hashPassword(req.body.password);
     db.exec('BEGIN IMMEDIATE');
@@ -379,7 +356,11 @@ export function createAuthRouter({ resetTransport, limits = {} } = {}) {
         db.exec('ROLLBACK');
         return apiError(res, 400, 'Ce lien est invalide ou a expiré.', 'INVALID_RESET');
       }
-      db.prepare('UPDATE users SET password_hash = ? WHERE id = ?').run(passwordHash, reset.user_id);
+      const updated = db.prepare("UPDATE users SET password_hash = ? WHERE id = ? AND role = 'admin'").run(passwordHash, reset.user_id);
+      if (Number(updated.changes) !== 1) {
+        db.exec('ROLLBACK');
+        return apiError(res, 400, 'Ce lien est invalide ou a expiré.', 'INVALID_RESET');
+      }
       db.prepare('DELETE FROM sessions WHERE user_id = ?').run(reset.user_id);
       db.prepare('DELETE FROM password_resets WHERE user_id = ?').run(reset.user_id);
       db.exec('COMMIT');

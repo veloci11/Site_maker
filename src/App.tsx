@@ -21,9 +21,8 @@ import {
   useNavigationType,
   useParams,
 } from 'react-router-dom'
-import { PublicLayout, PortalLayout } from './components/layout'
+import { PublicLayout } from './components/layout'
 import { AuthProvider, useAuth } from './lib/auth'
-import { ProjectProvider } from './lib/project'
 import { RouteMetadata } from './components/layout/RouteMetadata'
 import { PageRecovery } from './components/layout/PageRecovery'
 import { PixelitoLoading } from './components/layout/PixelitoLogo'
@@ -37,8 +36,6 @@ function page<T, K extends keyof T>(load: () => Promise<T>, name: K) {
 }
 const publicModule = () => import('./pages/public/index')
 const authModule = () => import('./pages/auth/index')
-const portalModule = () => import('./pages/portal/index')
-const collaborationModule = () => import('./pages/collaboration/index')
 const ordersModule = () => import('./pages/orders/index')
 const configuratorModule = () => import('./pages/configurator/index')
 const Configurator = page(configuratorModule, 'ConfiguratorPage')
@@ -49,9 +46,7 @@ const loadForfait = async () => {
   return { Component: function ForfaitRoute() {
     const { slug } = useParams()
     const location = useLocation()
-    const params = new URLSearchParams(location.search)
-    // Existing private projects keep their original offer and saved configuration.
-    if (slug === 'sur-mesure' && !params.has('projet') && !params.has('projectId')) {
+    if (slug === 'sur-mesure') {
       return <Navigate to={`/forfaits/immersif-3d${location.search}${location.hash}`} replace />
     }
     return <ForfaitConfiguratorPage />
@@ -60,17 +55,9 @@ const loadForfait = async () => {
 const loadPublicPage = (name: keyof Awaited<ReturnType<typeof publicModule>>) =>
   async () => ({ Component: (await publicModule())[name] as ComponentType })
 const loadLegalPage = async () => ({ Component: (await import('./pages/legal')).LegalPage })
-const Register = page(authModule, 'RegisterPage')
 const Login = page(authModule, 'LoginPage')
 const Forgot = page(authModule, 'ForgotPasswordPage')
 const Reset = page(authModule, 'ResetPasswordPage')
-const Dashboard = page(portalModule, 'DashboardPage')
-const Contents = page(portalModule, 'ContentsPage')
-const Account = page(portalModule, 'AccountPage')
-const Messages = page(collaborationModule, 'MessagesPage')
-const Previews = page(collaborationModule, 'PreviewsPage')
-const Checkout = page(ordersModule, 'CheckoutPage')
-const Order = page(ordersModule, 'PortalOrderPage')
 const Admin = page(ordersModule, 'AdminPage')
 
 function NotFound() {
@@ -91,12 +78,11 @@ function LegacyOffer() {
   return <Navigate to={`/forfaits/${publicSlug || ''}${location.search}${location.hash}`} replace />
 }
 
-function RequireAuth({ children, admin = false }: { children: ReactNode; admin?: boolean }) {
+function RequireAdmin({ children }: { children: ReactNode }) {
   const { user, loading } = useAuth()
   const location = useLocation()
-  if (loading) return <PixelitoLoading label="Ouverture de votre espace…" />
-  if (!user) return <Navigate to={`/connexion?retour=${encodeURIComponent(location.pathname + location.search)}`} replace />
-  if (admin && user.role !== 'admin') return <Navigate to="/espace" replace />
+  if (loading) return <PixelitoLoading label="Ouverture de l’administration…" />
+  if (user?.role !== 'admin') return <Navigate to={`/connexion?retour=${encodeURIComponent(location.pathname + location.search)}`} replace />
   return children
 }
 function ScrollTop() {
@@ -159,16 +145,12 @@ function NavigationLoading() {
 function ApplicationShell() {
   return (
     <AppBoundary>
-      <AuthProvider>
-        <ProjectProvider>
-          <ScrollTop />
-          <RouteMetadata />
-          <NavigationLoading />
-          <Suspense fallback={<PixelitoLoading placement="page" />}>
-            <Outlet />
-          </Suspense>
-        </ProjectProvider>
-      </AuthProvider>
+      <ScrollTop />
+      <RouteMetadata />
+      <NavigationLoading />
+      <Suspense fallback={<PixelitoLoading placement="page" />}>
+        <Outlet />
+      </Suspense>
     </AppBoundary>
   )
 }
@@ -192,24 +174,16 @@ export const appRoutes = createRoutesFromElements(
       <Route path="faq" lazy={loadPublicPage('FaqPage')} />
       <Route path="contact" lazy={loadPublicPage('ContactPage')} />
       <Route path="configurateur" element={<Configurator />} />
-      <Route path="inscription" element={<Register />} />
-      <Route path="connexion" element={<Login />} />
-      <Route path="mot-de-passe-oublie" element={<Forgot />} />
-      <Route path="reinitialiser-mot-de-passe" element={<Reset />} />
-      <Route path="commande/:projectId" element={<RequireAuth><Checkout /></RequireAuth>} />
+      <Route element={<AuthProvider><Outlet /></AuthProvider>}>
+        <Route path="connexion" element={<Login />} />
+        <Route path="mot-de-passe-oublie" element={<Forgot />} />
+        <Route path="reinitialiser-mot-de-passe" element={<Reset />} />
+        <Route path="admin" element={<RequireAdmin><Admin /></RequireAdmin>} />
+      </Route>
       <Route path={legalPagePath.slice(1)} lazy={loadLegalPage} />
       <Route path="confidentialite" element={<Navigate to={privacyPath} replace />} />
       <Route path="conditions" element={<Navigate to={quoteConditionsPath} replace />} />
       <Route path="*" element={<NotFound />} />
-    </Route>
-    <Route element={<PortalLayout />}>
-      <Route path="espace" element={<Dashboard />} />
-      <Route path="espace/contenus" element={<Contents />} />
-      <Route path="espace/messages" element={<Messages />} />
-      <Route path="espace/maquettes" element={<Previews />} />
-      <Route path="espace/commande" element={<Order />} />
-      <Route path="espace/compte" element={<Account />} />
-      <Route path="admin" element={<RequireAuth admin><Admin /></RequireAuth>} />
     </Route>
   </Route>,
 )

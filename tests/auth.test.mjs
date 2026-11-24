@@ -4,7 +4,7 @@ import { mkdtemp, readFile, rm, stat } from 'node:fs/promises';
 import os from 'node:os';
 import path from 'node:path';
 import express from 'express';
-import { createHash } from 'node:crypto';
+import { createHash, randomBytes } from 'node:crypto';
 import { createAuthRouter, optionalAuth, requireAuth, requireAdmin, createAdminUser, hashPassword } from '../server/auth.mjs';
 import { closeDb, getDb, transaction } from '../server/db.mjs';
 
@@ -23,10 +23,11 @@ before(async () => {
   delete process.env.PUBLIC_APP_URL;
   const app = express();
   app.use(express.json({ limit: '16kb' }));
-  app.use('/api/auth', createAuthRouter({ limits: { login: 1000, register: 1000, reset: 1000 } }));
+  app.use('/api/auth', createAuthRouter({ limits: { login: 1000, reset: 1000 } }));
   app.get('/private', optionalAuth, requireAuth, (req, res) => res.json({ id: req.user.id }));
   app.get('/admin', optionalAuth, requireAdmin, (req, res) => res.json({ allowed: true }));
   app.use('/limited', createAuthRouter({ limits: { login: 1 } }));
+  app.use((_req, res) => res.status(404).json({ error: 'Ressource introuvable.' }));
   app.use((error, _req, res, _next) => res.status(error.status || 500).json({ error: 'Erreur de test.' }));
   server = app.listen(0, '127.0.0.1');
   await new Promise((resolve) => server.once('listening', resolve));
@@ -51,16 +52,17 @@ async function call(route, { method = 'GET', body, cookie, origin = 'http://loca
   return { response, status: response.status, body: await response.json(), setCookie: response.headers.get('set-cookie') };
 }
 
-async function register(extra = {}) {
-  const email = `client-${++sequence}@example.test`;
-  const result = await call('/api/auth/register', { method: 'POST', body: { name: 'Client test', email, password, ...extra } });
-  assert.equal(result.status, 201);
+async function loginAdmin() {
+  const email = `operator-${++sequence}@example.test`;
+  await createAdminUser({ name: 'Opérateur test', email, password });
+  const result = await call('/api/auth/login', { method: 'POST', body: { email, password } });
+  assert.equal(result.status, 200);
   return { ...result, email, cookie: result.setCookie.split(';', 1)[0] };
 }
 
-test('inscription : rôle client imposé, hash de mot de passe et session opaque, cookie protégé', async () => {
-  const account = await register({ role: 'admin' });
-  assert.equal(account.body.user.role, 'customer');
+test('la session administrateur utilise un jeton opaque et un cookie protégé', async () => {
+  const account = await loginAdmin();
+  assert.equal(account.body.user.role, 'admin');
   assert.deepEqual(Object.keys(account.body.user).sort(), ['email', 'id', 'name', 'role']);
   const stored = getDb().prepare('SELECT password_hash FROM users WHERE id = ?').get(account.body.user.id);
   assert.ok(stored.password_hash.startsWith('scrypt$v1$'));
@@ -72,19 +74,11 @@ test('inscription : rôle client imposé, hash de mot de passe et session opaque
   assert.ok(row.id_hash !== rawToken);
   assert.equal(row.id_hash, createHash('sha256').update(rawToken).digest('hex'));
   assert.equal((await call('/private', { cookie: account.cookie })).body.id, account.body.user.id);
-  assert.equal((await call('/admin', { cookie: account.cookie })).status, 403);
-});
-
-test('validation des données et absence de création de session sur mot de passe faible', async () => {
-  const invalid = await call('/api/auth/register', { method: 'POST', body: { name: 'Test', email: 'test@example.test', password: 'court' } });
-  assert.equal(invalid.status, 400);
-  assert.equal(invalid.body.code, 'INVALID_PASSWORD');
-  assert.equal(invalid.setCookie, null);
-  assert.equal((await call('/private')).status, 401);
+  assert.equal((await call('/admin', { cookie: account.cookie })).status, 200);
 });
 
 test('connexion : erreurs génériques et rotation du jeton courant', async () => {
-  const account = await register();
+  const account = await loginAdmin();
   const unknown = await call('/api/auth/login', { method: 'POST', body: { email: 'absent@example.test', password } });
   const wrong = await call('/api/auth/login', { method: 'POST', body: { email: account.email, password: 'Mauvais-password-42!' } });
   assert.equal(unknown.status, 401);
@@ -99,7 +93,7 @@ test('connexion : erreurs génériques et rotation du jeton courant', async () =
 });
 
 test('expiration côté serveur, déconnexion et cookie malformé', async () => {
-  const account = await register();
+  const account = await loginAdmin();
   getDb().prepare('UPDATE sessions SET expires_at = ? WHERE user_id = ?').run(new Date(Date.now() - 1000).toISOString(), account.body.user.id);
   assert.equal((await call('/private', { cookie: account.cookie })).status, 401);
   const logged = await call('/api/auth/login', { method: 'POST', body: { email: account.email, password } });
@@ -111,7 +105,7 @@ test('expiration côté serveur, déconnexion et cookie malformé', async () => 
 });
 
 test('les mutations provenant d’un autre site sont refusées', async () => {
-  const account = await register();
+  const account = await loginAdmin();
   const result = await call('/api/auth/logout', { method: 'POST', cookie: account.cookie, origin: 'https://autre-site.example' });
   assert.equal(result.status, 403);
   assert.equal(result.body.code, 'INVALID_ORIGIN');
@@ -119,7 +113,7 @@ test('les mutations provenant d’un autre site sont refusées', async () => {
 });
 
 test('récupération : réponse générique sans token, outbox privée, lien à usage unique et sessions révoquées', async () => {
-  const account = await register();
+  const account = await loginAdmin();
   const requested = await call('/api/auth/forgot-password', { method: 'POST', body: { email: account.email } });
   const unknown = await call('/api/auth/forgot-password', { method: 'POST', body: { email: 'inconnu@example.test' } });
   assert.equal(requested.status, 202);
@@ -140,7 +134,7 @@ test('récupération : réponse générique sans token, outbox privée, lien à 
 });
 
 test('un lien de récupération expiré est refusé', async () => {
-  const account = await register();
+  const account = await loginAdmin();
   await call('/api/auth/forgot-password', { method: 'POST', body: { email: account.email } });
   const message = JSON.parse((await readFile(path.join(directory, 'mail-outbox.ndjson'), 'utf8')).trim().split('\n').at(-1));
   const token = new URL(message.resetUrl).searchParams.get('token');
@@ -149,7 +143,7 @@ test('un lien de récupération expiré est refusé', async () => {
 });
 
 test('le changement de mot de passe exige le mot de passe courant et révoque les autres sessions', async () => {
-  const account = await register();
+  const account = await loginAdmin();
   const other = await call('/api/auth/login', { method: 'POST', body: { email: account.email, password } });
   const otherCookie = other.setCookie.split(';', 1)[0];
   assert.equal((await call('/api/auth/change-password', { method: 'POST', cookie: account.cookie, body: { currentPassword: 'incorrect', newPassword: 'Nouveau-test-password-42!' } })).status, 403);
@@ -159,14 +153,14 @@ test('le changement de mot de passe exige le mot de passe courant et révoque le
   assert.equal((await call('/private', { cookie: changed.setCookie.split(';', 1)[0] })).status, 200);
 });
 
-test('une modification d’e-mail requiert le mot de passe actuel ; aucun rôle administrateur ne peut être injecté', async () => {
-  const account = await register();
+test('une modification d’e-mail requiert le mot de passe actuel ; le rôle ne peut pas être modifié', async () => {
+  const account = await loginAdmin();
   const refused = await call('/api/auth/me', { method: 'PATCH', cookie: account.cookie, body: { email: 'nouvelle-adresse@example.test', role: 'admin' } });
   assert.equal(refused.status, 403);
-  const result = await call('/api/auth/me', { method: 'PATCH', cookie: account.cookie, body: { name: 'Nouveau nom', role: 'admin' } });
+  const result = await call('/api/auth/me', { method: 'PATCH', cookie: account.cookie, body: { name: 'Nouveau nom', role: 'customer' } });
   assert.equal(result.status, 200);
   assert.equal(result.body.user.name, 'Nouveau nom');
-  assert.equal(result.body.user.role, 'customer');
+  assert.equal(result.body.user.role, 'admin');
 });
 
 test('la connexion est limitée et les cookies sont Secure en production', async () => {
@@ -174,7 +168,7 @@ test('la connexion est limitée et les cookies sont Secure en production', async
   const limited = await call('/limited/login', { method: 'POST', body: { email: 'unknown@example.test', password } });
   assert.equal(limited.status, 429);
   assert.ok(limited.response.headers.get('retry-after'));
-  const account = await register();
+  const account = await loginAdmin();
   process.env.NODE_ENV = 'production';
   try {
     const login = await call('/api/auth/login', { method: 'POST', body: { email: account.email, password } });
@@ -186,20 +180,34 @@ test('la connexion est limitée et les cookies sont Secure en production', async
   } finally { process.env.NODE_ENV = 'test'; }
 });
 
-test('les inscriptions publiques sont fermées en production sans supprimer les comptes historiques', async () => {
-  const account = await register();
-  const usersBefore = getDb().prepare('SELECT COUNT(*) AS count FROM users').get().count;
-  const sessionsBefore = getDb().prepare('SELECT COUNT(*) AS count FROM sessions').get().count;
-  process.env.NODE_ENV = 'production';
-  try {
-    const refused = await call('/api/auth/register', { method: 'POST', body: { name: 'Visiteur public', email: 'production-closed@example.test', password, role: 'admin' } });
-    assert.equal(refused.status, 403);
-    assert.equal(refused.body.code, 'REGISTRATION_CLOSED');
-    assert.equal(refused.setCookie, null);
-    assert.equal(getDb().prepare('SELECT COUNT(*) AS count FROM users').get().count, usersBefore);
-    assert.equal(getDb().prepare('SELECT COUNT(*) AS count FROM sessions').get().count, sessionsBefore);
-    assert.equal((await call('/private', { cookie: account.cookie })).body.id, account.body.user.id);
-  } finally { process.env.NODE_ENV = 'test'; }
+test('les anciens comptes clients ne peuvent plus se connecter ou récupérer un accès', async () => {
+  const db = getDb();
+  const email = 'ancien-client@example.test';
+  const id = 'archived-customer';
+  const createdAt = new Date().toISOString();
+  const expiresAt = new Date(Date.now() + 60_000).toISOString();
+  const session = randomBytes(32).toString('base64url');
+  const reset = randomBytes(32).toString('base64url');
+  const digest = token => createHash('sha256').update(token).digest('hex');
+  db.prepare("INSERT INTO users VALUES (?,?,?,?, 'customer',?)").run(id, 'Ancien client', email, await hashPassword(password), createdAt);
+  db.prepare('INSERT INTO sessions VALUES (?,?,?,?)').run(digest(session), id, expiresAt, createdAt);
+  db.prepare('INSERT INTO password_resets VALUES (?,?,?,?)').run(digest(reset), id, expiresAt, createdAt);
+  const cookie = `studio_session=${session}`;
+
+  const refused = await call('/api/auth/register', { method: 'POST', body: { name: 'Visiteur', email: 'nouveau@example.test', password, role: 'admin' } });
+  assert.equal(refused.status, 404);
+  assert.equal(refused.setCookie, null);
+  const logIn = await call('/api/auth/login', { method: 'POST', body: { email, password } });
+  assert.equal(logIn.status, 401);
+  assert.equal(logIn.setCookie, null);
+  assert.equal((await call('/api/auth/me', { cookie })).body.user, null);
+  assert.equal((await call('/admin', { cookie })).status, 401);
+  const requested = await call('/api/auth/forgot-password', { method: 'POST', body: { email } });
+  assert.equal(requested.status, 202);
+  assert.ok(db.prepare('SELECT token_hash FROM password_resets WHERE user_id = ?').get(id).token_hash === digest(reset));
+  const reused = await call('/api/auth/reset-password', { method: 'POST', body: { token: reset, password: 'Nouveau-mot-de-passe-42!' } });
+  assert.equal(reused.status, 400);
+  assert.equal(db.prepare('SELECT email FROM users WHERE id = ?').get(id).email, email);
 });
 
 test('la création opérateur d’un administrateur est explicite et ne remplace pas un compte existant', async () => {
@@ -232,10 +240,10 @@ function afterCredentialRead(sql, mutation) {
 }
 
 test('une connexion en cours ne recrée pas de session après une réinitialisation concurrente', async () => {
-  const account = await register();
+  const account = await loginAdmin();
   const nextPassword = 'Concurrent-reset-password-42!';
   const nextHash = await hashPassword(nextPassword);
-  const restore = afterCredentialRead('SELECT * FROM users WHERE email = ?', db => {
+  const restore = afterCredentialRead("SELECT * FROM users WHERE email = ? AND role = 'admin'", db => {
     db.prepare('UPDATE users SET password_hash = ? WHERE id = ?').run(nextHash, account.body.user.id);
     db.prepare('DELETE FROM sessions WHERE user_id = ?').run(account.body.user.id);
     db.prepare('DELETE FROM password_resets WHERE user_id = ?').run(account.body.user.id);
@@ -251,9 +259,9 @@ test('une connexion en cours ne recrée pas de session après une réinitialisat
 });
 
 test('une connexion avec une ancienne adresse ne crée pas de session après son changement concurrent', async () => {
-  const account = await register();
+  const account = await loginAdmin();
   const email = `changed-${++sequence}@example.test`;
-  const restore = afterCredentialRead('SELECT * FROM users WHERE email = ?', db => {
+  const restore = afterCredentialRead("SELECT * FROM users WHERE email = ? AND role = 'admin'", db => {
     db.prepare('UPDATE users SET email = ? WHERE id = ?').run(email, account.body.user.id);
   });
   let result;
@@ -266,7 +274,7 @@ test('une connexion avec une ancienne adresse ne crée pas de session après son
 
 test('une modification d’identité en cours ne survit pas à la révocation de sa session', async () => {
   for (const route of ['/api/auth/me', '/api/auth/change-password']) {
-    const account = await register();
+    const account = await loginAdmin();
     const originalHash = getDb().prepare('SELECT password_hash FROM users WHERE id = ?').get(account.body.user.id).password_hash;
     const restore = afterCredentialRead('SELECT * FROM users WHERE id = ?', db => {
       db.prepare('DELETE FROM sessions WHERE user_id = ?').run(account.body.user.id);
@@ -286,7 +294,7 @@ test('une modification d’identité en cours ne survit pas à la révocation de
 });
 
 test('un changement de mot de passe ne remplace pas un mot de passe réinitialisé pendant la vérification', async () => {
-  const account = await register();
+  const account = await loginAdmin();
   const resetHash = await hashPassword('Reset-wins-password-42!');
   const restore = afterCredentialRead('SELECT * FROM users WHERE id = ?', db => {
     db.prepare('UPDATE users SET password_hash = ? WHERE id = ?').run(resetHash, account.body.user.id);

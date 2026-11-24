@@ -1,22 +1,18 @@
 import { useEffect, useLayoutEffect, useRef, useState, type CSSProperties } from 'react'
-import { useLocation, useNavigate, useParams, useSearchParams } from 'react-router-dom'
+import { useLocation, useParams, useSearchParams } from 'react-router-dom'
 import { ArrowLeft, ArrowRight, Check, Mail } from 'lucide-react'
 import {
   formatMoney,
-  formatQuoteTotal,
   formatQuoteLine,
   getOptionDescription,
   getOptionScope,
   MAX_EXTRA_PAGE_COUNT,
-  quoteEstimateNotice,
   formatOptionPrice,
   getOffer,
   isOptionIncluded,
   isOptionSelected,
   isPublicOffer,
   normalizeConfiguration,
-  optionDefinitions,
-  optionGroups,
   quoteConfiguration,
   withOption,
   withExtraPageCount,
@@ -34,17 +30,15 @@ import {
 } from '../../components/ui/accordion'
 import { Button } from '../../components/ui/button'
 import { Checkbox } from '../../components/ui/checkbox'
-import { PixelitoLoading, PixelitoLoadingIcon } from '../../components/layout/PixelitoLogo'
+import { PixelitoLoadingIcon } from '../../components/layout/PixelitoLogo'
 import { SelectedPlanCard } from '../../components/layout/SelectedPlanCard'
 import { MotionLink as Link, canAnimatePlanNavigation, usePlanNavigate } from '../../components/layout/plan-transition'
 import {
   ProjectBriefForm,
   type InquiryResult,
 } from '../../components/inquiries/ProjectBriefForm'
-import { useAuth } from '../../lib/auth'
-import { api, errorMessage } from '../../lib/api'
+import { api } from '../../lib/api'
 import { formatPublicCreationEstimate, readCataloguePricing } from '../../lib/pricing'
-import { useProject } from '../../lib/project'
 import { useInitialPublicPricing } from '../../lib/public-pricing'
 import {
   clearDraft,
@@ -68,32 +62,16 @@ function FeatureGroupSummary({ text, hidden }: { text: string; hidden: boolean }
   )
 }
 
-function changePrivateOffer(current: Configuration, offerId: OfferId): Configuration {
-  if (current.offerId === offerId) return current
-  return normalizeConfiguration({
-    ...current,
-    offerId,
-    mobile: current.offerId === 'vitrine' && current.mobile,
-    managedContent: current.offerId !== 'connecte' && current.managedContent,
-    scene3d: current.offerId !== 'immersif' && current.scene3d,
-    extras: current.extras.filter((id) => !isOptionIncluded(current, id)),
-  })
-}
 function initialConfiguration(params: URLSearchParams, slug?: string): Configuration {
   if (params.get('nouveau') === '1') clearDraft()
-  const editing = Boolean(params.get('projet') || params.get('projectId'))
   const requested = getOffer(slug) ?? getOffer(params.get('forfait') ?? params.get('formule'))
-  const previous = (editing ? readDraft()?.configuration : readPublicDraftConfiguration()) ?? normalizeConfiguration({ offerId: requested?.id })
-  const requestedConfiguration = requested
-    ? editing ? changePrivateOffer(previous, requested.id) : changePublicOffer(previous, requested.id)
-    : previous
-  const selected = !editing && !isPublicOffer(requestedConfiguration.offerId)
-    ? changePublicOffer(requestedConfiguration, 'immersif')
-    : requestedConfiguration
-  const options = editing ? optionDefinitions : getPublicOptions(selected.offerId)
-  const option = options.find((item) => item.id === params.get('option'))
-  const configuration = option ? withOption(selected, option.id, true) : selected
-  return editing ? configuration : prunePublicConfiguration(configuration)
+  const previous = readPublicDraftConfiguration() ?? normalizeConfiguration({ offerId: requested?.id })
+  const requestedConfiguration = requested ? changePublicOffer(previous, requested.id) : previous
+  const selected = isPublicOffer(requestedConfiguration.offerId)
+    ? requestedConfiguration
+    : changePublicOffer(requestedConfiguration, 'immersif')
+  const option = getPublicOptions(selected.offerId).find(item => item.id === params.get('option'))
+  return prunePublicConfiguration(option ? withOption(selected, option.id, true) : selected)
 }
 
 function revealSection(element: HTMLElement | null) {
@@ -121,21 +99,15 @@ export function ForfaitConfiguratorPage() {
 export function ConfiguratorPage() {
   const { slug } = useParams<{ slug: string }>()
   const [params] = useSearchParams()
-  const navigate = useNavigate()
   const navigatePlan = usePlanNavigate()
-  const { user, loading: authLoading } = useAuth()
-  const { refresh, selectProject } = useProject()
-  const editingId = params.get('projet') || params.get('projectId')
   const [storedConfiguration, setConfiguration] = useState(() => initialConfiguration(params, slug))
   const initialPricing = useInitialPublicPricing()
   const [pricing, setPricing] = useState<Pricing>(initialPricing)
   const [pricingError, setPricingError] = useState(false)
   const [stage, setStage] = useState<'options' | 'contact' | 'success'>('options')
-  const [openGroups, setOpenGroups] = useState<string[]>(() => editingId ? ['essentials'] : [])
+  const [openGroups, setOpenGroups] = useState('')
   const [sending, setSending] = useState(false)
-  const [error, setError] = useState('')
   const [result, setResult] = useState<InquiryResult | null>(null)
-  const pending = useRef(false)
   const submittedDraft = useRef<ProjectDraft | null>(null)
   const contactHeading = useRef<HTMLHeadingElement>(null)
   const optionsHeading = useRef<HTMLHeadingElement>(null)
@@ -147,12 +119,9 @@ export function ConfiguratorPage() {
   const [estimateOutsideViewport, setEstimateOutsideViewport] = useState(false)
   const [hasReachedFeatures, setHasReachedFeatures] = useState(false)
   const mobileBarRef = useRef<HTMLDivElement>(null)
-  const [loadedProjectKey, setLoadedProjectKey] = useState('')
-  const [projectError, setProjectError] = useState('')
-  const [loadAttempt, setLoadAttempt] = useState(0)
   const routeOffer = getOffer(slug)
   const configuration =
-    routeOffer && !editingId && routeOffer.id !== storedConfiguration.offerId
+    routeOffer && routeOffer.id !== storedConfiguration.offerId
       ? changePublicOffer(storedConfiguration, routeOffer.id)
       : storedConfiguration
   const offer = getOffer(configuration.offerId)!
@@ -168,19 +137,11 @@ export function ConfiguratorPage() {
   ]
   const selectionRanks = new Map(orderedSelection.map((key, index) => [key, index]))
   const selectionOrderKey = `${orderedSelection.join('|')}:${configuration.extraPageCount ?? 1}`
-  const optionReflow = useOptionReflow(selectionOrderKey, !editingId)
-  const custom = offer.id === 'sur-mesure'
-  const editingLoaded = !editingId || (user && loadedProjectKey === `${user.id}:${editingId}`)
-  const title = custom ? 'Sur mesure' : `Site ${offer.title}`
-  const totalLabel = editingId ? formatQuoteTotal(quote) : formatPublicCreationEstimate(quote)
+  const optionReflow = useOptionReflow(selectionOrderKey)
+  const totalLabel = formatPublicCreationEstimate(quote)
   const monthly = quote.lines.some((line) => line.billing === 'monthly')
-  const visibleGroups = editingId
-    ? optionGroups.map(group => ({
-      ...group,
-      options: optionDefinitions.filter(option => option.group === group.id),
-    })).filter(group => group.options.length > 0)
-    : getPublicOptionGroups(offer.id)
-  const availableOptions = editingId ? optionDefinitions : visibleGroups.flatMap(group => group.options)
+  const visibleGroups = getPublicOptionGroups(offer.id)
+  const availableOptions = visibleGroups.flatMap(group => group.options)
 
   // On a phone the summary is above the controls. Keep the touched row in
   // place after its new height commits, before the browser paints the result.
@@ -194,13 +155,13 @@ export function ConfiguratorPage() {
 
   useEffect(() => {
     const estimate = estimateRef.current
-    if (!estimate || editingId || stage !== 'options') return
+    if (!estimate || stage !== 'options') return
     const observer = new IntersectionObserver(([entry]) => {
       setEstimateOutsideViewport(entry.intersectionRatio < 0.95)
     }, { threshold: 0.95 })
     observer.observe(estimate)
     return () => observer.disconnect()
-  }, [editingId, editingLoaded, stage])
+  }, [stage])
   useLayoutEffect(() => {
     const bar = mobileBarRef.current
     if (!bar) return
@@ -213,9 +174,9 @@ export function ConfiguratorPage() {
       observer.disconnect()
       viewport.style.removeProperty('--configurator-bar-space')
     }
-  }, [stage, editingLoaded])
+  }, [stage])
   useEffect(() => {
-    if (editingId || stage !== 'options' || !editingLoaded || hasReachedFeatures) return
+    if (stage !== 'options' || hasReachedFeatures) return
     const firstGroup = firstFeatureGroup.current
     const bar = mobileBarRef.current
     if (!firstGroup) return
@@ -243,14 +204,13 @@ export function ConfiguratorPage() {
       resize.disconnect()
       mobile.removeEventListener('change', observeFeatureGroup)
     }
-  }, [editingId, editingLoaded, stage, hasReachedFeatures, offer.id])
+  }, [stage, hasReachedFeatures, offer.id])
   useEffect(() => {
-    if (!routeOffer || editingId) return
+    if (!routeOffer) return
     setConfiguration((current) => changePublicOffer(current, routeOffer.id))
     setStage('options')
-    setError('')
     setResult(null)
-  }, [routeOffer?.id, editingId])
+  }, [routeOffer?.id])
   useEffect(() => {
     const controller = new AbortController()
     api<unknown>('/api/catalogue', { signal: controller.signal })
@@ -261,40 +221,13 @@ export function ConfiguratorPage() {
     return () => controller.abort()
   }, [])
   useEffect(() => {
-    if (editingLoaded && stage !== 'success') writeDraft(configuration, { markCurrentCatalogue: !editingId })
-  }, [configuration, editingLoaded, editingId, stage])
-  useEffect(() => {
-    if (!editingId || authLoading) return
-    if (!user) {
-      navigate(`/connexion?retour=${encodeURIComponent(`/configurateur?projet=${editingId}`)}`, {
-        replace: true,
-      })
-      return
-    }
-    let active = true
-    setProjectError('')
-    setLoadedProjectKey('')
-    api<{ project: { configuration: Configuration } }>(
-      `/api/projects/${encodeURIComponent(editingId)}`,
-    )
-      .then((data) => {
-        if (active) {
-          setConfiguration(normalizeConfiguration(data.project.configuration))
-          setLoadedProjectKey(`${user.id}:${editingId}`)
-        }
-      })
-      .catch((error) => {
-        if (active) setProjectError(errorMessage(error))
-      })
-    return () => {
-      active = false
-    }
-  }, [editingId, user?.id, authLoading, navigate, loadAttempt])
+    if (stage !== 'success') writeDraft(configuration)
+  }, [configuration, stage])
 
   function captureChoicePosition(id: OptionId) {
     openingGroup.current = null
     choiceAnchor.current = null
-    if (editingId || !window.matchMedia('(max-width: 760px)').matches) return
+    if (!window.matchMedia('(max-width: 760px)').matches) return
     const element = document.getElementById(`option-${id}`)?.closest<HTMLElement>('.configurator-choice-item')
     if (!element) return
     const rect = element.getBoundingClientRect()
@@ -308,33 +241,23 @@ export function ConfiguratorPage() {
     setSelectionOrder(checked
       ? [...orderedSelection.filter((key) => key !== id), id]
       : orderedSelection.filter((key) => key !== id))
-    setConfiguration(editingId ? next : prunePublicConfiguration(next))
-    setError('')
+    setConfiguration(prunePublicConfiguration(next))
   }
   function resetOptions() {
     optionReflow.capture()
     setConfiguration(normalizeConfiguration({ offerId: configuration.offerId }))
     setSelectionOrder([])
-    setError('')
     optionsHeading.current?.focus({ preventScroll: true })
   }
   function changeOffer(offerId: OfferId) {
     if (offerId === configuration.offerId) return
-    if (!editingId) {
-      navigatePlan(`/forfaits/${getOffer(offerId)!.slug}`, {
-        replace: true,
-        preventScrollReset: true,
-      })
-      return
-    }
-    setConfiguration(changePrivateOffer(configuration, offerId))
-    setStage('options')
-    setError('')
-    setResult(null)
+    navigatePlan(`/forfaits/${getOffer(offerId)!.slug}`, {
+      replace: true,
+      preventScrollReset: true,
+    })
   }
   function goContact() {
     setStage('contact')
-    setError('')
     requestAnimationFrame(() => revealSection(contactHeading.current))
   }
   function goFeatures() {
@@ -347,28 +270,7 @@ export function ConfiguratorPage() {
   }
   function goOptions() {
     setStage('options')
-    setError('')
     requestAnimationFrame(() => revealSection(optionsHeading.current))
-  }
-  async function saveExisting() {
-    if (pending.current || !editingId || !editingLoaded) return
-    pending.current = true
-    setSending(true)
-    setError('')
-    try {
-      await api(`/api/projects/${encodeURIComponent(editingId)}`, {
-        method: 'PATCH',
-        body: { configuration },
-      })
-      await refresh()
-      selectProject(editingId)
-      navigate('/espace')
-    } catch (error) {
-      setError(errorMessage(error))
-    } finally {
-      pending.current = false
-      setSending(false)
-    }
   }
   function briefBusyChange(busy: boolean) {
     if (busy) submittedDraft.current = writeDraft(configuration)
@@ -396,23 +298,8 @@ export function ConfiguratorPage() {
     return `+ ${formatOptionPrice(id, pricing)}`
   }
 
-  if (!editingLoaded)
-    return (
-      <section className="container page-section">
-        {projectError ? (
-          <>
-            <h1 className="page-heading">Ce projet n’a pas pu être ouvert.</h1>
-            <p role="alert">{projectError}</p>
-            <Button onClick={() => setLoadAttempt((value) => value + 1)}>Réessayer</Button>
-          </>
-        ) : (
-          <PixelitoLoading label="Chargement du projet…" />
-        )}
-      </section>
-    )
-
   return (
-    <section className="configurator-page container" data-public={!editingId}>
+    <section className="configurator-page container" data-public="true">
       <div className="configurator-topline">
         <Link to={getPlanReturnHref()} viewTransition={canAnimatePlanNavigation()}>
           <ArrowLeft size={15} aria-hidden="true" />
@@ -426,7 +313,7 @@ export function ConfiguratorPage() {
         <aside className="configurator-card-column" aria-label="Votre forfait et son prix">
           <SelectedPlanCard
             plan={offer}
-            optimizedMobile={!editingId && isPublicOffer(offer.id)}
+            optimizedMobile={isPublicOffer(offer.id)}
             disabled={sending || stage === 'success'}
             onOfferChange={changeOffer}
           >
@@ -441,7 +328,7 @@ export function ConfiguratorPage() {
                 <div className="selected-plan__selection-content">
                   <div className="selected-plan__selection-heading">
                     <p>Fonctionnalités choisies</p>
-                    {!editingId && stage === 'options' ? (
+                    {stage === 'options' ? (
                       <button type="button" className="selected-plan__reset" onClick={resetOptions} disabled={sending}>
                         Réinitialiser les fonctionnalités
                       </button>
@@ -455,7 +342,7 @@ export function ConfiguratorPage() {
                       ).map((option, fallbackIndex) => {
                         const active = selectionRanks.has(option.id)
                         const index = selectionRanks.get(option.id) ?? fallbackIndex
-                        const scope = !editingId && option.id === 'content-import' ? null : getOptionScope(configuration, option.id)
+                        const scope = option.id === 'content-import' ? null : getOptionScope(configuration, option.id)
                         // 1–3 left, 4–6 right; then left/right pairs below.
                         const column = index < 3 ? 1 : index < 6 ? 2 : index % 2 === 0 ? 1 : 2
                         const row = index < 3 ? index + 1 : index < 6 ? index - 2 : 4 + Math.floor((index - 6) / 2)
@@ -494,7 +381,7 @@ export function ConfiguratorPage() {
               </div>
             </section>
             <div ref={estimateRef} className="selected-plan__total" aria-live="polite" aria-atomic="true">
-              <span>{custom ? 'Votre projet' : quote.estimated ? 'Estimation de création' : 'Création du site'}</span>
+              <span>{quote.estimated ? 'Estimation de création' : 'Création du site'}</span>
               <strong key={totalLabel}>{totalLabel}</strong>
               <div className="selected-plan__monthly" data-open={monthly} aria-hidden={!monthly}>
                 <p key={quote.monthlyTotalCents}>
@@ -507,7 +394,7 @@ export function ConfiguratorPage() {
                   : `${selected.length} fonctionnalité${selected.length > 1 ? 's' : ''} sélectionnée${selected.length > 1 ? 's' : ''}`}
               </small>
             </div>
-            {!editingId ? <p className="selected-plan__estimate">{planEstimateNote}</p> : null}
+            <p className="selected-plan__estimate">{planEstimateNote}</p>
             {stage === 'success' ? (
               <div className="selected-plan__confirmation">
                 <Check size={18} aria-hidden="true" />
@@ -523,16 +410,6 @@ export function ConfiguratorPage() {
                 <ArrowLeft size={17} aria-hidden="true" />
                 Modifier mes fonctionnalités
               </button>
-            ) : editingId ? (
-              <button
-                className="selected-plan__button"
-                type="button"
-                onClick={saveExisting}
-                disabled={sending}
-              >
-                {sending ? 'Enregistrement…' : 'Enregistrer mes choix'}
-                {sending ? <PixelitoLoadingIcon /> : <ArrowRight size={18} aria-hidden="true" />}
-              </button>
             ) : null}
           </SelectedPlanCard>
         </aside>
@@ -545,23 +422,19 @@ export function ConfiguratorPage() {
                   Configurez votre site.
                 </h2>
                 <p>{includedGuidance[offer.id]}</p>
-                {!editingId ? <p className="configurator-category-hint">Ouvrez les rubriques qui vous intéressent. Les fonctionnalités sont facultatives.</p> : null}
+                <p className="configurator-category-hint">Ouvrez les rubriques qui vous intéressent. Les fonctionnalités sont facultatives.</p>
               </header>
               <Accordion
-                {...(editingId
-                  ? { type: 'multiple', value: openGroups, onValueChange: setOpenGroups }
-                  : {
-                    type: 'single',
-                    collapsible: true,
-                    value: openGroups[0] ?? '',
-                    onValueChange: (value: string) => setOpenGroups(value ? [value] : []),
-                  })}
+                type="single"
+                collapsible
+                value={openGroups}
+                onValueChange={setOpenGroups}
                 className="configurator-groups"
               >
                 {visibleGroups.map((group, index) => {
-                  const isOpen = openGroups.includes(group.id)
+                  const isOpen = openGroups === group.id
                   const selectedOptions = group.options.filter((option) =>
-                    isOptionSelected(configuration, option.id) && (editingId || !isOptionIncluded(configuration, option.id)),
+                    isOptionSelected(configuration, option.id) && !isOptionIncluded(configuration, option.id),
                   )
                   return (
                     <AccordionItem value={group.id} key={group.id} className="configurator-group">
@@ -613,7 +486,7 @@ export function ConfiguratorPage() {
                           <div className="configurator-choice-list">
                             {group.options.map((option) => {
                               const included = isOptionIncluded(configuration, option.id)
-                              const animatesVisibility = !editingId && option.id === 'online-payment'
+                              const animatesVisibility = option.id === 'online-payment'
                               const hidden = animatesVisibility && included
                               const checked = !hidden && isOptionSelected(configuration, option.id)
                               const extraPage = option.id === 'extra-pages'
@@ -627,7 +500,7 @@ export function ConfiguratorPage() {
                                   max={MAX_EXTRA_PAGE_COUNT}
                                   step={1}
                                   value={configuration.extraPageCount ?? 1}
-                                  disabled={sending || (!editingId && !showQuantity)}
+                                  disabled={sending || !showQuantity}
                                   aria-label="Nombre de pages supplémentaires"
                                   aria-describedby={`description-${option.id}`}
                                   onChange={(event) => {
@@ -636,12 +509,11 @@ export function ConfiguratorPage() {
                                     captureChoicePosition(option.id)
                                     optionReflow.capture()
                                     setConfiguration(withExtraPageCount(configuration, count))
-                                    setError('')
                                   }}
                                 />
                               ) : null
                               const choice = (
-                                <div key={option.id} className={`configurator-choice-item${extraPage && !editingId ? ' configurator-choice-item--quantity' : ''}`} data-quantity={showQuantity}>
+                                <div key={option.id} className={`configurator-choice-item${extraPage ? ' configurator-choice-item--quantity' : ''}`} data-quantity={showQuantity}>
                                   <label
                                     className={`configurator-choice${included && !hidden ? ' configurator-choice--included' : ''}`}
                                     data-selected={checked}
@@ -665,7 +537,7 @@ export function ConfiguratorPage() {
                                       {extraPage ? <small>par page</small> : null}
                                     </span>
                                   </label>
-                                  {extraPage && !editingId ? (
+                                  {extraPage ? (
                                     <div className="configurator-choice-quantity" data-open={showQuantity} aria-hidden={!showQuantity} inert={!showQuantity}>
                                       <div className="configurator-choice-quantity__clip">
                                         <div className="configurator-choice-quantity__row">
@@ -674,7 +546,7 @@ export function ConfiguratorPage() {
                                         </div>
                                       </div>
                                     </div>
-                                  ) : showQuantity ? quantityControl : null}
+                                  ) : null}
                                 </div>
                               )
                               return animatesVisibility ? (
@@ -690,9 +562,6 @@ export function ConfiguratorPage() {
                   )
                 })}
               </Accordion>
-              {editingId && quote.estimated ? (
-                <p className="configurator-notice">{quoteEstimateNotice(quote)}</p>
-              ) : null}
               {pricingError ? (
                 <p className="configurator-notice" role="status">
                   Les tarifs sont temporairement indisponibles. Vous pouvez nous transmettre vos
@@ -700,14 +569,14 @@ export function ConfiguratorPage() {
                 </p>
               ) : null}
               <div className="configurator-next">
-                <Button size="lg" onClick={editingId ? saveExisting : goContact} disabled={sending}>
-                  {editingId ? 'Enregistrer mes choix' : 'Continuer'}
+                <Button size="lg" onClick={goContact} disabled={sending}>
+                  Continuer
                   {sending ? <PixelitoLoadingIcon /> : <ArrowRight size={17} aria-hidden="true" />}
                 </Button>
               </div>
             </>
           ) : null}
-          {!editingId && stage !== 'success' ? (
+          {stage !== 'success' ? (
             <div
               hidden={stage !== 'contact'}
               className={stage === 'contact' ? 'configurator-contact' : undefined}
@@ -762,15 +631,10 @@ export function ConfiguratorPage() {
               </div>
             </div>
           ) : null}
-          {stage === 'options' && error ? (
-            <p className="field-error" role="alert">
-              {error}
-            </p>
-          ) : null}
         </div>
       </div>
       {stage === 'options' ? (
-        <div ref={mobileBarRef} className="configurator-price-bar" data-follow-estimate={!editingId && estimateOutsideViewport}>
+        <div ref={mobileBarRef} className="configurator-price-bar" data-follow-estimate={estimateOutsideViewport}>
           <div>
             <span>{offer.title}</span>
             <strong>{totalLabel}</strong>
@@ -778,8 +642,8 @@ export function ConfiguratorPage() {
               <small>+ {formatMoney(quote.monthlyTotalCents, quote.currency)} / mois</small>
             ) : null}
           </div>
-          <Button onClick={editingId ? saveExisting : hasReachedFeatures ? goContact : goFeatures} disabled={sending}>
-            {editingId ? 'Enregistrer' : hasReachedFeatures ? 'Continuer' : 'Personnaliser'}
+          <Button onClick={hasReachedFeatures ? goContact : goFeatures} disabled={sending}>
+            {hasReachedFeatures ? 'Continuer' : 'Personnaliser'}
             {sending ? <PixelitoLoadingIcon /> : <ArrowRight size={16} aria-hidden="true" />}
           </Button>
         </div>

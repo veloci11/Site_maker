@@ -23,11 +23,11 @@ export function LegalPage() {
           Le devis identifie l’entrepreneur qui s’engage pour le projet et émet la facture.
         </p>
         <ul>
-          <li><strong>Mathis Gil</strong> · Entrepreneur individuel · SIRET 131 232 266 00018</li>
-          <li><strong>Raphaël Ferreira</strong> · Entrepreneur individuel · SIRET 949 241 616 00018</li>
+          <li><strong>GIL Mathis</strong> · Entrepreneur individuel · SIRET 131 232 266 00018</li>
+          <li><strong>FERREIRA Raphaël</strong> · Entrepreneur individuel · SIRET 949 241 616 00018</li>
         </ul>
         <p>
-          Adresse e-mail du studio : <a href="mailto:contact@pixelito.dev">contact@pixelito.dev</a>.
+          Adresse e-mail de Pixelito : <a href="mailto:contact@pixelito.dev">contact@pixelito.dev</a>.
           Vous pouvez aussi utiliser le <Link to="/contact">formulaire de contact</Link>.
         </p>
         <h3>Propriété intellectuelle et références</h3>
@@ -42,7 +42,7 @@ export function LegalPage() {
       <section className="stack stack--sm" aria-labelledby={legalSections.privacy}>
         <h2 id={legalSections.privacy} tabIndex={-1}>Politique de confidentialité</h2>
         <p>
-          Mathis Gil et Raphaël Ferreira traitent les demandes adressées à Pixelito. Lorsqu’un projet est confié à l’un d’eux,
+          GIL Mathis et FERREIRA Raphaël traitent les demandes de Pixelito. Lorsqu’un projet est confié à l’un d’eux,
           l’entrepreneur identifié sur le devis traite les données nécessaires à sa prestation.
         </p>
         <h3>Données et usages</h3>
@@ -54,19 +54,14 @@ export function LegalPage() {
             Pour les autres messages, le traitement repose sur l’intérêt légitime à répondre aux personnes qui nous contactent.
           </li>
           <li>
-            <strong>Espace client.</strong> Le nom, l’e-mail, les données de connexion, les échanges, les contenus et les fichiers de projet
-            servent à fournir l’espace et à suivre la prestation. Les données de facturation sont traitées pour exécuter le contrat
-            et respecter les obligations comptables applicables.
+            <strong>Suivi du projet et facturation.</strong> Les échanges, les contenus et les fichiers transmis servent à réaliser la prestation.
+            Les données de facturation sont traitées pour exécuter le contrat et respecter les obligations comptables applicables.
           </li>
           <li>
             <strong>Sécurité.</strong> Des données techniques, dont l’adresse IP, servent à prévenir les envois abusifs et à protéger les accès.
             Ce traitement repose sur l’intérêt légitime à sécuriser le site et ses formulaires.
           </li>
         </ul>
-        <p>
-          La validation technique du formulaire et l’estimation de prix n’emportent aucune décision contractuelle automatisée.
-          Un entrepreneur examine la demande avant de proposer un devis.
-        </p>
         <h3>Accès aux données</h3>
         <p>
           Les personnes chargées du dossier accèdent aux informations utiles à son traitement.
@@ -79,13 +74,12 @@ export function LegalPage() {
           Le traitement d’une demande couvre son examen et les échanges qui en découlent. Lorsqu’un projet démarre,
           son dossier sert au suivi de la prestation. Les pièces nécessaires à la comptabilité ou à la défense d’un droit
           peuvent faire l’objet d’une conservation distincte, selon les délais applicables.
-          L’effacement des demandes à échéance fixe n’est pas automatisé.
         </p>
         <h3>Exercice de vos droits</h3>
         <p>
           Vous pouvez demander l’accès, la rectification ou l’effacement de vos données, ainsi que la limitation du traitement.
           Selon la base juridique, vous pouvez aussi vous opposer au traitement ou demander la portabilité de vos données.
-          Le <Link to="/contact">formulaire de contact</Link> permet de transmettre votre demande au studio.
+          Le <Link to="/contact">formulaire de contact</Link> permet de transmettre votre demande à Pixelito.
           Vous pouvez également <a href="https://www.cnil.fr/fr/adresser-une-plainte">adresser une réclamation à la CNIL</a>.
         </p>
       </section>
@@ -93,7 +87,7 @@ export function LegalPage() {
       <section className="stack stack--sm" aria-labelledby={legalSections.cookies}>
         <h2 id={legalSections.cookies} tabIndex={-1}>Cookies et stockage local</h2>
         <ul>
-          <li><strong>Connexion.</strong> Le cookie de session maintient l’accès à l’espace connecté pendant sept jours au maximum. La déconnexion met fin à la session.</li>
+          <li><strong>Administration.</strong> Le cookie de session maintient la connexion à l’administration de Pixelito pendant sept jours au maximum. La déconnexion met fin à la session.</li>
           <li><strong>Configurateur.</strong> Votre navigateur conserve les choix de forfait et d’options pour que vous puissiez reprendre le brouillon pendant 30 jours après son dernier enregistrement.</li>
         </ul>
         <p>
@@ -107,17 +101,17 @@ export function LegalPage() {
         <h3>Envoyer une demande</h3>
         <p>
           Les particuliers et les professionnels peuvent décrire leur projet via le formulaire ou transmettre leurs choix depuis le configurateur.
-          La demande est gratuite et sans engagement. Son enregistrement confirme sa réception par le site.
-          Le projet et son prix font l’objet d’un devis distinct, à accepter avant le démarrage de la prestation.
+          La demande est gratuite et sans engagement.
+          Le projet et son prix font l’objet d’un devis distinct. La signature du devis engage les parties, sous réserve des droits légaux applicables.
         </p>
         <h3>Prix, frais et périmètre</h3>
         <p>
           Les prix du site et du configurateur sont indicatifs. Le devis précise le prestataire, le prix total, les prestations et livrables,
           le calendrier, la durée de validité de l’offre et les modalités de paiement. TVA non applicable.
+          Si un acompte est prévu, le devis en précise le montant et la date de paiement. L’acompte est déduit du prix total.
         </p>
         <p>
-          La mise en ligne est comprise dans les forfaits présentés. Le nom de domaine, l’hébergement récurrent et les abonnements à des services tiers
-          peuvent entraîner des frais distincts. Le devis distingue les frais de création, les frais récurrents et les éventuels services externes.
+          La mise en ligne est comprise dans les forfaits présentés. Le devis distingue les frais de création, les frais récurrents et les éventuels services externes.
           Les prestations supplémentaires font l’objet d’un accord préalable sur leur périmètre et leur prix.
         </p>
         <h3>Contenus et livrables</h3>
@@ -128,9 +122,13 @@ export function LegalPage() {
         </p>
         <h3>Droits des consommateurs et réclamations</h3>
         <p>
-          Lorsqu’un consommateur conclut un contrat de prestation à distance, le délai légal de rétractation est en principe de quatorze jours
-          à compter de la conclusion du contrat. Les modalités et les éventuelles exceptions applicables sont précisées avant l’engagement.
-          Un démarrage avant la fin de ce délai suppose une demande expresse dans les situations où le droit de rétractation s’applique.
+          Pour un contrat de prestation conclu à distance par un consommateur, le droit de rétractation s’exerce en principe dans les 14 jours
+          suivant la conclusion du contrat. Les modalités d’exercice et le formulaire type sont communiqués avant la signature lorsque ce droit s’applique.
+        </p>
+        <p>
+          En cas de rétractation, l’acompte est remboursé. Si le consommateur a expressément demandé un démarrage anticipé et a reçu les informations
+          requises, seul le montant correspondant à la part du service déjà fournie est dû. En cas d’exécution complète avant la fin du délai,
+          le droit de rétractation prend fin si le consommateur a donné son accord exprès au démarrage et reconnu qu’il perdrait ce droit une fois la prestation terminée.
         </p>
         <p>
           Pour une réclamation, utilisez le <Link to="/contact">formulaire de contact</Link> en précisant le devis ou le projet concerné.

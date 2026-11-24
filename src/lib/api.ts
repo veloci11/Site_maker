@@ -100,7 +100,7 @@ export function errorMessage(error: unknown, fallback = 'Une erreur est survenue
   return error instanceof Error ? error.message : fallback
 }
 
-export function safeReturnPath(value: string | null | undefined, fallback = '/espace') {
+export function safeReturnPath(value: string | null | undefined, fallback = '/admin') {
   if (!value || !value.startsWith('/') || value.startsWith('//') || /[\\\r\n]/.test(value)) return fallback
   try {
     const url = new URL(value, 'https://studio.local')

@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { createHash, randomUUID } from 'node:crypto';
+import { createHash, randomBytes, randomUUID } from 'node:crypto';
 import { once } from 'node:events';
 import { mkdtempSync, readdirSync, realpathSync, rmSync, statSync } from 'node:fs';
 import { tmpdir } from 'node:os';
@@ -233,10 +233,15 @@ test('real admin login protects detail and original image responses, with saved 
   const second = await f.post(validInquiry('contact'));
   assert.equal(second.status, 201);
   const admin = await f.adminSession();
-  const customerLogin = await f.request('/api/auth/register', { method: 'POST', body: { name: 'Client privé', email: 'customer-inquiry@example.test', password } });
-  assert.equal(customerLogin.status, 201);
-  assert.equal(customerLogin.body.user.role, 'customer');
-  const customer = customerLogin.cookie;
+  const retiredId = randomUUID();
+  const retiredSession = randomBytes(32).toString('base64url');
+  const createdAt = new Date().toISOString();
+  const expiresAt = new Date(Date.now() + 60_000).toISOString();
+  f.db.prepare('INSERT INTO users(id,name,email,password_hash,created_at) VALUES(?,?,?,?,?)')
+    .run(retiredId, 'Ancien client', 'customer-inquiry@example.test', 'unused', createdAt);
+  f.db.prepare('INSERT INTO sessions VALUES(?,?,?,?)')
+    .run(createHash('sha256').update(retiredSession).digest('hex'), retiredId, expiresAt, createdAt);
+  const customer = `studio_session=${retiredSession}`;
   const route = `/api/admin/inquiries/${saved.body.id}`;
   const detail = await f.request(route, { cookie: admin });
   assert.equal(detail.status, 200);
@@ -261,7 +266,7 @@ test('real admin login protects detail and original image responses, with saved 
   for (const forbidden of ['bytes', 'buffer', 'storageName', 'storage_path', 'sha256']) assert.equal(Object.hasOwn(image, forbidden), false);
   for (const protectedRoute of ['/api/admin/inquiries', route, image.previewUrl, image.downloadUrl]) {
     assert.equal((await f.request(protectedRoute)).status, 401, protectedRoute);
-    assert.equal((await f.request(protectedRoute, { cookie: customer })).status, 403, protectedRoute);
+    assert.equal((await f.request(protectedRoute, { cookie: customer })).status, 401, protectedRoute);
   }
   for (const [mode, disposition] of [['preview', 'inline'], ['download', 'attachment']]) {
     const response = await f.request(image[`${mode}Url`], { cookie: admin });

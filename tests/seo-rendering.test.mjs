@@ -237,16 +237,24 @@ test('production HTML, API prices and metadata agree; private pages never receiv
     const legalHtml = await legal.text();
     assert.match(legalHtml, /data-ssr="true"/);
     assert.match(legalHtml, />Mentions légales et confidentialité<\/h1>/);
+    assert.match(legalHtml, /GIL Mathis et FERREIRA Raphaël traitent les demandes de Pixelito/);
+    assert.doesNotMatch(legalHtml, /Espace client|espace connecté|au studio|peuvent entraîner des frais distincts/);
+    assert.match(legalHtml, /l’acompte est remboursé/);
     assert.doesNotMatch(legalHtml, /rel="canonical"|studio-structured-data|legal-outline|Sommaire des informations légales/);
     for (const section of ['edition', 'confidentialite', 'cookies', 'conditions']) {
       assert.ok(legalHtml.includes(`id="${section}"`), section);
     }
-    for (const route of ['/connexion', '/espace', '/forfaits/vitrine?projet=private-project']) {
+    for (const route of ['/connexion', '/admin', '/espace']) {
       const response = await fetch(`${base}${route}`);
       const privateHtml = await response.text();
       assert.equal(response.headers.get('x-robots-tag'), 'noindex, nofollow', route);
       assert.doesNotMatch(privateHtml, /data-ssr|studio-public-data|studio-structured-data|private-project/, route);
     }
+    for (const route of ['/espace', '/espace/compte', '/espace/commande', '/commande/private-project', '/inscription'])
+      assert.equal((await fetch(`${base}${route}`)).status, 404, route);
+    const retiredEditor = await fetch(`${base}/forfaits/vitrine?projet=private-project`, { redirect: 'manual' });
+    assert.equal(retiredEditor.status, 301);
+    assert.equal(retiredEditor.headers.get('location'), '/forfaits/vitrine');
     assert.equal((await fetch(`${base}/seo-missing-page`)).status, 404);
     const aliases = await fetch(`${base}/index.html`, { redirect: 'manual' });
     assert.equal(aliases.status, 301);

@@ -3,8 +3,7 @@ import helmet from 'helmet';
 import { existsSync } from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath, pathToFileURL } from 'node:url';
-import { authRouter, optionalAuth, requireAuth, csrfProtection } from './auth.mjs';
-import { createProjectsRouter } from './projects.mjs';
+import { authRouter, optionalAuth, requireAdmin, csrfProtection } from './auth.mjs';
 import { createFilesRouter } from './files.mjs';
 import { createCollaborationRouter } from './collaboration.mjs';
 import { createOrdersRouter, getPricing, getPaymentAvailability } from './orders.mjs';
@@ -14,6 +13,8 @@ import { createSeoHandlers } from './seo.mjs';
 import { publicOffers, optionDefinitions, normalizeConfiguration, quoteConfiguration } from '../shared/catalog.ts';
 
 const root = fileURLToPath(new URL('../', import.meta.url));
+const notFoundApi = (_req, res) => res.status(404).json({ error: 'Cette ressource est introuvable.' });
+
 export function createApp() {
   const app = express();
   app.disable('x-powered-by');
@@ -39,14 +40,17 @@ export function createApp() {
     catch { res.status(400).json({ error: 'Vérifiez le forfait et les fonctionnalités choisies.' }); }
   });
   app.use('/api/auth', authRouter);
-  app.use('/api/projects', createProjectsRouter({ requireAuth }));
-  app.use('/api/projects', createFilesRouter({ requireAuth }));
-  app.use('/api/projects', createCollaborationRouter({ requireAuth }));
+  // Historical project documents remain readable through the administration.
+  const archivedProjectPaths = /^\/[^/]+\/(?:messages|previews|files\/[^/]+\/(?:download|preview))\/?$/;
+  app.use('/api/projects', (req, res, next) => {
+    if (!['GET', 'HEAD'].includes(req.method) || !archivedProjectPaths.test(req.path)) return notFoundApi(req, res);
+    return requireAdmin(req, res, next);
+  }, createFilesRouter({ requireAuth: requireAdmin }), createCollaborationRouter({ requireAuth: requireAdmin }), notFoundApi);
   app.use('/api/inquiries', createInquiriesRouter());
   app.use('/api', createInquiryAdminRouter());
 
-  app.use('/api', createOrdersRouter({ requireAuth }));
-  app.use('/api', (_req, res) => res.status(404).json({ error: 'Cette ressource est introuvable.' }));
+  app.use('/api', createOrdersRouter({ requireAuth: requireAdmin }));
+  app.use('/api', notFoundApi);
   const client = path.join(root, 'dist/client');
   if (existsSync(path.join(client, 'index.html'))) {
     const rendererFile = path.join(root, 'dist/ssr/entry-server.js');

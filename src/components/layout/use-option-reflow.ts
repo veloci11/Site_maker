@@ -19,7 +19,7 @@ const easing = 'cubic-bezier(.25,.1,.25,1)'
 
 /** FLIP the live rows; keep departing labels outside grid layout while fading.
  * Configuration and totals commit immediately, independently of the animation. */
-export function useOptionReflow(selectionKey: string, staticOnPhone = false) {
+export function useOptionReflow(selectionKey: string) {
   const listRef = useRef<HTMLUListElement>(null)
   const frameRef = useRef<HTMLDivElement>(null)
   const pending = useRef<LayoutSnapshot | null>(null)
@@ -28,7 +28,7 @@ export function useOptionReflow(selectionKey: string, staticOnPhone = false) {
 
   function motionDisabled() {
     return window.matchMedia('(prefers-reduced-motion: reduce)').matches
-      || (staticOnPhone && window.matchMedia('(max-width: 760px)').matches)
+      || window.matchMedia('(max-width: 760px)').matches
   }
 
   function stopMoves() {
@@ -103,7 +103,7 @@ export function useOptionReflow(selectionKey: string, staticOnPhone = false) {
     const reduced = window.matchMedia('(prefers-reduced-motion: reduce)')
     const phone = window.matchMedia('(max-width: 760px)')
     const preferenceChanged = () => {
-      if (!reduced.matches && !(staticOnPhone && phone.matches)) return
+      if (!reduced.matches && !phone.matches) return
       stopMoves()
       for (const key of exits.current.keys()) clearExit(key)
       pending.current = null
@@ -117,7 +117,7 @@ export function useOptionReflow(selectionKey: string, staticOnPhone = false) {
       stopMoves()
       for (const key of exits.current.keys()) clearExit(key)
     }
-  }, [staticOnPhone])
+  }, [])
 
   useLayoutEffect(() => {
     const before = pending.current
@@ -184,7 +184,7 @@ export function useOptionReflow(selectionKey: string, staticOnPhone = false) {
         if (exits.current.get(key)?.node === ghost) clearExit(key)
       }, () => {})
     }
-  }, [selectionKey, staticOnPhone])
+  }, [selectionKey])
 
   return { listRef, frameRef, capture }
 }

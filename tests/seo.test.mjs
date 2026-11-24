@@ -22,7 +22,7 @@ test('public routes have distinct useful metadata for the three current offers',
   }
   assert.equal(getRouteSeo('/forfaits/connecte').title, 'Création de site Business avec CMS · pixelito');
   assert.equal(getRouteSeo('/forfaits/immersif-3d').title, 'Création de site Premium et 3D · pixelito');
-  assert.equal(getRouteSeo('/contact', '?besoin=refonte').title, 'Contacter le studio · pixelito');
+  assert.equal(getRouteSeo('/contact', '?besoin=refonte').title, 'Contacter Pixelito · pixelito');
 });
 
 test('filter, tracking and arbitrary query values never become canonical content', () => {
@@ -32,13 +32,13 @@ test('filter, tracking and arbitrary query values never become canonical content
   assert.equal(getRouteSeo('/forfaits/vitrine', '?option=mobile&nouveau=1').canonical, `${siteOrigin}/forfaits/vitrine`);
   for (const query of ['?projet=private-id', '?projectId=private-id']) {
     const metadata = getRouteSeo('/forfaits/vitrine', query);
-    assert.equal(metadata.robots, 'noindex, nofollow');
-    assert.equal(metadata.canonical, null);
+    assert.equal(metadata.status, 301);
+    assert.equal(metadata.redirect, '/forfaits/vitrine');
     assert.doesNotMatch(JSON.stringify(metadata), /private-id/);
   }
 });
 
-test('removed offers leave public navigation while historical private projects remain addressable', () => {
+test('old offer and project links redirect to the current public offer without forwarding identifiers', () => {
   for (const route of ['/forfaits/sur-mesure', '/formules/sur-mesure']) {
     const metadata = getRouteSeo(route, '?option=scene-3d');
     assert.equal(metadata.status, 301);
@@ -50,16 +50,14 @@ test('removed offers leave public navigation while historical private projects r
     assert.equal(metadata.redirect, '/contact?utm_source=archive');
   }
   const historical = getRouteSeo('/forfaits/sur-mesure', '?projet=existing-id');
-  assert.equal(historical.status, 200);
-  assert.equal(historical.canonical, null);
-  assert.equal(historical.robots, 'noindex, nofollow');
-  assert.equal(historical.redirect, undefined);
+  assert.equal(historical.status, 301);
+  assert.equal(historical.redirect, '/forfaits/immersif-3d');
   assert.doesNotMatch(JSON.stringify(historical), /existing-id/);
   assert.equal(getRouteSeo('/exemples/cal-com').status, 404);
 });
 
 test('private, auth and incomplete legal pages are excluded without echoing identifiers', () => {
-  for (const route of ['/configurateur', '/connexion', '/inscription', '/mot-de-passe-oublie', '/reinitialiser-mot-de-passe', '/espace', '/espace/messages', '/admin', '/commande/private-id', '/mentions-legales']) {
+  for (const route of ['/configurateur', '/connexion', '/mot-de-passe-oublie', '/reinitialiser-mot-de-passe', '/admin', '/mentions-legales']) {
     const metadata = getRouteSeo(route, '?retour=secret&token=secret');
     assert.equal(metadata.status, 200, route);
     assert.equal(metadata.robots, 'noindex, nofollow', route);
@@ -71,7 +69,7 @@ test('private, auth and incomplete legal pages are excluded without echoing iden
 test('only existing legacy routes redirect; unknown pages retain a real 404', () => {
   assert.equal(getRouteSeo('/formules').redirect, '/forfaits');
   assert.equal(getRouteSeo('/formules/immersif').redirect, '/forfaits/immersif-3d');
-  assert.equal(getRouteSeo('/formules/vitrine', '?projet=existing-id').redirect, '/forfaits/vitrine?projet=existing-id');
+  assert.equal(getRouteSeo('/formules/vitrine', '?projet=existing-id&option=hosting').redirect, '/forfaits/vitrine?option=hosting');
   assert.equal(getRouteSeo('/forfaits/immersif').redirect, '/forfaits/immersif-3d');
   assert.equal(getRouteSeo('/forfaits/immersif', '?option=scene-3d').redirect, '/forfaits/immersif-3d?option=scene-3d');
   assert.equal(getRouteSeo('/FAQ/').redirect, '/faq');
@@ -79,7 +77,7 @@ test('only existing legacy routes redirect; unknown pages retain a real 404', ()
   assert.equal(getRouteSeo('/confidentialite').redirect, '/mentions-legales#confidentialite');
   assert.equal(getRouteSeo('/conditions', '?token=secret').redirect, '/mentions-legales#conditions');
   assert.equal(getRouteSeo('/exemples/domteknika').redirect, 'https://domteknika.ch/fr');
-  for (const route of ['/not-a-page', '/formules/missing', '/forfaits/missing', '/exemples/missing', '/espace/missing', '//evil.test', '/\\evil.test']) {
+  for (const route of ['/not-a-page', '/formules/missing', '/forfaits/missing', '/exemples/missing', '/espace', '/espace/messages', '/espace/missing', '/commande/private-id', '/inscription', '//evil.test', '/\\evil.test']) {
     const metadata = getRouteSeo(route);
     assert.equal(metadata.status, 404, route);
     assert.equal(metadata.canonical, null, route);
@@ -165,10 +163,10 @@ test('Express handlers deliver route heads, correct robots/sitemap types, redire
     assert.equal(response.status, 200);
     assert.equal(response.headers.get('cache-control'), 'no-store');
     const body = await response.text();
-    assert.match(body, /<title>Contacter le studio · pixelito<\/title>/);
+    assert.match(body, /<title>Contacter Pixelito · pixelito<\/title>/);
     assert.match(body, /rel="canonical" href="https:\/\/gilmathis.com\/contact"/);
     assert.doesNotMatch(body, /untrusted\.example|utm_source/);
-    for (const route of ['/connexion?token=secret', '/forfaits/vitrine?projectId=private-id', '/mentions-legales']) {
+    for (const route of ['/connexion?token=secret', '/mentions-legales']) {
       const excluded = await fetch(`${base}${route}`);
       assert.equal(excluded.status, 200);
       assert.equal(excluded.headers.get('x-robots-tag'), 'noindex, nofollow');
@@ -229,7 +227,7 @@ test('the real Express application mounts SEO before static files and preserves 
       assert.match(html, /<script type="module"[^>]*src="\/assets\//);
       assert.doesNotMatch(html, /Sans compte/);
     }
-    for (const route of ['/connexion', '/admin', '/espace', '/commande/existing-id', '/forfaits/vitrine?projet=existing-id', '/mentions-legales']) {
+    for (const route of ['/connexion', '/admin', '/mentions-legales']) {
       const response = await fetch(`${base}${route}`);
       assert.equal(response.status, 200, route);
       assert.equal(response.headers.get('x-robots-tag'), 'noindex, nofollow', route);
@@ -237,7 +235,7 @@ test('the real Express application mounts SEO before static files and preserves 
       assert.match(html, /name="robots" content="noindex, nofollow"/);
       assert.doesNotMatch(html, /rel="canonical"|existing-id/);
     }
-    for (const route of ['/seo-unknown', '/forfaits/seo-unknown', '/assets/seo-unknown.js', '/favicon-seo-unknown.ico']) {
+    for (const route of ['/seo-unknown', '/espace', '/espace/contenus', '/commande/existing-id', '/inscription', '/forfaits/seo-unknown', '/assets/seo-unknown.js', '/favicon-seo-unknown.ico']) {
       const response = await fetch(`${base}${route}`);
       assert.equal(response.status, 404, route);
       assert.equal(response.headers.get('x-robots-tag'), 'noindex, nofollow', route);
@@ -254,7 +252,7 @@ test('the real Express application mounts SEO before static files and preserves 
     const catalogue = await fetch(`${base}/api/catalogue`);
     assert.equal(catalogue.status, 200);
     assert.equal(catalogue.headers.get('x-robots-tag'), 'noindex, nofollow');
-    const protectedProjects = await fetch(`${base}/api/projects`);
+    const protectedProjects = await fetch(`${base}/api/admin/projects`);
     assert.equal(protectedProjects.status, 401);
     assert.equal(protectedProjects.headers.get('x-robots-tag'), 'noindex, nofollow');
   } finally {

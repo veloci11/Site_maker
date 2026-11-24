@@ -10,18 +10,14 @@ import { useAuth } from '../../lib/auth'
 import '../auth.css'
 
 function returnPath(params: URLSearchParams) {
-  const target = safeReturnPath(params.get('retour') || params.get('next'), '/espace')
-  const pathname = new URL(target, 'https://studio.local').pathname
-  return ['/connexion', '/inscription', '/mot-de-passe-oublie', '/reinitialiser-mot-de-passe'].includes(pathname) ? '/espace' : target
+  const target = safeReturnPath(params.get('retour') || params.get('next'), '/admin')
+  return new URL(target, 'https://studio.local').pathname === '/admin' ? target : '/admin'
 }
-function authHref(route: string, target: string) { return `${route}?retour=${encodeURIComponent(target)}` }
 
 function PasswordInput({ id, name = 'password', value, onChange, autoComplete = 'current-password', minLength, placeholder, disabled = false }: { id: string; name?: string; value: string; onChange: (value: string) => void; autoComplete?: string; minLength?: number; placeholder?: string; disabled?: boolean }) {
   const [visible, setVisible] = useState(false)
   return <div className="password-input"><Input id={id} name={name} type={visible ? 'text' : 'password'} value={value} onChange={event => onChange(event.target.value)} autoComplete={autoComplete} required minLength={minLength} maxLength={128} placeholder={placeholder} disabled={disabled} /><button type="button" disabled={disabled} onClick={() => setVisible(current => !current)} aria-pressed={visible} aria-label={`${visible ? 'Masquer' : 'Afficher'} le mot de passe`}>{visible ? 'Masquer' : 'Afficher'}</button></div>
 }
-
-export function RegisterPage() { return <Navigate to="/configurateur" replace /> }
 
 export function LoginPage() {
   const [params] = useSearchParams()
@@ -41,8 +37,8 @@ export function LoginPage() {
     catch (e) { setError(errorMessage(e)) }
     finally { submitting.current = false; setPending(false) }
   }
-  if (loading) return <PixelitoLoading className="auth-loading" label="Ouverture de votre espace…" />
-  if (user) return <Navigate to={target} replace />
+  if (loading) return <PixelitoLoading className="auth-loading" label="Ouverture de l’administration…" />
+  if (user?.role === 'admin') return <Navigate to={target} replace />
   return <section className="auth-centered-page container"><div className="auth-centered-form"><h1>Accès privé.</h1><p className="auth-intro">Connexion à l’administration du studio.</p><form onSubmit={submit} aria-busy={pending}><div className="field"><Label htmlFor="login-email">Votre e-mail</Label><Input id="login-email" name="email" type="email" value={email} onChange={event => setEmail(event.target.value)} autoComplete="email" required maxLength={254} placeholder="votre@email.com" disabled={pending} /></div><div className="field"><Label htmlFor="login-password">Votre mot de passe</Label><PasswordInput id="login-password" value={password} onChange={setPassword} disabled={pending} /></div><Link className="auth-forgot-link" to="/mot-de-passe-oublie">Mot de passe oublié ?</Link>{error ? <p className="field-error" role="alert">{error}</p> : null}<Button size="lg" type="submit" className="auth-full-button" disabled={pending}>{pending ? <PixelitoLoadingIcon /> : null}Se connecter<ArrowRight size={18} aria-hidden="true" /></Button></form><p className="auth-contact">Une question ? <Link to="/contact">Nous contacter</Link></p></div></section>
 }
 

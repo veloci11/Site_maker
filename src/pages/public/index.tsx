@@ -465,7 +465,7 @@ export function ContactPage() {
   return (
     <>
       <Intro
-        title="Contacter le studio"
+        title="Contacter Pixelito"
         description="Décrivez votre projet ou posez votre question. Nous vous recontactons par e-mail pour préciser votre besoin."
       />
       <section className="container public-contact-page">

@@ -45,24 +45,17 @@ const publicPages: Record<string, RouteSeo> = {
     '/faq',
   ),
   '/contact': page(
-    'Contacter le studio',
-    'Présentez votre projet de site internet au studio et transmettez les informations utiles pour préciser votre besoin.',
+    'Contacter Pixelito',
+    'Présentez votre projet de site internet à Pixelito et transmettez les informations utiles pour préciser votre besoin.',
     '/contact',
   ),
 }
 
 const privatePages: Record<string, string> = {
   '/configurateur': 'Configurer votre site',
-  '/inscription': 'Inscription',
   '/connexion': 'Connexion',
   '/mot-de-passe-oublie': 'Mot de passe oublié',
   '/reinitialiser-mot-de-passe': 'Réinitialiser le mot de passe',
-  '/espace': 'Votre espace',
-  '/espace/contenus': 'Vos contenus',
-  '/espace/messages': 'Vos messages',
-  '/espace/maquettes': 'Vos maquettes',
-  '/espace/commande': 'Votre commande',
-  '/espace/compte': 'Votre compte',
   '/admin': 'Administration',
 }
 
@@ -100,7 +93,6 @@ function currentPage(pathname: string): RouteSeo | undefined {
   const offer = /^\/forfaits\/([^/]+)$/.exec(pathname)
   if (offer) return offerPage(offer[1])
   if (privatePages[pathname]) return excludedPage(privatePages[pathname])
-  if (/^\/commande\/[^/]+$/.test(pathname)) return excludedPage('Votre commande')
   return undefined
 }
 
@@ -127,8 +119,21 @@ export function getRouteSeo(pathname: string, search = '', pricing: Pricing = de
     const remaining = params.size ? `?${params.toString()}` : ''
     return { ...publicPages['/contact'], status: 301, redirect: `/contact${remaining}` }
   }
-  if (['/forfaits/sur-mesure', '/formules/sur-mesure'].includes(normalized) &&
-    !params.has('projet') && !params.has('projectId')) {
+  if (params.has('projet') || params.has('projectId')) {
+    // Do not forward identifiers from retired configuration links.
+    params.delete('projet')
+    params.delete('projectId')
+    if (normalized === '/configurateur' || /^\/(forfaits|formules)\/[^/]+$/.test(normalized)) {
+      const target = normalized.endsWith('/sur-mesure') ? '/forfaits/immersif-3d' : normalized.replace(/^\/formules\//, '/forfaits/')
+      const metadata = currentPage(target)
+      if (metadata) {
+        const destination = metadata.canonical ? new URL(metadata.canonical).pathname : target
+        return { ...metadata, status: 301, redirect: `${destination}${params.size ? `?${params}` : ''}` }
+      }
+    }
+    return { ...(currentPage(normalized) ?? excludedPage('Page introuvable', 404)), canonical: null, robots: 'noindex, nofollow' }
+  }
+  if (['/forfaits/sur-mesure', '/formules/sur-mesure'].includes(normalized)) {
     return { ...offerPage('immersif')!, status: 301, redirect: `/forfaits/immersif-3d${legacySearch}` }
   }
 
@@ -159,10 +164,6 @@ export function getRouteSeo(pathname: string, search = '', pricing: Pricing = de
 
   const metadata = currentPage(normalized)
   if (!metadata) return excludedPage('Page introuvable', 404)
-  // The project editor can share a public configurator route; its URL stays private.
-  if (params.has('projet') || params.has('projectId')) {
-    return { ...metadata, canonical: null, robots: 'noindex, nofollow' }
-  }
   const canonicalPath = metadata.canonical ? new URL(metadata.canonical).pathname : normalized
   if (pathname !== normalized || canonicalPath !== normalized) {
     return { ...metadata, status: 301, redirect: `${canonicalPath}${legacySearch}` }

@@ -153,7 +153,7 @@ function orderResponse(project, db = getDb()) {
 /** Mount at /api after session and CSRF middleware. Customer routes remain owner-only. */
 export function createOrdersRouter({ requireAuth = signedIn } = {}) {
   const router = Router();
-  router.use(requireAuth);
+  router.use('/projects', requireAuth);
   function owner(req, res, next) {
     const project = getOwnedProject(req.params.projectId, req.user.id);
     if (!project) return res.status(404).json({ error: 'Ce projet est introuvable.' });
