@@ -56,24 +56,6 @@
 .section-heading > p { color: var(--muted-foreground); margin-top: 10px; }
 .public-faq-list { border-bottom: 1px solid var(--border); }
 .public-faq-list .accordion-item { border-top: 1px solid var(--border); border-bottom: 0; }
-.public-faq-list .accordion-trigger { position: relative; isolation: isolate; }
-.public-faq-list .accordion-trigger::before {
-  content: "";
-  position: absolute;
-  z-index: -1;
-  inset: 4px -8px;
-  border-radius: 10px;
-  background: linear-gradient(95deg, #62d8f7, #bdc6fa 50%, #f899d8);
-  opacity: 0;
-  pointer-events: none;
-  transition: opacity 160ms ease;
-}
-.public-faq-list .accordion-trigger:focus-visible { color: var(--foreground); }
-.public-faq-list .accordion-trigger:focus-visible::before { opacity: .58; }
-@media (hover: hover) {
-  .public-faq-list .accordion-trigger:hover { color: var(--foreground); }
-  .public-faq-list .accordion-trigger:hover::before { opacity: .58; }
-}
 /* Radix temporarily disables root transitions while measuring. Animate its
    child so an interrupted open/close can continue from the visible height. */
 .public-faq-list .accordion-content-root { animation:none; }
@@ -97,7 +79,6 @@
 .public-faq-answer > ul { margin: 8px 0 0; padding-inline-start: 1.25em; list-style: disc; }
 .public-faq-answer li + li { margin-top: 4px; }
 @media (prefers-reduced-motion: reduce) {
-  .public-faq-list .accordion-trigger::before,
   .public-faq-list .accordion-content { transition:none; }
 }
 .public-comparison { padding-top: 8px; }
