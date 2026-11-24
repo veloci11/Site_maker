@@ -76,19 +76,22 @@ export function LegalPage() {
         <p>La demande est gratuite et sans engagement, pour les particuliers comme pour les professionnels.</p>
         <p>
           Les prix affichés sont indicatifs. Le devis précise qui réalise et facture le projet, le prix, les échéances, les livrables,
-          les droits d’utilisation et, le cas échéant, l’acompte et les frais récurrents. La mise en ligne est comprise dans les forfaits. TVA non applicable.
+          les droits d’utilisation, sa durée de validité et, le cas échéant, l’acompte et les frais récurrents.
+          La mise en ligne est comprise dans les forfaits. TVA non applicable.
         </p>
         <p>
           Les travaux débutent à la date convenue, après signature du devis et règlement de l’acompte prévu au démarrage, le cas échéant.
-          Les prestations hors devis sont chiffrées et soumises à un accord écrit avant leur réalisation.
+          Si un retard dans la remise des contenus ou dans les validations prévues au devis affecte les travaux, les échéances concernées sont revues avec le client.
         </p>
         <p>
-          Pour les contrats conclus à distance avec des particuliers, le droit de rétractation s’applique dans les conditions prévues par la loi.
+          Le client s’assure de disposer des droits nécessaires à l’utilisation des textes, images, logos et autres éléments qu’il fournit.
+          Pour toute prestation hors devis, le prix et les éventuels changements de délai sont soumis à un accord écrit avant sa réalisation.
         </p>
         <p>
           <strong>Réclamations.</strong> Utilisez le <Link to="/contact">formulaire de contact</Link> en indiquant le devis concerné.
           Après une réclamation écrite restée sans solution, un particulier peut recourir à la médiation de la consommation dans les conditions légales.
         </p>
+        <p><a href="https://www.service-public.gouv.fr/particuliers/vosdroits/F10485">Droit de rétractation des particuliers</a></p>
       </section>
     </article>
   )
