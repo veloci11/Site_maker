@@ -1,7 +1,8 @@
 import { useLayoutEffect, useRef } from 'react'
-import { Check } from 'lucide-react'
+import { isPublicOffer } from '../../../shared/catalog'
 import { cn } from '../../lib/utils'
 import { preloadPlanImages } from '../../lib/plan-images'
+import { PlanFeatures } from './PlanFeatures'
 import { PlanTexture } from './PlanTexture'
 import { MotionLink as Link, canAnimatePlanNavigation, usePlanTransition } from './plan-transition'
 
@@ -105,14 +106,11 @@ export function PricingCard({
         <PlanTexture preview className="pricing-card__texture" />
         {actionLabel}
       </span>
-      <ul className="pricing-card__features">
-        {features.map((feature) => (
-          <li key={feature}>
-            <Check size={18} strokeWidth={1.8} aria-hidden="true" />
-            <span>{feature}</span>
-          </li>
-        ))}
-      </ul>
+      <PlanFeatures
+        className="pricing-card__features"
+        features={features}
+        offerId={isPublicOffer(color) ? color : undefined}
+      />
     </Link>
   )
 }

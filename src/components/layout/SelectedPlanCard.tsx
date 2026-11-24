@@ -1,6 +1,6 @@
 import { useLayoutEffect, useRef, type ReactNode } from 'react'
 import { Check, ChevronDown } from 'lucide-react'
-import { offers, publicOffers, type OfferId } from '../../../shared/catalog'
+import { isPublicOffer, offers, publicOffers, type OfferId } from '../../../shared/catalog'
 import { existingSiteOffers } from '../../content/existing-site'
 import {
   DropdownMenu,
@@ -9,6 +9,7 @@ import {
   DropdownMenuTrigger,
 } from '../ui/dropdown-menu'
 import './project.css'
+import { PlanFeatures } from './PlanFeatures'
 import { PlanTexture } from './PlanTexture'
 import { MotionLink as Link, canAnimatePlanNavigation, usePlanTransition } from './plan-transition'
 
@@ -130,14 +131,11 @@ export function SelectedPlanCard({
         </div>
         <div className="selected-plan__copy" style={contentTransition}>
           <h1>{plan.title}</h1>
-          <ul className="selected-plan__features">
-            {plan.features.map((feature) => (
-              <li key={feature}>
-                <Check size={19} strokeWidth={1.6} aria-hidden="true" />
-                {feature}
-              </li>
-            ))}
-          </ul>
+          <PlanFeatures
+            className="selected-plan__features"
+            features={plan.features}
+            offerId={isPublicOffer(plan.id) ? plan.id : undefined}
+          />
           <div className="selected-plan__bottom">{children}</div>
         </div>
       </div>
