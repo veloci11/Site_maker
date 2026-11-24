@@ -1,4 +1,5 @@
 import { defaultPricing, examples, faqs, getFaqAnswerItems, getOffer, publicOffers, type Pricing } from './catalog.ts'
+import { legalPagePath, privacyPath, quoteConditionsPath } from './legal.ts'
 import { homeMetaDescription } from '../src/content/home-copy.ts'
 
 // A fixed, verified public origin keeps canonicals independent of request headers.
@@ -63,9 +64,6 @@ const privatePages: Record<string, string> = {
   '/espace/commande': 'Votre commande',
   '/espace/compte': 'Votre compte',
   '/admin': 'Administration',
-  '/confidentialite': 'Confidentialité',
-  '/mentions-legales': 'Mentions légales',
-  '/conditions': 'Conditions des demandes de devis',
 }
 
 const excludedPage = (title: string, status: 200 | 404 = 200): RouteSeo => ({
@@ -77,6 +75,11 @@ const excludedPage = (title: string, status: 200 | 404 = 200): RouteSeo => ({
   robots: 'noindex, nofollow',
   status,
 })
+
+const legalPage: RouteSeo = {
+  ...excludedPage('Informations légales'),
+  description: 'Mentions légales, politique de confidentialité, cookies et conditions de demande de devis de Pixelito.',
+}
 
 const offerPage = (idOrSlug: string): RouteSeo | undefined => {
   const offer = getOffer(idOrSlug)
@@ -93,6 +96,7 @@ const offerPage = (idOrSlug: string): RouteSeo | undefined => {
 
 function currentPage(pathname: string): RouteSeo | undefined {
   if (publicPages[pathname]) return publicPages[pathname]
+  if (pathname === legalPagePath) return legalPage
   const offer = /^\/forfaits\/([^/]+)$/.exec(pathname)
   if (offer) return offerPage(offer[1])
   if (privatePages[pathname]) return excludedPage(privatePages[pathname])
@@ -142,6 +146,9 @@ export function getRouteSeo(pathname: string, search = '', pricing: Pricing = de
   }
   if (normalized === '/options') {
     return { ...publicPages['/'], status: 301, redirect: '/#forfaits' }
+  }
+  if (normalized === '/confidentialite' || normalized === '/conditions') {
+    return { ...legalPage, status: 301, redirect: normalized === '/confidentialite' ? privacyPath : quoteConditionsPath }
   }
   const legacyExample = /^\/exemples\/([^/]+)$/.exec(normalized)
   if (legacyExample) {

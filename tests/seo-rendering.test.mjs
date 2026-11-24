@@ -48,6 +48,8 @@ test('every public route renders its actual content without JavaScript or stream
       assert.match(html, /<fieldset[^>]*disabled=""/);
       assert.match(html, /<noscript><p>Activez JavaScript/);
       assert.match(html, /<form[^>]*method="post"/);
+      assert.match(html, /href="\/mentions-legales#confidentialite"/);
+      assert.match(html, /href="\/mentions-legales#conditions"/);
     }
   }
 });
@@ -229,7 +231,16 @@ test('production HTML, API prices and metadata agree; private pages never receiv
     const unpriced = await (await fetch(`${base}/`)).text();
     assert.match(unpriced, /name="description" content="Votre site internet personnalisé sur devis\./);
     assert.equal(scriptData(unpriced, 'studio-public-data').pricing.base.vitrine, null);
-    for (const route of ['/connexion', '/mentions-legales', '/espace', '/forfaits/vitrine?projet=private-project']) {
+    const legal = await fetch(`${base}/mentions-legales`);
+    assert.equal(legal.status, 200);
+    assert.equal(legal.headers.get('x-robots-tag'), 'noindex, nofollow');
+    const legalHtml = await legal.text();
+    assert.match(legalHtml, /data-ssr="true"/);
+    assert.doesNotMatch(legalHtml, /rel="canonical"|studio-structured-data/);
+    for (const section of ['edition', 'confidentialite', 'cookies', 'conditions']) {
+      assert.ok(legalHtml.includes(`id="${section}"`), section);
+    }
+    for (const route of ['/connexion', '/espace', '/forfaits/vitrine?projet=private-project']) {
       const response = await fetch(`${base}${route}`);
       const privateHtml = await response.text();
       assert.equal(response.headers.get('x-robots-tag'), 'noindex, nofollow', route);

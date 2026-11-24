@@ -59,7 +59,7 @@ test('removed offers leave public navigation while historical private projects r
 });
 
 test('private, auth and incomplete legal pages are excluded without echoing identifiers', () => {
-  for (const route of ['/configurateur', '/connexion', '/inscription', '/mot-de-passe-oublie', '/reinitialiser-mot-de-passe', '/espace', '/espace/messages', '/admin', '/commande/private-id', '/confidentialite', '/mentions-legales', '/conditions']) {
+  for (const route of ['/configurateur', '/connexion', '/inscription', '/mot-de-passe-oublie', '/reinitialiser-mot-de-passe', '/espace', '/espace/messages', '/admin', '/commande/private-id', '/mentions-legales']) {
     const metadata = getRouteSeo(route, '?retour=secret&token=secret');
     assert.equal(metadata.status, 200, route);
     assert.equal(metadata.robots, 'noindex, nofollow', route);
@@ -76,6 +76,8 @@ test('only existing legacy routes redirect; unknown pages retain a real 404', ()
   assert.equal(getRouteSeo('/forfaits/immersif', '?option=scene-3d').redirect, '/forfaits/immersif-3d?option=scene-3d');
   assert.equal(getRouteSeo('/FAQ/').redirect, '/faq');
   assert.equal(getRouteSeo('/methode').redirect, '/#fonctionnement');
+  assert.equal(getRouteSeo('/confidentialite').redirect, '/mentions-legales#confidentialite');
+  assert.equal(getRouteSeo('/conditions', '?token=secret').redirect, '/mentions-legales#conditions');
   assert.equal(getRouteSeo('/exemples/domteknika').redirect, 'https://domteknika.ch/fr');
   for (const route of ['/not-a-page', '/formules/missing', '/forfaits/missing', '/exemples/missing', '/espace/missing', '//evil.test', '/\\evil.test']) {
     const metadata = getRouteSeo(route);
@@ -166,7 +168,7 @@ test('Express handlers deliver route heads, correct robots/sitemap types, redire
     assert.match(body, /<title>Contacter le studio · pixelito<\/title>/);
     assert.match(body, /rel="canonical" href="https:\/\/gilmathis.com\/contact"/);
     assert.doesNotMatch(body, /untrusted\.example|utm_source/);
-    for (const route of ['/connexion?token=secret', '/forfaits/vitrine?projectId=private-id', '/conditions']) {
+    for (const route of ['/connexion?token=secret', '/forfaits/vitrine?projectId=private-id', '/mentions-legales']) {
       const excluded = await fetch(`${base}${route}`);
       assert.equal(excluded.status, 200);
       assert.equal(excluded.headers.get('x-robots-tag'), 'noindex, nofollow');
@@ -182,6 +184,11 @@ test('Express handlers deliver route heads, correct robots/sitemap types, redire
     const redirect = await fetch(`${base}/formules/immersif`, { redirect: 'manual' });
     assert.equal(redirect.status, 301);
     assert.equal(redirect.headers.get('location'), '/forfaits/immersif-3d');
+    for (const [oldPath, fragment] of [['/confidentialite', 'confidentialite'], ['/conditions', 'conditions']]) {
+      const alias = await fetch(`${base}${oldPath}`, { redirect: 'manual' });
+      assert.equal(alias.status, 301, oldPath);
+      assert.equal(alias.headers.get('location'), `/mentions-legales#${fragment}`, oldPath);
+    }
     const robots = await fetch(`${base}/robots.txt`);
     assert.match(robots.headers.get('content-type'), /text\/plain/);
     assert.match(await robots.text(), /^User-agent: \*/);

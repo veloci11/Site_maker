@@ -89,9 +89,16 @@ ul, ol { padding-left: 1.25rem; }
 .stack { display: flex; flex-direction: column; gap: 24px; }
 .stack--sm { gap: 12px; }
 .cluster { display: flex; align-items: center; flex-wrap: wrap; gap: 16px; }
-.legal-notice { max-width: 72ch; }
-.legal-notice h2 { font-size: 24px; }
-.legal-notice .text-link { text-decoration: underline; }
+.legal-notice { display: grid; gap: 36px; max-width: 74ch; }
+.legal-notice > section { padding-top: 24px; border-top: 1px solid var(--border); }
+.legal-notice h2 { font-size: 26px; }
+.legal-notice h3 { margin-top: 6px; font-size: 18px; letter-spacing: -.02em; }
+.legal-notice p a { text-decoration: underline; text-underline-offset: 3px; }
+.legal-notice section ul { margin-block: 0; }
+.legal-notice section li + li { margin-top: 8px; }
+.legal-outline ul { display: flex; flex-wrap: wrap; gap: 8px; margin: 6px 0 0; padding: 0; list-style: none; }
+.legal-outline a { display: inline-flex; align-items: center; min-height: 44px; padding: 8px 12px; border: 1px solid var(--border); border-radius: 999px; background: var(--background); font-size: 13px; }
+.legal-outline a:hover { background: var(--lavender); }
 .justify-between { justify-content: space-between; }
 .grid-2, .grid-3 { display: grid; gap: 32px; }
 .grid-2 { grid-template-columns: repeat(2, minmax(0, 1fr)); }

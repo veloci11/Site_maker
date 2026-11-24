@@ -10,6 +10,7 @@ import {
   type RequestType,
 } from '../../../shared/brief'
 import { emptyInquiryContact, validateInquiryContact, type InquiryContact } from '../../../shared/inquiry-contact'
+import { privacyPath, quoteConditionsPath } from '../../../shared/legal'
 import { ApiError, api, errorMessage } from '../../lib/api'
 import { PixelitoLoadingIcon } from '../layout/PixelitoLogo'
 import { Button } from '../ui/button'
@@ -266,7 +267,12 @@ export function ProjectBriefForm({ requestType, configuration, onSuccess, onBusy
       <Button className="project-brief-form__submit" type="submit" disabled={!interactive || sending}>
         {sending ? <><PixelitoLoadingIcon />Enregistrement…</> : 'Envoyer ma demande'}
       </Button>
-      <p className="project-brief-form__privacy">Vos coordonnées et votre message servent à étudier votre demande et à vous recontacter. <Link to="/confidentialite" target="_blank" rel="noopener noreferrer" aria-label="Confidentialité (nouvel onglet)">Confidentialité</Link></p>
+      <p className="project-brief-form__privacy">
+        Vos coordonnées et votre message servent à étudier votre demande et à vous recontacter.{' '}
+        <Link to={privacyPath} target="_blank" rel="noopener noreferrer" aria-label="Confidentialité (nouvel onglet)">Confidentialité</Link>
+        {' · '}
+        <Link to={quoteConditionsPath} target="_blank" rel="noopener noreferrer" aria-label="Conditions de demande de devis (nouvel onglet)">Conditions de demande de devis</Link>
+      </p>
       <BriefNavigationGuard active={Boolean(unfinished)} pending={sending} />
     </form>
   )

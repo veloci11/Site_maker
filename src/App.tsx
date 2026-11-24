@@ -30,6 +30,7 @@ import { PixelitoLoading } from './components/layout/PixelitoLogo'
 import { capturePlanPageScroll, getPlanBackHref, rememberPlanPageScroll, restorePlanScroll } from './lib/plan-return'
 import { canAnimatePlanNavigation, discardPlanNavigationIntent, getPlanNavigationIntent } from './components/layout/plan-transition'
 import { withPlanMotionPolicy } from './lib/plan-motion-policy'
+import { legalPagePath, privacyPath, quoteConditionsPath } from '../shared/legal'
 
 function page<T, K extends keyof T>(load: () => Promise<T>, name: K) {
   return lazy<ComponentType>(async () => ({ default: (await load())[name] as ComponentType }))
@@ -58,6 +59,7 @@ const loadForfait = async () => {
 }
 const loadPublicPage = (name: keyof Awaited<ReturnType<typeof publicModule>>) =>
   async () => ({ Component: (await publicModule())[name] as ComponentType })
+const loadLegalPage = async () => ({ Component: (await import('./pages/legal')).LegalPage })
 const Register = page(authModule, 'RegisterPage')
 const Login = page(authModule, 'LoginPage')
 const Forgot = page(authModule, 'ForgotPasswordPage')
@@ -87,144 +89,6 @@ function LegacyOffer() {
   const location = useLocation()
   const publicSlug = slug === 'immersif' ? 'immersif-3d' : slug
   return <Navigate to={`/forfaits/${publicSlug || ''}${location.search}${location.hash}`} replace />
-}
-
-function LegalNoticePage() {
-  return (
-    <section className="container page-section legal-page">
-      <div className="stack legal-notice">
-        <h1 className="page-heading">Mentions légales</h1>
-
-        <section className="stack stack--sm">
-          <h2>Devis et livrables</h2>
-          <p>
-            Les prestations présentées sous le nom Pixelito sont proposées par deux entrepreneurs individuels.
-            Pour chaque projet, le devis identifie l’entrepreneur qui s’engage auprès du client et émet la facture.
-          </p>
-          <p>
-            Les prix et estimations affichés sont indicatifs. La demande de devis est sans engagement.
-            Le devis ou le contrat précise le prix, le périmètre, les livrables, la remise éventuelle du code source,
-            les droits d’utilisation accordés et, le cas échéant, les droits cédés.
-          </p>
-          <Link className="text-link" to="/conditions">Conditions des demandes de devis</Link>
-        </section>
-
-        <div className="stack stack--sm">
-          <p><strong>Mathis Gil</strong> · SIRET 131 232 266 00018</p>
-          <p><strong>Raphaël Ferreira</strong> · SIRET 949 241 616 00018</p>
-          <p><a className="text-link" href="mailto:contact@pixelito.dev">contact@pixelito.dev</a></p>
-        </div>
-
-        <section className="stack stack--sm">
-          <h2>Propriété intellectuelle</h2>
-          <p>
-            Les droits sur le code source original de ce site, ses textes, son logo et ses créations graphiques
-            sont réservés à leurs titulaires respectifs. Leur reproduction, modification ou réutilisation
-            nécessite l’autorisation du titulaire des droits, sous réserve des exceptions légales et des licences applicables.
-          </p>
-          <p>
-            Les bibliothèques, polices, images et autres éléments de tiers restent soumis à leurs licences et aux droits
-            de leurs titulaires. Les références externes de la galerie illustrent les formats de sites et leurs usages.
-          </p>
-        </section>
-
-        <div className="cluster">
-          <Link className="text-link" to="/contact">Nous contacter</Link>
-          <Link className="text-link" to="/confidentialite">Politique de confidentialité</Link>
-        </div>
-      </div>
-    </section>
-  )
-}
-
-function PrivacyPolicyPage() {
-  return (
-    <section className="container page-section legal-page">
-      <div className="stack legal-notice">
-        <h1 className="page-heading">Politique de confidentialité</h1>
-        <p>
-          Pixelito utilise vos données pour étudier votre demande, vous recontacter et suivre votre projet.
-          Les SIRET des deux entreprises figurent dans les <Link className="text-link" to="/mentions-legales">mentions légales</Link>.
-        </p>
-
-        <section className="stack stack--sm">
-          <h2>Données collectées</h2>
-          <p>
-            Quand vous envoyez une demande, nous recevons votre prénom, votre nom, votre e-mail et votre message.
-            Le numéro de téléphone, l’entreprise et l’activité sont facultatifs.
-            Si vous envoyez votre demande depuis le configurateur, nous recevons également le forfait et les options choisis.
-          </p>
-        </section>
-
-        <section className="stack stack--sm">
-          <h2>Utilisation de vos données</h2>
-          <p>
-            Nous utilisons les informations du formulaire pour répondre à vos questions et assurer le suivi des échanges,
-            dans notre intérêt légitime à traiter vos demandes. Si vous demandez un devis ou signez un contrat en votre nom,
-            nous traitons les données nécessaires à la préparation du devis ou à l’exécution de ce contrat.
-            L’adresse IP sert à limiter les envois abusifs, dans notre intérêt légitime à protéger le site.
-          </p>
-        </section>
-
-        <section className="stack stack--sm">
-          <h2>Accès et conservation</h2>
-          <p>
-            L’accès aux demandes est limité aux personnes chargées de les traiter.
-            Un récapitulatif peut leur être transmis par notre prestataire d’envoi d’e-mails.
-          </p>
-          <p>
-            Les demandes enregistrées ne sont pas effacées automatiquement à une date fixe. Vous pouvez en demander
-            la suppression via le formulaire de contact. Certaines données peuvent être conservées pour respecter une
-            obligation légale ou pour établir, exercer ou défendre un droit.
-          </p>
-        </section>
-
-        <section className="stack stack--sm">
-          <h2>Stockage dans votre navigateur</h2>
-          <p>
-            Le configurateur enregistre vos choix dans votre navigateur pour vous permettre de les retrouver pendant
-            30 jours. Vous pouvez effacer ces données depuis les réglages de votre navigateur.
-          </p>
-        </section>
-
-        <section className="stack stack--sm">
-          <h2>Vos droits</h2>
-          <p>
-            Vous pouvez demander l’accès à vos données, leur rectification ou leur effacement, ainsi que la limitation
-            du traitement. Selon le traitement, vous pouvez aussi vous y opposer ou demander la portabilité de vos données.
-          </p>
-          <p>
-            Pour exercer vos droits, utilisez le <Link className="text-link" to="/contact">formulaire de contact</Link>.
-            Vous pouvez aussi <a className="text-link" href="https://www.cnil.fr/fr/adresser-une-plainte">adresser une réclamation à la CNIL</a>.
-          </p>
-        </section>
-      </div>
-    </section>
-  )
-}
-
-function ConditionsPage() {
-  return (
-    <section className="container page-section legal-page">
-      <div className="stack legal-notice">
-        <h1 className="page-heading">Conditions des demandes de devis</h1>
-        <p>
-          Vous pouvez nous décrire votre projet depuis le formulaire de contact ou nous transmettre les choix faits
-          dans le configurateur. L’envoi de votre demande est gratuit et sans engagement.
-        </p>
-        <p>
-          Les montants affichés sont des estimations. Après étude du projet, le devis précise le prestataire, le prix,
-          les travaux prévus, les livrables et le calendrier. La mise en ligne est incluse dans les forfaits.
-          Le nom de domaine, l’hébergement et les éventuels abonnements à des services tiers peuvent entraîner des frais distincts.
-        </p>
-        <div className="cluster">
-          <Link className="text-link" to="/contact">Nous contacter</Link>
-          <Link className="text-link" to="/mentions-legales">Mentions légales</Link>
-          <Link className="text-link" to="/confidentialite">Politique de confidentialité</Link>
-        </div>
-      </div>
-    </section>
-  )
 }
 
 function RequireAuth({ children, admin = false }: { children: ReactNode; admin?: boolean }) {
@@ -333,9 +197,9 @@ export const appRoutes = createRoutesFromElements(
       <Route path="mot-de-passe-oublie" element={<Forgot />} />
       <Route path="reinitialiser-mot-de-passe" element={<Reset />} />
       <Route path="commande/:projectId" element={<RequireAuth><Checkout /></RequireAuth>} />
-      <Route path="confidentialite" element={<PrivacyPolicyPage />} />
-      <Route path="mentions-legales" element={<LegalNoticePage />} />
-      <Route path="conditions" element={<ConditionsPage />} />
+      <Route path={legalPagePath.slice(1)} lazy={loadLegalPage} />
+      <Route path="confidentialite" element={<Navigate to={privacyPath} replace />} />
+      <Route path="conditions" element={<Navigate to={quoteConditionsPath} replace />} />
       <Route path="*" element={<NotFound />} />
     </Route>
     <Route element={<PortalLayout />}>
