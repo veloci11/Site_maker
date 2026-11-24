@@ -79,13 +79,11 @@ export function LegalPage() {
           les droits d’utilisation et, le cas échéant, l’acompte et les frais récurrents. La mise en ligne est comprise dans les forfaits. TVA non applicable.
         </p>
         <p>
-          <strong>Rétractation.</strong> Pour un particulier qui signe à distance, le délai est en principe de 14 jours à compter de la conclusion du contrat.
-          Les modalités et le formulaire type sont transmis avant la signature lorsque ce droit s’applique.
+          Les travaux débutent à la date convenue, après signature du devis et règlement de l’acompte prévu au démarrage, le cas échéant.
+          Les prestations hors devis sont chiffrées et soumises à un accord écrit avant leur réalisation.
         </p>
         <p>
-          Après un démarrage anticipé expressément demandé et si les informations requises ont été communiquées, le client qui se rétracte
-          doit un montant proportionnel à la part du service fournie. Si la prestation est entièrement réalisée avant la fin du délai,
-          le droit prend fin lorsque le client a expressément demandé de commencer plus tôt et reconnu cette conséquence avant le démarrage.
+          Pour les contrats conclus à distance avec des particuliers, le droit de rétractation s’applique dans les conditions prévues par la loi.
         </p>
         <p>
           <strong>Réclamations.</strong> Utilisez le <Link to="/contact">formulaire de contact</Link> en indiquant le devis concerné.

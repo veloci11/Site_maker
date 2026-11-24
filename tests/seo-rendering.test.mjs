@@ -239,7 +239,8 @@ test('production HTML, API prices and metadata agree; private pages never receiv
     assert.match(legalHtml, />Mentions légales et confidentialité<\/h1>/);
     assert.match(legalHtml, /GIL Mathis et FERREIRA Raphaël traitent les demandes de Pixelito/);
     assert.doesNotMatch(legalHtml, /Espace client|espace connecté|au studio|peuvent entraîner des frais distincts/);
-    assert.match(legalHtml, /un montant proportionnel à la part du service fournie/);
+    assert.match(legalHtml, /le droit de rétractation s’applique dans les conditions prévues par la loi/);
+    assert.doesNotMatch(legalHtml, /délai est en principe de 14 jours|un montant proportionnel à la part du service fournie/);
     assert.doesNotMatch(legalHtml, /rel="canonical"|studio-structured-data|legal-outline|Sommaire des informations légales/);
     for (const section of ['edition', 'confidentialite', 'cookies', 'conditions']) {
       assert.ok(legalHtml.includes(`id="${section}"`), section);
