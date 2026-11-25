@@ -3,12 +3,13 @@ import { isPublicOffer } from '../../shared/catalog'
 
 const mobileViewport = '(width <= 760px)'
 const desktopViewport = '(width > 760px)'
+export const mobilePlanMasterImage = '/assets/textures/grain-plasma-master-mobile.webp'
 
 export function preloadPlanMasterImage(optimizedMobile = false) {
   preload('/assets/textures/grain-plasma-master.webp', {
     as: 'image', type: 'image/webp', fetchPriority: 'high', media: optimizedMobile ? desktopViewport : undefined,
   })
-  if (optimizedMobile) preload('/assets/textures/grain-plasma-master-mobile.webp', {
+  if (optimizedMobile) preload(mobilePlanMasterImage, {
     as: 'image', type: 'image/webp', fetchPriority: 'high', media: mobileViewport,
   })
 }

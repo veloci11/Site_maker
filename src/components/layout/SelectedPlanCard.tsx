@@ -70,7 +70,7 @@ export function SelectedPlanCard({
   return (
     <div ref={cardRef} className={`selected-plan pricing-card--${variant}`}>
       <span className="selected-plan__surface" style={surfaceTransition} aria-hidden="true">
-        <PlanTexture key={variant} extend={'slug' in plan} optimizedMobile={optimizedMobile} />
+        <PlanTexture key={variant} variant={variant} extend={'slug' in plan} optimizedMobile={optimizedMobile} />
       </span>
       <div className="selected-plan__content" role="region" aria-label="Détails du forfait et fonctionnalités choisies">
         <div className="selected-plan__heading-frame">
