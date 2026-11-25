@@ -238,7 +238,7 @@ test('production HTML, API prices and metadata agree; private pages never receiv
     assert.match(legalHtml, /data-ssr="true"/);
     assert.match(legalHtml, />Mentions légales et confidentialité<\/h1>/);
     assert.match(legalHtml, /href="https:\/\/pixelito\.dev">pixelito\.dev<\/a>/);
-    assert.match(legalHtml, /href="mailto:contact@pixelito\.dev">contact@pixelito\.dev<\/a>/);
+    assert.match(legalHtml, /href="\/contact"[^>]*>Formulaire de contact<\/a>/);
     assert.match(legalHtml, /GIL Mathis et FERREIRA Raphaël traitent les demandes de Pixelito/);
     assert.doesNotMatch(legalHtml, /Espace client|espace connecté|au studio|peuvent entraîner des frais distincts/);
     assert.match(legalHtml, /href="https:\/\/www\.service-public\.gouv\.fr\/particuliers\/vosdroits\/F10485">Droit de rétractation des particuliers<\/a>/);
