@@ -6,7 +6,6 @@ import { escapeHtml } from './seo.mjs';
 const paragraphStyle = 'margin:0 0 7px;line-height:1.55;overflow-wrap:anywhere;';
 const assets = `${siteOrigin}/assets/email`;
 const siteName = new URL(siteOrigin).hostname;
-const includedCmsLabel = 'CMS pour gérer vos textes et images';
 const planColors = {
   vitrine: '#142345',
   connecte: '#283468',
@@ -31,16 +30,13 @@ export function selectedPlan(quote, offerId) {
   return {
     offerId,
     name: getOffer(offerId).title,
-    includesCms: quote.lines.some(line => line.key === 'managed-content' && line.included),
     options: extras.filter(line => line.billing === 'once').map(line => line.label),
     monthly: extras.filter(line => line.billing === 'monthly').map(line => line.label),
   };
 }
 
 function planSections(plan) {
-  if (!plan) return [];
   const sections = [];
-  if (plan.includesCms) sections.push({ label: 'Inclus dans le forfait', values: [includedCmsLabel] });
   if (plan.options.length) sections.push({ label: 'Options sélectionnées', values: plan.options });
   if (plan.monthly.length) sections.push({ label: 'Suivi mensuel', values: plan.monthly });
   return sections;
@@ -49,24 +45,24 @@ function planSections(plan) {
 export function planText(plan) {
   if (!plan) return '';
   const selections = planSections(plan).map(({ label, values }) => `${label}\n${values.map(value => `- ${value}`).join('\n')}`);
-  return [`Forfait choisi : ${plan.name}`, ...(selections.length ? selections : ['Aucune option supplémentaire sélectionnée.'])].join('\n\n');
+  return [`Forfait choisi : ${plan.name}`, ...selections].join('\n\n');
 }
 
 function renderPlan(plan) {
   if (!plan) return '';
   const color = planColors[plan.offerId];
   const texture = `${assets}/plan-${plan.offerId}.jpg?v=20261125`;
-  const groups = planSections(plan);
-  const choices = groups.map(({ label, values }) => `<h3 style="margin:0 0 4px;font-size:16px;color:#111111;">${escapeHtml(label)}</h3>
+  const choices = planSections(plan).map(({ label, values }) => `<h3 style="margin:0 0 4px;font-size:16px;color:#111111;">${escapeHtml(label)}</h3>
     <ul style="margin:0 0 8px;padding-left:21px;line-height:1.55;">${values.map(value => `<li>${escapeHtml(value)}</li>`).join('')}</ul>`).join('');
+  const radius = choices ? '14px 14px 0 0' : '14px';
   return `<table class="selected-plan" role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" style="margin:23px 0 0;border-collapse:separate;table-layout:fixed;">
-    <tr><td bgcolor="${color}" background="${texture}" style="padding:16px 20px;background-color:${color};background-image:url('${texture}');background-position:center;background-size:cover;border-radius:14px 14px 0 0;color:#ffffff;">
+    <tr><td bgcolor="${color}" background="${texture}" style="padding:16px 20px;background-color:${color};background-image:url('${texture}');background-position:center;background-size:cover;border-radius:${radius};color:#ffffff;">
       <h2 style="margin:0 0 3px;font-size:14px;line-height:1.4;color:#ffffff;">Forfait choisi</h2>
       <p style="margin:0;font-size:25px;line-height:1.2;font-weight:bold;letter-spacing:-.03em;color:#ffffff;">${escapeHtml(plan.name)}</p>
-    </td></tr>
+    </td></tr>${choices ? `
     <tr><td bgcolor="#f8f8fb" style="padding:15px 19px 9px;border:1px solid #e6e3eb;border-top:0;border-radius:0 0 14px 14px;color:#32323c;">
-      ${choices || paragraph('Aucune option supplémentaire sélectionnée.')}
-    </td></tr>
+      ${choices}
+    </td></tr>` : ''}
   </table>`;
 }
 

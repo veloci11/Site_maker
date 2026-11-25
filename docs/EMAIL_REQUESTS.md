@@ -44,7 +44,7 @@ La notification interne part vers `INQUIRY_TO`. L’adresse du visiteur est plac
 
 Chaque nouvelle demande publique met aussi en file un accusé de réception à l’adresse saisie. L’expéditeur utilise `RESEND_FROM` et les réponses sont adressées à `contact@pixelito.dev`. L’envoi utilise `RESEND_API_KEY` et `RESEND_FROM` indépendamment de `INQUIRY_TO`. L’accusé confirme la réception. Le message saisi figure dans la notification interne.
 
-Les deux e-mails combinent un corps HTML Dégradé Miami et une version texte. Le logo officiel et les bandeaux sont servis depuis `/assets/email/`. Le récapitulatif indique le CMS de base quand il est inclus, puis les options publiques sélectionnées, leurs quantités et le suivi mensuel enregistrés avec la demande. Son en-tête reprend la texture du forfait. Les anciens types et les demandes sans forfait public utilisent la présentation de contact général.
+Les deux e-mails combinent un corps HTML Dégradé Miami et une version texte. Le logo officiel et les bandeaux sont servis depuis `/assets/email/`. Le récapitulatif affiche le nom et la texture du forfait, les options publiques choisies avec leurs quantités et le suivi mensuel choisi. Chaque rubrique de choix apparaît uniquement lorsqu’elle contient une sélection enregistrée. Les anciens types et les demandes sans forfait public utilisent la présentation de contact général.
 
 Sans configuration valide, le dossier reste enregistré avec une notification `unavailable` et zéro tentative. Il pourra être traité si le service est ensuite configuré. Cela ne raccorde pas la récupération de mot de passe historique : son transport est un mécanisme distinct.
 
