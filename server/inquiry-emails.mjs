@@ -1,3 +1,5 @@
+import { getOffer, isPublicOffer } from '../shared/catalog.ts';
+import { getPublicOptions } from '../shared/offer-options.ts';
 import { siteOrigin } from '../shared/seo.ts';
 import { escapeHtml } from './seo.mjs';
 
@@ -8,7 +10,6 @@ const planColors = {
   vitrine: '#142345',
   connecte: '#283468',
   immersif: '#302147',
-  'sur-mesure': '#3f2538',
 };
 
 function paragraph(value) {
@@ -23,13 +24,12 @@ function section(title, content) {
 }
 
 export function selectedPlan(quote, offerId) {
-  if (!Array.isArray(quote?.lines)) return null;
-  const base = quote.lines.find(line => line.key === 'base');
-  if (!base) return null;
-  const extras = quote.lines.filter(line => line.key !== 'base' && !line.included);
+  if (!isPublicOffer(offerId) || !Array.isArray(quote?.lines) || !quote.lines.some(line => line.key === 'base')) return null;
+  const publicOptions = new Set(getPublicOptions(offerId).map(option => option.id));
+  const extras = quote.lines.filter(line => !line.included && publicOptions.has(line.key));
   return {
     offerId,
-    name: base.label,
+    name: getOffer(offerId).title,
     options: extras.filter(line => line.billing === 'once').map(line => line.label),
     monthly: extras.filter(line => line.billing === 'monthly').map(line => line.label),
   };
@@ -43,16 +43,21 @@ function planSections(plan) {
   return sections;
 }
 
+export function planText(plan) {
+  if (!plan) return '';
+  const selections = planSections(plan).map(({ label, values }) => `${label}\n${values.map(value => `- ${value}`).join('\n')}`);
+  return [`Forfait choisi : ${plan.name}`, ...(selections.length ? selections : ['Aucune option supplémentaire sélectionnée.'])].join('\n\n');
+}
+
 function renderPlan(plan) {
   if (!plan) return '';
-  const hasTexture = Object.hasOwn(planColors, plan.offerId);
-  const color = hasTexture ? planColors[plan.offerId] : '#302149';
-  const texture = hasTexture ? `${assets}/plan-${plan.offerId}.jpg` : '';
+  const color = planColors[plan.offerId];
+  const texture = `${assets}/plan-${plan.offerId}.jpg?v=20261125`;
   const groups = planSections(plan);
   const choices = groups.map(({ label, values }) => `<h3 style="margin:0 0 4px;font-size:16px;color:#111111;">${escapeHtml(label)}</h3>
     <ul style="margin:0 0 8px;padding-left:21px;line-height:1.55;">${values.map(value => `<li>${escapeHtml(value)}</li>`).join('')}</ul>`).join('');
   return `<table class="selected-plan" role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" style="margin:23px 0 0;border-collapse:separate;table-layout:fixed;">
-    <tr><td bgcolor="${color}"${texture ? ` background="${texture}"` : ''} style="padding:16px 20px;background-color:${color};${texture ? `background-image:url('${texture}');background-position:center;background-size:cover;` : ''}border-radius:14px 14px 0 0;color:#ffffff;">
+    <tr><td bgcolor="${color}" background="${texture}" style="padding:16px 20px;background-color:${color};background-image:url('${texture}');background-position:center;background-size:cover;border-radius:14px 14px 0 0;color:#ffffff;">
       <h2 style="margin:0 0 3px;font-size:14px;line-height:1.4;color:#ffffff;">Forfait choisi</h2>
       <p style="margin:0;font-size:25px;line-height:1.2;font-weight:bold;letter-spacing:-.03em;color:#ffffff;">${escapeHtml(plan.name)}</p>
     </td></tr>
@@ -138,13 +143,8 @@ export function renderStudioEmail({ inquiry, brief, plan }) {
 export function renderReceiptEmail({ plan }) {
   const confirmation = 'Merci pour votre message. L’équipe Pixelito vous répondra par e-mail.';
   const replyHint = 'Vous pouvez répondre à cet e-mail pour compléter votre demande.';
-  const selections = planSections(plan).map(({ label, values }) => `${label}\n${values.map(value => `- ${value}`).join('\n')}`);
   return {
-    text: [
-      'Bonjour,', confirmation,
-      ...(plan ? [`Forfait choisi : ${plan.name}`, ...(selections.length ? selections : ['Aucune option supplémentaire sélectionnée.'])] : []),
-      replyHint, 'L’équipe Pixelito', siteOrigin,
-    ].join('\n\n'),
+    text: ['Bonjour,', confirmation, planText(plan), replyHint, 'L’équipe Pixelito', siteOrigin].filter(Boolean).join('\n\n'),
     html: renderEmail({
       title: 'Message bien reçu',
       preheader: 'Votre demande a bien été enregistrée par Pixelito.',

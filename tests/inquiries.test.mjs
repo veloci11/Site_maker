@@ -124,6 +124,10 @@ test('both configured inquiry emails render the stored plan, chosen options and 
   const saved = await f.post(input);
   assert.equal(saved.status, 201, JSON.stringify(saved.body));
   assert.equal((await f.post(input)).status, 200);
+  const details = getDb().prepare('SELECT quote_snapshot FROM inquiry_details WHERE inquiry_id = ?').get(saved.body.id);
+  const historicalQuote = JSON.parse(details.quote_snapshot);
+  historicalQuote.lines.push({ key: 'managed-content', label: 'Ancienne option CMS', billing: 'once', included: false });
+  getDb().prepare('UPDATE inquiry_details SET quote_snapshot = ? WHERE inquiry_id = ?').run(JSON.stringify(historicalQuote), saved.body.id);
   const deliveries = [];
   for (const receipts of [false, true]) {
     const result = await processInquiryOutbox({ env: f.env, receipts, fetchImpl: async (_url, options) => {
@@ -139,20 +143,22 @@ test('both configured inquiry emails render the stored plan, chosen options and 
     for (const value of ['pixelito-logo.png', 'plan-connecte.jpg', 'Forfait choisi', 'Business', 'Langue supplémentaire', 'Pages supplémentaires (3 pages)', 'Suivi mensuel', 'Hébergement']) assert.ok(html.includes(value), value);
     assert.doesNotMatch(html, /Adresse e-mail professionnelle/);
   }
-  for (const mail of deliveries) assert.doesNotMatch(JSON.stringify(mail), new RegExp(`${saved.body.id}|ticket|administration|/admin`, 'i'));
+  for (const mail of deliveries) {
+    assert.doesNotMatch(JSON.stringify(mail), new RegExp(`${saved.body.id}|ticket|administration|/admin|CMS`, 'i'));
+    assert.match(mail.text, /Forfait choisi : Business/);
+    assert.match(mail.text, /Pages supplémentaires \(3 pages\)/);
+    assert.match(mail.text, /Suivi mensuel\n- Hébergement/);
+  }
   assert.match(studio.html, /mailto:camille%2Bconfig@example\.test/);
   assert.match(studio.html, /Première ligne\.<br>&lt;i&gt;Suite privée\.&lt;\/i&gt;/);
-  assert.match(receipt.text, /Forfait choisi : Business/);
-  assert.match(receipt.text, /Pages supplémentaires \(3 pages\)/);
-  assert.match(receipt.text, /Suivi mensuel\n- Hébergement/);
   for (const content of [receipt.html, receipt.text]) assert.doesNotMatch(content, /Camille|Suite privée|\/admin|camille\+config/i);
 });
 
-test('both public emails use the correct plan texture and omit the plan for general contact', async t => {
+test('both public emails show current plans and handle retired request types as general contact', async t => {
   const f = await fixture(t, { env: mailEnvironment() });
   for (const [requestType, title] of [
-    ['vitrine', 'Vitrine'], ['connecte', 'Business'], ['immersif', 'Premium / 3D'], ['sur-mesure', 'Sur mesure'],
-    ['contact', null], ['evolution', null], ['refonte', null],
+    ['vitrine', 'Vitrine'], ['connecte', 'Business'], ['immersif', 'Premium / 3D'],
+    ['contact', null], ['sur-mesure', null], ['evolution', null], ['refonte', null],
   ]) {
     const saved = await f.post(validInquiry(requestType, { briefFormat: 'contact', brief: { message: 'Je souhaite discuter de mon projet.' } }));
     assert.equal(saved.status, 201, requestType);
@@ -173,6 +179,7 @@ test('both public emails use the correct plan texture and omit the plan for gene
         assert.ok(mail.html.includes(`>${title}</p>`), requestType);
       } else {
         assert.doesNotMatch(mail.html + mail.text, /Forfait choisi|Options sélectionnées|Suivi mensuel/);
+        assert.equal(mail.subject, receipts ? 'Pixelito · Message bien reçu' : 'Pixelito · Demande générale');
       }
     }
   }

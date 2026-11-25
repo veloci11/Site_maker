@@ -10,7 +10,7 @@ import { isRequestType, requestTypeLabels, summarizeBrief, validateBrief, valida
 import { getUnavailableOptions } from '../shared/offer-options.ts';
 import { siteOrigin } from '../shared/seo.ts';
 import { InquiryImageError, parseInquiryTransport, validateInquiryImages } from './inquiry-images.mjs';
-import { renderReceiptEmail, renderStudioEmail, selectedPlan } from './inquiry-emails.mjs';
+import { planText, renderReceiptEmail, renderStudioEmail, selectedPlan } from './inquiry-emails.mjs';
 
 const RETRY_WINDOW_MS = 23 * 60 * 60 * 1000;
 const MAX_ATTEMPTS = 8;
@@ -152,14 +152,23 @@ function adminUrl(env, id) {
   return `${origin}/admin?onglet=demandes&demande=${encodeURIComponent(id)}`;
 }
 
+function briefText(requestType, brief, options) {
+  return summarizeBrief(requestType, brief, options)
+    .map(section => [section.title, ...section.items.map(item => `${item.label}\n${item.value}`)].join('\n\n'))
+    .join('\n\n');
+}
+
+function imageText(images) {
+  return images.length ? ['Images jointes :', ...images.map((image, index) => `${index + 1}. ${image.originalName} — ${image.mime}, ${image.size} octets (${image.width} × ${image.height})`)].join('\n') : '';
+}
+
 function humanMessage(value, quote, images, env, id) {
-  const sections = summarizeBrief(value.requestType, value.brief, { configuration: value.configuration, contactForm: value.briefFormat === 'contact' }).map(section => [section.title, ...section.items.map(item => `${item.label}\n${item.value}`)].join('\n\n'));
   return [
     `Demande : ${requestTypeLabels[value.requestType]}`,
     [`Prénom : ${value.firstName}`, `Nom : ${value.lastName}`, `E-mail : ${value.email}`, value.phone && `Téléphone : ${value.phone}`, value.company && `Entreprise : ${value.company}`].filter(Boolean).join('\n'),
-    ...sections,
+    briefText(value.requestType, value.brief, { configuration: value.configuration, contactForm: value.briefFormat === 'contact' }),
     summary(value.configuration, quote),
-    images.length ? ['Images jointes :', ...images.map((image, index) => `${index + 1}. ${image.originalName} — ${image.mime}, ${image.size} octets (${image.width} × ${image.height})`)].join('\n') : 'Images jointes : aucune.',
+    imageText(images) || 'Images jointes : aucune.',
     `Consulter la demande dans l’administration : ${adminUrl(env, id)}`,
   ].filter(Boolean).join('\n\n');
 }
@@ -225,17 +234,22 @@ export function createInquiriesRouter({ env = process.env, limit = 8, windowMs =
 }
 
 function buildStudioMail(db, id, configuration) {
-  const inquiry = db.prepare(`SELECT i.*, d.phone, d.company, d.configuration_snapshot, d.quote_snapshot, b.first_name, b.brief_snapshot
+  const inquiry = db.prepare(`SELECT i.*, d.phone, d.company, d.configuration_snapshot, d.quote_snapshot, b.request_type, b.first_name, b.brief_snapshot
     FROM inquiries i LEFT JOIN inquiry_details d ON d.inquiry_id = i.id
     LEFT JOIN inquiry_briefs b ON b.inquiry_id = i.id WHERE i.id = ?`).get(id);
-  const message = inquiry.message.replace(/\n\nConsulter la demande dans l’administration : https?:\/\/\S+\/admin\?onglet=demandes&demande=[a-f\d-]+$/i, '');
+  const brief = JSON.parse(inquiry.brief_snapshot);
+  const plan = selectedPlan(JSON.parse(inquiry.quote_snapshot), JSON.parse(inquiry.configuration_snapshot)?.offerId);
+  const message = brief
+    ? briefText(inquiry.request_type, brief, { historical: true })
+    : inquiry.message.replace(/\n\nConsulter la demande dans l’administration : https?:\/\/\S+\/admin\?onglet=demandes&demande=[a-f\d-]+$/i, '');
+  const attachments = brief ? imageText(db.prepare(`SELECT original_name AS originalName, mime, size, width, height
+    FROM inquiry_attachments WHERE inquiry_id = ? ORDER BY position`).all(id)) : '';
+  const contact = [`Nom : ${inquiry.name}`, `E-mail : ${inquiry.email}`,
+    inquiry.phone && `Téléphone : ${inquiry.phone}`, inquiry.company && `Entreprise : ${inquiry.company}`].filter(Boolean).join('\n');
   return { from: configuration.from, to: [configuration.to], reply_to: inquiry.email,
-    subject: `Pixelito · ${inquiry.subject}`,
-    text: ['Nouvelle demande de site', `Date : ${inquiry.created_at}`, `Nom : ${inquiry.name}`, `E-mail : ${inquiry.email}`, '', message].join('\n'),
-    html: renderStudioEmail({
-      inquiry: { ...inquiry, message }, brief: JSON.parse(inquiry.brief_snapshot),
-      plan: selectedPlan(JSON.parse(inquiry.quote_snapshot), JSON.parse(inquiry.configuration_snapshot)?.offerId),
-    }),
+    subject: `Pixelito · ${plan ? `Projet ${plan.name}` : 'Demande générale'}`,
+    text: [`Nouvelle demande de site\nDate : ${inquiry.created_at}\n${contact}`, message, planText(plan), attachments].filter(Boolean).join('\n\n'),
+    html: renderStudioEmail({ inquiry: { ...inquiry, message }, brief, plan }),
   };
 }
 
