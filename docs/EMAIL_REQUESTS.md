@@ -40,7 +40,9 @@ Il n’existe aucun accès GET public aux coordonnées ou aux demandes. Le texte
 
 Ces variables ne portent jamais de préfixe `VITE_`. Elles sont injectées dans l’environnement privé du service, hors du dépôt et des journaux. L’expéditeur doit appartenir au domaine configuré et vérifié dans Resend. Leur présence syntaxique ne constitue pas une preuve de validité de la clé, du domaine ou de délivrabilité.
 
-Le destinataire est exclusivement `INQUIRY_TO`. L’adresse du visiteur est placée dans `reply_to` pour permettre une réponse manuelle du studio ; elle n’est jamais utilisée comme destinataire automatique. Aucune auto-réponse au visiteur n’est envoyée, afin que le formulaire public ne serve pas de relais de messages vers un tiers.
+La notification interne part vers `INQUIRY_TO`. L’adresse du visiteur est placée dans `reply_to` pour permettre une réponse manuelle du studio.
+
+Les nouvelles demandes du formulaire Contact mettent aussi en file un accusé de réception en texte simple destiné au visiteur. L’expéditeur utilise `RESEND_FROM` et les réponses sont adressées à `contact@pixelito.dev`. Le corps contient la référence de la demande et un texte fixe. L’envoi utilise `RESEND_API_KEY` et `RESEND_FROM`, indépendamment de `INQUIRY_TO`.
 
 Sans configuration valide, le dossier reste enregistré avec une notification `unavailable` et zéro tentative. Il pourra être traité si le service est ensuite configuré. Cela ne raccorde pas la récupération de mot de passe historique : son transport est un mécanisme distinct.
 
@@ -50,6 +52,7 @@ Le module `server/inquiries.mjs` crée de façon idempotente :
 
 - `inquiry_details`, rattachée à `inquiries`, avec UUID unique, empreinte du contenu et instantanés JSON ;
 - `inquiry_outbox`, avec état, tentatives, échéances, bail temporaire, corps Resend figé et identifiant du prestataire ;
+- `inquiry_receipt_outbox`, avec le même suivi pour les accusés de réception de Contact ;
 - `inquiry_briefs`, avec type, version, prénom, nom et réponses structurées ;
 - `inquiry_attachments`, avec les images privées liées à la demande.
 
@@ -57,7 +60,7 @@ La demande, ses détails et la tâche d’envoi sont écrits dans une même tran
 
 **Seul `server/index.mjs` démarre le worker.** Importer `createApp()` ou poster une demande ne déclenche aucun appel réseau. Le worker consulte la file au démarrage puis toutes les cinq secondes après la fin du lot précédent, avec des timers `unref`. Un lot traite au maximum quatre tâches successivement. Un bail et un jeton de prise en charge empêchent deux workers de finaliser simultanément la même tâche ; un bail expiré après un arrêt brutal peut être repris.
 
-L’appel à `https://api.resend.com/emails` utilise un délai maximal de cinq secondes, y compris la lecture de la réponse. Il est annulé à l’arrêt du service. Le destinataire, l’expéditeur et le corps exact sont figés à la première tentative et conservés pour les suivantes, même si l’environnement change entre-temps. La clé API n’est jamais enregistrée dans ce corps. L’en-tête `Idempotency-Key` vaut `studio-inquiry/<id>` pour toutes les tentatives d’une notification.
+L’appel à `https://api.resend.com/emails` utilise un délai maximal de cinq secondes, y compris la lecture de la réponse. Il est annulé à l’arrêt du service. Le destinataire, l’expéditeur et le corps exact sont figés à la première tentative et conservés pour les suivantes, même si l’environnement change entre-temps. La clé API n’est jamais enregistrée dans ce corps. L’en-tête `Idempotency-Key` est stable pour chaque type d’envoi. Il vaut `studio-inquiry/<id>` pour la notification interne et `studio-inquiry-receipt/<id>` pour l’accusé de réception.
 
 Resend conserve les clés d’idempotence pendant 24 heures. Le worker limite donc les reprises à **23 heures après la première tentative**, avec au maximum **8 tentatives**, sans prolonger cette échéance après redémarrage. Le délai croît de 30 secondes à 32 minutes ; `Retry-After` est respecté lorsque son attente est plus longue, dans la limite de la fenêtre. Un dossier qui n’a encore jamais pu être tenté faute de configuration ne consomme pas cette fenêtre. Voir [la documentation officielle d’idempotence Resend](https://resend.com/docs/dashboard/emails/idempotency-keys).
 

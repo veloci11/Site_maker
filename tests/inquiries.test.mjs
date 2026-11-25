@@ -55,7 +55,7 @@ const inquiryCount = () => getDb().prepare('SELECT COUNT(*) AS count FROM inquir
 const image = (background = '#fc4903') => sharp({ create: { width: 2, height: 3, channels: 3, background } }).png().toBuffer();
 
 function assertEmptyRequestTables() {
-  for (const table of ['inquiries', 'inquiry_details', 'inquiry_briefs', 'inquiry_attachments', 'inquiry_outbox']) {
+  for (const table of ['inquiries', 'inquiry_details', 'inquiry_briefs', 'inquiry_attachments', 'inquiry_outbox', 'inquiry_receipt_outbox']) {
     assert.equal(getDb().prepare(`SELECT COUNT(*) AS count FROM ${table}`).get().count, 0, table);
   }
 }
@@ -72,6 +72,45 @@ test('anonymous V2 contact is durable without email configuration or account', a
   closeDb();
   assert.equal(inquiryCount(), 1);
   assert.equal(outbox(result.body.id).status, 'unavailable');
+});
+
+test('the public contact receipt retries once per ticket independently of the studio notification', async t => {
+  const env = { ...mailEnvironment(), INQUIRY_TO: '' };
+  const f = await fixture(t, { env });
+  const input = validInquiry('contact', { briefFormat: 'contact', brief: { message: 'Description privée du projet.' } });
+  const saved = await f.post(input);
+  assert.equal(saved.status, 201);
+  assert.equal(saved.body.notification, 'unavailable');
+  assert.equal((await f.post(input)).status, 200);
+  assert.equal((await f.post(configuredRequest())).status, 201);
+  const receipt = getDb().prepare('SELECT status,attempts FROM inquiry_receipt_outbox WHERE inquiry_id=?');
+  assert.equal(getDb().prepare('SELECT COUNT(*) AS count FROM inquiry_receipt_outbox').get().count, 1);
+  assert.equal(receipt.get(saved.body.id).status, 'pending');
+
+  let timestamp = Date.now();
+  const calls = [];
+  const fetchImpl = async (_url, options) => {
+    calls.push({ key: options.headers['Idempotency-Key'], body: JSON.parse(options.body) });
+    return calls.length === 1 ? new Response(null, { status: 503 }) : acceptedResponse();
+  };
+  const workerOptions = { env, receipts: true, clock: () => timestamp, fetchImpl };
+  assert.equal((await processInquiryOutbox(workerOptions)).retry, 1);
+  timestamp += 30_000;
+  assert.equal((await processInquiryOutbox(workerOptions)).accepted, 1);
+  assert.equal((await processInquiryOutbox(workerOptions)).processed, 0);
+  assert.equal(calls.length, 2);
+  assert.deepEqual(calls[0], calls[1]);
+  const [{ key, body }] = calls;
+  assert.equal(key, `studio-inquiry-receipt/${saved.body.id}`);
+  assert.deepEqual(body.to, [input.email]);
+  assert.equal(body.reply_to, 'contact@pixelito.dev');
+  assert.equal(body.headers['Auto-Submitted'], 'auto-generated');
+  assert.ok(body.subject.includes(saved.body.id));
+  assert.ok(body.text.includes(saved.body.id));
+  assert.ok(!body.text.includes(input.brief.message));
+  assert.ok(!body.text.includes('/admin'));
+  assert.equal(receipt.get(saved.body.id).status, 'accepted');
+  assert.equal(outbox(saved.body.id).attempts, 0);
 });
 
 test('all seven V2 request types preserve contact and normalized shared answers', async t => {

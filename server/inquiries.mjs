@@ -13,6 +13,8 @@ import { InquiryImageError, parseInquiryTransport, validateInquiryImages } from 
 
 const RETRY_WINDOW_MS = 23 * 60 * 60 * 1000;
 const MAX_ATTEMPTS = 8;
+const studioOutbox = { table: 'inquiry_outbox', keyPrefix: 'studio-inquiry', buildMail: buildStudioMail };
+const receiptOutbox = { table: 'inquiry_receipt_outbox', keyPrefix: 'studio-inquiry-receipt', buildMail: buildReceiptMail };
 const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[1-8][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i;
 const oneLineControls = /[\u0000-\u001f\u007f]/;
 const DEFAULT_STORAGE_LIMIT_BYTES = 512 * 1024 * 1024;
@@ -29,6 +31,19 @@ class InputError extends Error {
 function record(value) { return value !== null && typeof value === 'object' && !Array.isArray(value) && [Object.prototype, null].includes(Object.getPrototypeOf(value)); }
 function hasOnlyKeys(value, allowed) { return record(value) && Reflect.ownKeys(value).every(key => allowed.includes(key)); }
 function email(value) { return typeof value === 'string' && value.length <= 254 && !oneLineControls.test(value) && /^[^\s@<>]+@[^\s@<>]+\.[^\s@<>]+$/.test(value); }
+
+function outboxSchema({ table }) {
+  return `CREATE TABLE IF NOT EXISTS ${table} (
+    inquiry_id TEXT PRIMARY KEY REFERENCES inquiries(id) ON DELETE CASCADE,
+    status TEXT NOT NULL CHECK(status IN ('pending','unavailable','processing','retry','accepted','failed','expired')),
+    attempts INTEGER NOT NULL DEFAULT 0 CHECK(attempts >= 0),
+    next_attempt_at TEXT NOT NULL, lease_until TEXT, lease_token TEXT,
+    first_attempt_at TEXT, deadline_at TEXT,
+    payload TEXT CHECK(payload IS NULL OR json_valid(payload)),
+    provider_id TEXT, last_error_code TEXT, updated_at TEXT NOT NULL
+  ) STRICT;
+  CREATE INDEX IF NOT EXISTS ${table}_due ON ${table}(status,next_attempt_at);`;
+}
 
 /** Tables extend, rather than replace, the historical administration inbox. */
 export function initializeInquiries(db = getDb()) {
@@ -62,16 +77,8 @@ export function initializeInquiries(db = getDb()) {
       created_at TEXT NOT NULL,
       UNIQUE(inquiry_id, position)
     ) STRICT;
-    CREATE TABLE IF NOT EXISTS inquiry_outbox (
-      inquiry_id TEXT PRIMARY KEY REFERENCES inquiries(id) ON DELETE CASCADE,
-      status TEXT NOT NULL CHECK(status IN ('pending','unavailable','processing','retry','accepted','failed','expired')),
-      attempts INTEGER NOT NULL DEFAULT 0 CHECK(attempts >= 0),
-      next_attempt_at TEXT NOT NULL, lease_until TEXT, lease_token TEXT,
-      first_attempt_at TEXT, deadline_at TEXT,
-      payload TEXT CHECK(payload IS NULL OR json_valid(payload)),
-      provider_id TEXT, last_error_code TEXT, updated_at TEXT NOT NULL
-    ) STRICT;
-    CREATE INDEX IF NOT EXISTS inquiry_outbox_due ON inquiry_outbox(status,next_attempt_at);
+    ${outboxSchema(studioOutbox)}
+    ${outboxSchema(receiptOutbox)}
   `);
   return db;
 }
@@ -81,8 +88,8 @@ function deliveryConfiguration(env) {
   const from = env.RESEND_FROM?.trim();
   const to = env.INQUIRY_TO?.trim();
   const address = from?.includes('<') ? from.match(/^[^<>\r\n]{1,120}<([^<>]+)>$/)?.[1]?.trim() : from;
-  if (!apiKey || apiKey.length > 256 || /\s/.test(apiKey) || !from || oneLineControls.test(from) || !email(address) || !email(to)) return null;
-  return { apiKey, from, to };
+  if (!apiKey || apiKey.length > 256 || /\s/.test(apiKey) || !from || oneLineControls.test(from) || !email(address)) return null;
+  return { apiKey, from, to: email(to) ? to : null };
 }
 
 function validate(input) {
@@ -160,6 +167,13 @@ function notification(status, configured) {
   return status === 'accepted' ? 'accepted' : configured && ['pending', 'retry', 'processing', 'unavailable'].includes(status) ? 'queued' : 'unavailable';
 }
 
+function enqueueMail(db, { table }, id, timestamp, configured) {
+  const status = configured ? 'pending' : 'unavailable';
+  db.prepare(`INSERT INTO ${table}(inquiry_id,status,next_attempt_at,last_error_code,updated_at) VALUES(?,?,?,?,?)`)
+    .run(id, status, timestamp, configured ? null : 'CONFIG_MISSING', timestamp);
+  return status;
+}
+
 /** Anonymous endpoint; stores and queues only. No network send occurs in a request. */
 export function createInquiriesRouter({ env = process.env, limit = 8, windowMs = 15 * 60 * 1000 } = {}) {
   const router = Router();
@@ -171,7 +185,8 @@ export function createInquiriesRouter({ env = process.env, limit = 8, windowMs =
       const value = validate(req.body);
       const images = await validateInquiryImages(req.files);
       const fingerprint = createHash('sha256').update(JSON.stringify({ ...value, images: images.map((image, position) => ({ position, originalName: image.originalName, mime: image.mime, size: image.size, sha256: image.sha256 })) })).digest('hex');
-      const configured = !!deliveryConfiguration(env);
+      const mail = deliveryConfiguration(env);
+      const configured = Boolean(mail?.to);
       const result = transaction(db => {
         initializeInquiries(db);
         const existing = db.prepare('SELECT d.inquiry_id,d.payload_hash,o.status FROM inquiry_details d LEFT JOIN inquiry_outbox o ON o.inquiry_id=d.inquiry_id WHERE d.request_id = ?').get(value.requestId);
@@ -189,8 +204,8 @@ export function createInquiriesRouter({ env = process.env, limit = 8, windowMs =
         db.prepare('INSERT INTO inquiry_briefs(inquiry_id,schema_version,request_type,first_name,last_name,brief_snapshot) VALUES(?,?,?,?,?,?)').run(id, 2, value.requestType, value.firstName, value.lastName, JSON.stringify(value.brief));
         const insertImage = db.prepare('INSERT INTO inquiry_attachments(id,inquiry_id,position,original_name,mime,size,sha256,width,height,bytes,created_at) VALUES(?,?,?,?,?,?,?,?,?,?,?)');
         images.forEach((image, position) => insertImage.run(newId(), id, position, image.originalName, image.mime, image.size, image.sha256, image.width, image.height, image.bytes, timestamp));
-        const status = configured ? 'pending' : 'unavailable';
-        db.prepare('INSERT INTO inquiry_outbox(inquiry_id,status,next_attempt_at,last_error_code,updated_at) VALUES(?,?,?,?,?)').run(id, status, timestamp, configured ? null : 'CONFIG_MISSING', timestamp);
+        const status = enqueueMail(db, studioOutbox, id, timestamp, configured);
+        if (value.requestType === 'contact') enqueueMail(db, receiptOutbox, id, timestamp, Boolean(mail));
         return { id, status, duplicate: false };
       });
       if (result.conflict) return res.status(409).json({ error: 'Cette référence correspond déjà à une autre demande. Utilisez une nouvelle référence après avoir modifié le formulaire.', code: 'REQUEST_CONFLICT' });
@@ -208,33 +223,51 @@ export function createInquiriesRouter({ env = process.env, limit = 8, windowMs =
   return router;
 }
 
-function buildMail(db, id, configuration) {
+function buildStudioMail(db, id, configuration) {
   const inquiry = db.prepare('SELECT * FROM inquiries WHERE id = ?').get(id);
   return { from: configuration.from, to: [configuration.to], reply_to: inquiry.email,
     subject: `Demande studio — ${inquiry.subject}`,
     text: [`Nouvelle demande de site — ${inquiry.id}`, `Date : ${inquiry.created_at}`, `Nom : ${inquiry.name}`, `E-mail : ${inquiry.email}`, '', inquiry.message].join('\n') };
 }
 
-function claimNext({ configuration, clock, timeoutMs }) {
+function buildReceiptMail(db, id, configuration) {
+  const { email: recipient } = db.prepare('SELECT email FROM inquiries WHERE id = ?').get(id);
+  return {
+    from: configuration.from,
+    to: [recipient],
+    reply_to: 'contact@pixelito.dev',
+    headers: { 'Auto-Submitted': 'auto-generated' },
+    subject: `Pixelito · Demande reçue · Ticket ${id}`,
+    text: [
+      'Bonjour,',
+      'Nous avons bien reçu votre message. L’équipe Pixelito vous répondra dès que possible.',
+      `Référence de votre ticket : ${id}`,
+      'Vous pouvez répondre à cet e-mail pour compléter votre demande.',
+      'L’équipe Pixelito',
+    ].join('\n\n'),
+  };
+}
+
+function claimNext({ table, buildMail }, { configuration, clock, timeoutMs }) {
   return transaction(db => {
     initializeInquiries(db);
     const timestamp = new Date(clock()).toISOString();
-    db.prepare("UPDATE inquiry_outbox SET status='expired',last_error_code='RETRY_WINDOW_EXPIRED',lease_until=NULL,lease_token=NULL,updated_at=? WHERE status NOT IN ('accepted','failed','expired') AND deadline_at <= ?").run(timestamp, timestamp);
+    db.prepare(`UPDATE ${table} SET status='expired',last_error_code='RETRY_WINDOW_EXPIRED',lease_until=NULL,lease_token=NULL,updated_at=? WHERE status NOT IN ('accepted','failed','expired') AND deadline_at <= ?`).run(timestamp, timestamp);
     if (!configuration) {
-      db.prepare("UPDATE inquiry_outbox SET status='unavailable',last_error_code='CONFIG_MISSING',updated_at=? WHERE status IN ('pending','retry')").run(timestamp);
+      db.prepare(`UPDATE ${table} SET status='unavailable',last_error_code='CONFIG_MISSING',updated_at=? WHERE status IN ('pending','retry')`).run(timestamp);
       return null;
     }
-    const row = db.prepare(`SELECT * FROM inquiry_outbox WHERE ((status IN ('pending','retry','unavailable') AND next_attempt_at <= ?) OR (status='processing' AND lease_until <= ?)) ORDER BY next_attempt_at,inquiry_id LIMIT 1`).get(timestamp, timestamp);
+    const row = db.prepare(`SELECT * FROM ${table} WHERE ((status IN ('pending','retry','unavailable') AND next_attempt_at <= ?) OR (status='processing' AND lease_until <= ?)) ORDER BY next_attempt_at,inquiry_id LIMIT 1`).get(timestamp, timestamp);
     if (!row) return null;
     if (row.attempts >= MAX_ATTEMPTS) {
-      db.prepare("UPDATE inquiry_outbox SET status='failed',last_error_code='RETRY_EXHAUSTED',lease_until=NULL,lease_token=NULL,updated_at=? WHERE inquiry_id=?").run(timestamp, row.inquiry_id);
+      db.prepare(`UPDATE ${table} SET status='failed',last_error_code='RETRY_EXHAUSTED',lease_until=NULL,lease_token=NULL,updated_at=? WHERE inquiry_id=?`).run(timestamp, row.inquiry_id);
       return { skipped: true };
     }
     const firstAttempt = row.first_attempt_at || timestamp;
     const deadline = row.deadline_at || new Date(clock() + RETRY_WINDOW_MS).toISOString();
     const payload = row.payload || JSON.stringify(buildMail(db, row.inquiry_id, configuration));
     const token = newId();
-    db.prepare("UPDATE inquiry_outbox SET status='processing',attempts=attempts+1,first_attempt_at=?,deadline_at=?,payload=?,lease_token=?,lease_until=?,updated_at=? WHERE inquiry_id=?")
+    db.prepare(`UPDATE ${table} SET status='processing',attempts=attempts+1,first_attempt_at=?,deadline_at=?,payload=?,lease_token=?,lease_until=?,updated_at=? WHERE inquiry_id=?`)
       .run(firstAttempt, deadline, payload, token, new Date(clock() + timeoutMs + 30_000).toISOString(), timestamp, row.inquiry_id);
     return { ...row, payload, lease_token: token, attempts: row.attempts + 1, deadline_at: deadline };
   });
@@ -248,7 +281,7 @@ function retryAfterMs(response, clock) {
   return Math.min(delay, RETRY_WINDOW_MS);
 }
 
-async function send(row, { configuration, fetchImpl, clock, timeoutMs, signal }) {
+async function send(row, { configuration, idempotencyKey, fetchImpl, clock, timeoutMs, signal }) {
   const controller = new AbortController();
   let timer, abort;
   const interrupted = new Promise((_, reject) => {
@@ -260,7 +293,7 @@ async function send(row, { configuration, fetchImpl, clock, timeoutMs, signal })
   });
   try {
     return await Promise.race([interrupted, (async () => {
-      const response = await fetchImpl('https://api.resend.com/emails', { method: 'POST', headers: { Authorization: `Bearer ${configuration.apiKey}`, 'Content-Type': 'application/json', 'Idempotency-Key': `studio-inquiry/${row.inquiry_id}` }, body: row.payload, signal: controller.signal });
+      const response = await fetchImpl('https://api.resend.com/emails', { method: 'POST', headers: { Authorization: `Bearer ${configuration.apiKey}`, 'Content-Type': 'application/json', 'Idempotency-Key': idempotencyKey }, body: row.payload, signal: controller.signal });
       if (response.ok) {
         let body;
         try { body = await response.json(); } catch { return { retry: true, code: 'PROVIDER_INVALID_RESPONSE' }; }
@@ -283,20 +316,22 @@ async function send(row, { configuration, fetchImpl, clock, timeoutMs, signal })
 }
 
 /** Bounded durable delivery; injectable fetch/clock make tests entirely offline. */
-export async function processInquiryOutbox({ fetchImpl = globalThis.fetch, env = process.env, clock = Date.now, timeoutMs = 5000, batchSize = 4, signal } = {}) {
-  const configuration = deliveryConfiguration(env);
+export async function processInquiryOutbox({ fetchImpl = globalThis.fetch, env = process.env, clock = Date.now, timeoutMs = 5000, batchSize = 4, signal, receipts = false } = {}) {
+  const outbox = receipts ? receiptOutbox : studioOutbox;
+  const mail = deliveryConfiguration(env);
+  const configuration = receipts || mail?.to ? mail : null;
   const result = { processed: 0, accepted: 0, retry: 0, failed: 0 };
   for (let index = 0; index < Math.min(Math.max(batchSize, 1), 20) && !signal?.aborted; index++) {
-    const row = claimNext({ configuration, clock, timeoutMs });
+    const row = claimNext(outbox, { configuration, clock, timeoutMs });
     if (!row) break;
     if (row.skipped) { result.failed++; continue; }
-    const outcome = await send(row, { configuration, fetchImpl, clock, timeoutMs, signal });
+    const outcome = await send(row, { configuration, idempotencyKey: `${outbox.keyPrefix}/${row.inquiry_id}`, fetchImpl, clock, timeoutMs, signal });
     const timestamp = new Date(clock()).toISOString();
     const delay = Math.max(30_000 * 2 ** (row.attempts - 1), outcome.retryAfter || 0);
     const next = new Date(clock() + delay).toISOString();
     const retry = outcome.retry && row.attempts < MAX_ATTEMPTS && next < row.deadline_at;
     const status = outcome.accepted ? 'accepted' : retry ? 'retry' : 'failed';
-    const changed = initializeInquiries().prepare('UPDATE inquiry_outbox SET status=?,provider_id=?,last_error_code=?,next_attempt_at=?,lease_until=NULL,lease_token=NULL,updated_at=? WHERE inquiry_id=? AND lease_token=?')
+    const changed = initializeInquiries().prepare(`UPDATE ${outbox.table} SET status=?,provider_id=?,last_error_code=?,next_attempt_at=?,lease_until=NULL,lease_token=NULL,updated_at=? WHERE inquiry_id=? AND lease_token=?`)
       .run(status, outcome.providerId || null, outcome.accepted ? null : outcome.code, retry ? next : timestamp, timestamp, row.inquiry_id, row.lease_token).changes;
     if (changed) { result.processed++; result[status === 'accepted' ? 'accepted' : status === 'retry' ? 'retry' : 'failed']++; }
   }
@@ -309,7 +344,11 @@ export function startInquiryWorker({ intervalMs = 5000, onError = () => console.
   const controller = new AbortController();
   const run = async () => {
     if (stopped) return;
-    running = processInquiryOutbox({ ...options, signal: controller.signal }).catch(() => onError());
+    const cycleOptions = { ...options, signal: controller.signal };
+    running = (async () => {
+      await processInquiryOutbox({ ...cycleOptions, receipts: true }).catch(() => onError());
+      await processInquiryOutbox(cycleOptions).catch(() => onError());
+    })();
     await running;
     if (!stopped) { timer = setTimeout(run, intervalMs); timer.unref?.(); }
   };
