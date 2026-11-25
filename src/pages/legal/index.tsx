@@ -1,6 +1,7 @@
 import { useEffect } from 'react'
 import { Link, useLocation } from 'react-router-dom'
 import { legalSections } from '../../../shared/legal'
+import { siteOrigin } from '../../../shared/seo'
 
 export function LegalPage() {
   const { hash } = useLocation()
@@ -23,6 +24,7 @@ export function LegalPage() {
           <li><strong>FERREIRA Raphaël</strong> · Entrepreneur individuel · SIRET 949 241 616 00018</li>
         </ul>
         <p>
+          <a href={siteOrigin}>{new URL(siteOrigin).hostname}</a> ·{' '}
           <a href="mailto:contact@pixelito.dev">contact@pixelito.dev</a> · <Link to="/contact">Formulaire de contact</Link>
         </p>
         <p>

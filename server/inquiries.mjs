@@ -8,6 +8,7 @@ import { getOffer, normalizeConfiguration, quoteConfiguration, formatMoney, form
 import { validateInquiryContact } from '../shared/inquiry-contact.ts';
 import { isRequestType, requestTypeLabels, summarizeBrief, validateBrief, validateContactBrief } from '../shared/brief.ts';
 import { getUnavailableOptions } from '../shared/offer-options.ts';
+import { siteOrigin } from '../shared/seo.ts';
 import { InquiryImageError, parseInquiryTransport, validateInquiryImages } from './inquiry-images.mjs';
 
 const RETRY_WINDOW_MS = 23 * 60 * 60 * 1000;
@@ -133,7 +134,7 @@ function storageLimit(env) {
 }
 
 function adminUrl(env, id) {
-  let origin = 'https://gilmathis.com';
+  let origin = siteOrigin;
   if (typeof env.APP_ORIGIN === 'string' && /^https?:\/\//i.test(env.APP_ORIGIN) && !/[\s\\]/u.test(env.APP_ORIGIN)) {
     try {
       const url = new URL(env.APP_ORIGIN);

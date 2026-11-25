@@ -142,7 +142,7 @@ test('robots keeps public resources and noindex HTML crawlable while excluding p
   const robots = renderRobots();
   assert.match(robots, /Disallow: \/api\//);
   assert.match(robots, /Allow: \/api\/catalogue/);
-  assert.match(robots, /Sitemap: https:\/\/gilmathis.com\/sitemap.xml/);
+  assert.match(robots, /Sitemap: https:\/\/pixelito\.dev\/sitemap\.xml/);
   assert.doesNotMatch(robots, /Disallow: \/(?:assets|connexion|espace|admin|commande|configurateur)/);
 });
 
@@ -164,7 +164,7 @@ test('Express handlers deliver route heads, correct robots/sitemap types, redire
     assert.equal(response.headers.get('cache-control'), 'no-store');
     const body = await response.text();
     assert.match(body, /<title>Contacter Pixelito · pixelito<\/title>/);
-    assert.match(body, /rel="canonical" href="https:\/\/gilmathis.com\/contact"/);
+    assert.match(body, /rel="canonical" href="https:\/\/pixelito\.dev\/contact"/);
     assert.doesNotMatch(body, /untrusted\.example|utm_source/);
     for (const route of ['/connexion?token=secret', '/mentions-legales']) {
       const excluded = await fetch(`${base}${route}`);

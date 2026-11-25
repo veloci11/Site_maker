@@ -435,7 +435,7 @@ test('server-built human recaps and email list private images with a safe admin 
     const result = await f.post(validInquiry('contact'));
     assert.equal(result.status, 201);
     const stored = getDb().prepare('SELECT message FROM inquiries WHERE id=?').get(result.body.id).message;
-    assert.ok(stored.includes(`https://gilmathis.com/admin?onglet=demandes&demande=${result.body.id}`));
+    assert.ok(stored.includes(`https://pixelito.dev/admin?onglet=demandes&demande=${result.body.id}`));
   }
 });
 
