@@ -86,7 +86,25 @@ test('the three configurators use the same public group and option order', async
   }
 });
 
-test('structured data matches the shared FAQ and excludes unconfirmed business identities', () => {
+test('structured data identifies the brand and public services and matches the shared FAQ', () => {
+  const home = getStructuredData(getRouteSeo('/'))['@graph'];
+  const brand = home.find(item => item['@type'] === 'Brand');
+  const website = home.find(item => item['@type'] === 'WebSite');
+  assert.equal(brand.name, 'Pixelito');
+  assert.equal(brand.logo, siteSocialImage);
+  assert.equal(website.alternateName, new URL(siteOrigin).hostname);
+  assert.equal(website.about['@id'], brand['@id']);
+  for (const route of publicPagePaths.filter(route => route.startsWith('/forfaits/'))) {
+    const metadata = getRouteSeo(route);
+    const offerGraph = getStructuredData(metadata)['@graph'];
+    const page = offerGraph.find(item => item['@type'] === 'WebPage');
+    const service = offerGraph.find(item => item['@type'] === 'Service');
+    assert.equal(service.url, metadata.canonical);
+    assert.equal(service.description, metadata.description);
+    assert.equal(service.brand['@id'], brand['@id']);
+    assert.equal(page.mainEntity['@id'], service['@id']);
+    assert.equal(service.mainEntityOfPage['@id'], page['@id']);
+  }
   const graph = getStructuredData(getRouteSeo('/faq'))['@graph'];
   const faq = graph.find(item => item['@type'] === 'FAQPage');
   assert.deepEqual(faq.mainEntity.map(item => item.name), faqs.map(item => item.question));

@@ -178,15 +178,28 @@ export function getRouteSeo(pathname: string, search = '', pricing: Pricing = de
 export function getStructuredData(metadata: RouteSeo, pricing: Pricing = defaultPricing) {
   if (!metadata.canonical || metadata.robots.startsWith('noindex')) return null
   const pathname = new URL(metadata.canonical).pathname
-  const website = {
-    '@type': 'WebSite', '@id': `${siteOrigin}/#website`, name: 'pixelito',
-    url: `${siteOrigin}/`, inLanguage: 'fr-FR',
+  const brand = {
+    '@type': 'Brand', '@id': `${siteOrigin}/#brand`, name: 'Pixelito',
+    url: `${siteOrigin}/`, logo: siteSocialImage,
   }
+  const website = {
+    '@type': 'WebSite', '@id': `${siteOrigin}/#website`, name: brand.name,
+    alternateName: new URL(siteOrigin).hostname,
+    url: brand.url, inLanguage: 'fr-FR', about: { '@id': brand['@id'] },
+  }
+  const pageId = `${metadata.canonical}#webpage`
+  const offer = publicOffers.find(item => pathname === `/forfaits/${item.slug}`)
+  const service = offer ? {
+    '@type': 'Service', '@id': `${metadata.canonical}#service`,
+    name: metadata.title.replace(' · pixelito', ''), description: offer.description,
+    url: metadata.canonical, brand: { '@id': brand['@id'] }, mainEntityOfPage: { '@id': pageId },
+  } : null
   const page = {
     '@type': pathname === '/faq' ? 'FAQPage' : ['/forfaits', '/exemples'].includes(pathname) ? 'CollectionPage' : pathname === '/contact' ? 'ContactPage' : 'WebPage',
-    '@id': `${metadata.canonical}#webpage`, url: metadata.canonical,
+    '@id': pageId, url: metadata.canonical,
     name: metadata.title, description: metadata.description, inLanguage: 'fr-FR',
     isPartOf: { '@id': website['@id'] },
+    ...(service ? { mainEntity: { '@id': service['@id'] } } : {}),
     ...(pathname === '/faq' ? { mainEntity: faqs.map(item => ({
       '@type': 'Question', name: item.question,
       acceptedAnswer: { '@type': 'Answer', text: [item.answer, ...(getFaqAnswerItems(item, pricing) ?? [])].join('\n') },
@@ -197,7 +210,8 @@ export function getStructuredData(metadata: RouteSeo, pricing: Pricing = default
     ...(pathname.startsWith('/forfaits/') ? [{ '@type': 'ListItem', position: 2, name: 'Forfaits', item: `${siteOrigin}/forfaits` }] : []),
     { '@type': 'ListItem', position: pathname.startsWith('/forfaits/') ? 3 : 2, name: metadata.title.replace(' · pixelito', ''), item: metadata.canonical },
   ]
-  return { '@context': 'https://schema.org', '@graph': [website, page,
+  return { '@context': 'https://schema.org', '@graph': [website, brand, page,
+    ...(service ? [service] : []),
     ...(crumbs.length ? [{ '@type': 'BreadcrumbList', '@id': `${metadata.canonical}#breadcrumbs`, itemListElement: crumbs }] : []),
   ] }
 }
