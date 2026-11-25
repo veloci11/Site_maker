@@ -6,6 +6,7 @@ import { escapeHtml } from './seo.mjs';
 const paragraphStyle = 'margin:0 0 7px;line-height:1.55;overflow-wrap:anywhere;';
 const assets = `${siteOrigin}/assets/email`;
 const siteName = new URL(siteOrigin).hostname;
+const includedCmsLabel = 'CMS pour gérer vos textes et images';
 const planColors = {
   vitrine: '#142345',
   connecte: '#283468',
@@ -30,6 +31,7 @@ export function selectedPlan(quote, offerId) {
   return {
     offerId,
     name: getOffer(offerId).title,
+    includesCms: quote.lines.some(line => line.key === 'managed-content' && line.included),
     options: extras.filter(line => line.billing === 'once').map(line => line.label),
     monthly: extras.filter(line => line.billing === 'monthly').map(line => line.label),
   };
@@ -38,6 +40,7 @@ export function selectedPlan(quote, offerId) {
 function planSections(plan) {
   if (!plan) return [];
   const sections = [];
+  if (plan.includesCms) sections.push({ label: 'Inclus dans le forfait', values: [includedCmsLabel] });
   if (plan.options.length) sections.push({ label: 'Options sélectionnées', values: plan.options });
   if (plan.monthly.length) sections.push({ label: 'Suivi mensuel', values: plan.monthly });
   return sections;

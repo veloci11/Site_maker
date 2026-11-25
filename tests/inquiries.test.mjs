@@ -119,7 +119,7 @@ test('both configured inquiry emails render the stored plan, chosen options and 
   const input = configuredRequest({
     briefFormat: 'contact', firstName: 'Camille', email: 'camille+config@example.test',
     brief: { message: 'Première ligne.\n<i>Suite privée.</i>' },
-    configuration: { offerId: 'connecte', extras: ['additional-language', 'extra-pages', 'hosting-monthly'], extraPageCount: 3 },
+    configuration: { offerId: 'connecte', extras: ['additional-language', 'extra-pages', 'user-accounts', 'hosting-monthly'], extraPageCount: 3 },
   });
   const saved = await f.post(input);
   assert.equal(saved.status, 201, JSON.stringify(saved.body));
@@ -140,13 +140,16 @@ test('both configured inquiry emails render the stored plan, chosen options and 
   assert.deepEqual(studio.to, ['operator@example.test']);
   assert.deepEqual(receipt.to, [input.email]);
   for (const { html } of deliveries) {
-    for (const value of ['pixelito-logo.png', 'plan-connecte.jpg', 'Forfait choisi', 'Business', 'Langue supplémentaire', 'Pages supplémentaires (3 pages)', 'Suivi mensuel', 'Hébergement']) assert.ok(html.includes(value), value);
+    for (const value of ['pixelito-logo.png', 'plan-connecte.jpg', 'Forfait choisi', 'Business', 'Inclus dans le forfait', 'CMS pour gérer vos textes et images', 'Langue supplémentaire', 'Pages supplémentaires (3 pages)', 'Espace membres', 'Suivi mensuel', 'Hébergement']) assert.ok(html.includes(value), value);
     assert.doesNotMatch(html, /Adresse e-mail professionnelle/);
+    assert.ok(html.indexOf('CMS pour gérer vos textes et images') < html.indexOf('Options sélectionnées'));
   }
   for (const mail of deliveries) {
-    assert.doesNotMatch(JSON.stringify(mail), new RegExp(`${saved.body.id}|ticket|administration|/admin|CMS`, 'i'));
+    assert.doesNotMatch(JSON.stringify(mail), new RegExp(`${saved.body.id}|ticket|administration|/admin|Ancienne option CMS|compte client`, 'i'));
     assert.match(mail.text, /Forfait choisi : Business/);
+    assert.match(mail.text, /Inclus dans le forfait\n- CMS pour gérer vos textes et images\n\nOptions sélectionnées/);
     assert.match(mail.text, /Pages supplémentaires \(3 pages\)/);
+    assert.match(mail.text, /Espace membres/);
     assert.match(mail.text, /Suivi mensuel\n- Hébergement/);
   }
   assert.match(studio.html, /mailto:camille%2Bconfig@example\.test/);
@@ -174,11 +177,13 @@ test('both public emails show current plans and handle retired request types as 
       assert.equal(result.accepted, 1, requestType);
       const textures = new Set(mail.html.match(/plan-[a-z-]+\.jpg/g) ?? []);
       assert.deepEqual([...textures], title ? [expectedTexture] : [], requestType);
+      const includesCms = requestType === 'connecte' || requestType === 'immersif';
+      for (const body of [mail.html, mail.text]) assert.equal(body.includes('CMS pour gérer vos textes et images'), includesCms, requestType);
       if (title) {
         assert.match(mail.html, /Forfait choisi/);
         assert.ok(mail.html.includes(`>${title}</p>`), requestType);
       } else {
-        assert.doesNotMatch(mail.html + mail.text, /Forfait choisi|Options sélectionnées|Suivi mensuel/);
+        assert.doesNotMatch(mail.html + mail.text, /Forfait choisi|Inclus dans le forfait|Options sélectionnées|Suivi mensuel/);
         assert.equal(mail.subject, receipts ? 'Pixelito · Message bien reçu' : 'Pixelito · Demande générale');
       }
     }
