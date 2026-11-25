@@ -2,7 +2,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import express from 'express';
 import { createHash, randomUUID } from 'node:crypto';
-import { mkdtemp, rm } from 'node:fs/promises';
+import { access, mkdtemp, rm } from 'node:fs/promises';
 import os from 'node:os';
 import path from 'node:path';
 import { closeDb, getDb } from '../server/db.mjs';
@@ -82,7 +82,6 @@ test('the public contact receipt retries once per ticket independently of the st
   assert.equal(saved.status, 201);
   assert.equal(saved.body.notification, 'unavailable');
   assert.equal((await f.post(input)).status, 200);
-  assert.equal((await f.post(configuredRequest())).status, 201);
   const receipt = getDb().prepare('SELECT status,attempts FROM inquiry_receipt_outbox WHERE inquiry_id=?');
   assert.equal(getDb().prepare('SELECT COUNT(*) AS count FROM inquiry_receipt_outbox').get().count, 1);
   assert.equal(receipt.get(saved.body.id).status, 'pending');
@@ -105,12 +104,78 @@ test('the public contact receipt retries once per ticket independently of the st
   assert.deepEqual(body.to, [input.email]);
   assert.equal(body.reply_to, 'contact@pixelito.dev');
   assert.equal(body.headers['Auto-Submitted'], 'auto-generated');
-  assert.ok(body.subject.includes(saved.body.id));
-  assert.ok(body.text.includes(saved.body.id));
+  assert.equal(body.subject, 'Pixelito · Message bien reçu');
+  assert.ok(!JSON.stringify(body).includes(saved.body.id));
   assert.ok(!body.text.includes(input.brief.message));
   assert.ok(!body.text.includes('/admin'));
+  assert.match(body.html, /Message bien reçu/);
+  assert.doesNotMatch(body.html, /Description privée|\/admin|Forfait choisi/);
   assert.equal(receipt.get(saved.body.id).status, 'accepted');
   assert.equal(outbox(saved.body.id).attempts, 0);
+});
+
+test('both configured inquiry emails render the stored plan, chosen options and recurring service', async t => {
+  const f = await fixture(t, { env: mailEnvironment() });
+  const input = configuredRequest({
+    briefFormat: 'contact', firstName: 'Camille', email: 'camille+config@example.test',
+    brief: { message: 'Première ligne.\n<i>Suite privée.</i>' },
+    configuration: { offerId: 'connecte', extras: ['additional-language', 'extra-pages', 'hosting-monthly'], extraPageCount: 3 },
+  });
+  const saved = await f.post(input);
+  assert.equal(saved.status, 201, JSON.stringify(saved.body));
+  assert.equal((await f.post(input)).status, 200);
+  const deliveries = [];
+  for (const receipts of [false, true]) {
+    const result = await processInquiryOutbox({ env: f.env, receipts, fetchImpl: async (_url, options) => {
+      deliveries.push(JSON.parse(options.body));
+      return acceptedResponse();
+    } });
+    assert.equal(result.accepted, 1);
+  }
+  const [studio, receipt] = deliveries;
+  assert.deepEqual(studio.to, ['operator@example.test']);
+  assert.deepEqual(receipt.to, [input.email]);
+  for (const { html } of deliveries) {
+    for (const value of ['pixelito-logo.png', 'plan-connecte.jpg', 'Forfait choisi', 'Business', 'Langue supplémentaire', 'Pages supplémentaires (3 pages)', 'Suivi mensuel', 'Hébergement']) assert.ok(html.includes(value), value);
+    assert.doesNotMatch(html, /Adresse e-mail professionnelle/);
+  }
+  for (const mail of deliveries) assert.doesNotMatch(JSON.stringify(mail), new RegExp(`${saved.body.id}|ticket|administration|/admin`, 'i'));
+  assert.match(studio.html, /mailto:camille%2Bconfig@example\.test/);
+  assert.match(studio.html, /Première ligne\.<br>&lt;i&gt;Suite privée\.&lt;\/i&gt;/);
+  assert.match(receipt.text, /Forfait choisi : Business/);
+  assert.match(receipt.text, /Pages supplémentaires \(3 pages\)/);
+  assert.match(receipt.text, /Suivi mensuel\n- Hébergement/);
+  for (const content of [receipt.html, receipt.text]) assert.doesNotMatch(content, /Camille|Suite privée|\/admin|camille\+config/i);
+});
+
+test('both public emails use the correct plan texture and omit the plan for general contact', async t => {
+  const f = await fixture(t, { env: mailEnvironment() });
+  for (const [requestType, title] of [
+    ['vitrine', 'Vitrine'], ['connecte', 'Business'], ['immersif', 'Premium / 3D'], ['sur-mesure', 'Sur mesure'],
+    ['contact', null], ['evolution', null], ['refonte', null],
+  ]) {
+    const saved = await f.post(validInquiry(requestType, { briefFormat: 'contact', brief: { message: 'Je souhaite discuter de mon projet.' } }));
+    assert.equal(saved.status, 201, requestType);
+    const expectedTexture = `plan-${requestType}.jpg`;
+    if (title) await access(new URL(`../public/assets/email/${expectedTexture}`, import.meta.url));
+
+    for (const receipts of [false, true]) {
+      let mail;
+      const result = await processInquiryOutbox({ env: f.env, receipts, fetchImpl: async (_url, options) => {
+        mail = JSON.parse(options.body);
+        return acceptedResponse();
+      } });
+      assert.equal(result.accepted, 1, requestType);
+      const textures = new Set(mail.html.match(/plan-[a-z-]+\.jpg/g) ?? []);
+      assert.deepEqual([...textures], title ? [expectedTexture] : [], requestType);
+      if (title) {
+        assert.match(mail.html, /Forfait choisi/);
+        assert.ok(mail.html.includes(`>${title}</p>`), requestType);
+      } else {
+        assert.doesNotMatch(mail.html + mail.text, /Forfait choisi|Options sélectionnées|Suivi mensuel/);
+      }
+    }
+  }
 });
 
 test('all seven V2 request types preserve contact and normalized shared answers', async t => {
@@ -456,7 +521,7 @@ test('legacy rows remain untouched and an already frozen historical email payloa
   assert.equal(inquiryCount(), 1);
 });
 
-test('server-built human recaps and email list private images with a safe admin link and no image bytes', async t => {
+test('server-built recaps keep private image details and omit the internal link from email', async t => {
   const env = { ...mailEnvironment(), APP_ORIGIN: 'https://studio.example.test/configured/path?ignored=yes' };
   const f = await fixture(t, { env });
   const bytes = await image();
@@ -467,8 +532,11 @@ test('server-built human recaps and email list private images with a safe admin 
   for (const text of ['Prénom : Client', 'Nom : Test', 'E-mail : client@example.test', 'Téléphone : +33 1 23 45 67 89', 'Entreprise : Atelier test', 'Votre activité et vos visiteurs', 'Quelle est votre activité ?', 'Forfait : Vitrine', 'Création :', 'inspiration privée.png', `https://studio.example.test/admin?onglet=demandes&demande=${saved.body.id}`]) assert.ok(message.includes(text), text);
   let mail;
   await processInquiryOutbox({ env, fetchImpl: async (_url, options) => { mail = JSON.parse(options.body); return acceptedResponse(); } });
-  assert.deepEqual(Object.keys(mail).sort(), ['from', 'reply_to', 'subject', 'text', 'to']);
-  assert.ok(mail.text.includes(message)); assert.equal(JSON.stringify(mail).includes(bytes.toString('base64')), false);
+  assert.deepEqual(Object.keys(mail).sort(), ['from', 'html', 'reply_to', 'subject', 'text', 'to']);
+  assert.ok(mail.text.includes('inspiration privée.png'));
+  assert.doesNotMatch(mail.text + mail.html, /\/admin|l’administration/);
+  assert.match(mail.html, /plan-vitrine\.jpg/);
+  assert.equal(JSON.stringify(mail).includes(bytes.toString('base64')), false);
   for (const invalidOrigin of ['javascript:alert(1)', 'https://user:password@example.test/', 'https://example.test\\@untrusted.test/', 'https://@example.test/', 'not a URL']) {
     env.APP_ORIGIN = invalidOrigin;
     const result = await f.post(validInquiry('contact'));
@@ -490,7 +558,7 @@ test('worker sends only to the configured studio, with stable key and text, then
   assert.equal(calls[0].options.headers['Idempotency-Key'], `studio-inquiry/${saved.body.id}`);
   const body = JSON.parse(calls[0].options.body);
   assert.deepEqual(body.to, ['operator@example.test']); assert.equal(body.from, f.env.RESEND_FROM);
-  assert.equal(body.reply_to, input.email); assert.equal('html' in body, false); assert.ok(body.text.includes('<img src=x'));
+  assert.equal(body.reply_to, input.email); assert.match(body.html, /&lt;img src=x/); assert.ok(body.text.includes('<img src=x'));
   assert.equal(outbox(saved.body.id).provider_id, 'resend-test-provider-id');
   const duplicate = await f.post(input);
   assert.equal(duplicate.status, 200); assert.equal(duplicate.body.notification, 'accepted');
@@ -603,7 +671,11 @@ test('stopping the index worker aborts in-flight work and preserves it for resta
   const saved = await f.post(configuredRequest());
   let started;
   const sending = new Promise(resolve => { started = resolve; });
-  const worker = startInquiryWorker({ env: f.env, intervalMs: 5, fetchImpl: () => { started(); return new Promise(() => {}); } });
+  const worker = startInquiryWorker({ env: f.env, intervalMs: 5, fetchImpl: (_url, { headers }) => {
+    if (headers['Idempotency-Key'].startsWith('studio-inquiry-receipt/')) return acceptedResponse();
+    started();
+    return new Promise(() => {});
+  } });
   t.after(() => worker.stop());
   await sending;
   await worker.stop();

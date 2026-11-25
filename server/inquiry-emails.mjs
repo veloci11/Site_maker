@@ -1,0 +1,158 @@
+import { siteOrigin } from '../shared/seo.ts';
+import { escapeHtml } from './seo.mjs';
+
+const paragraphStyle = 'margin:0 0 7px;line-height:1.55;overflow-wrap:anywhere;';
+const assets = `${siteOrigin}/assets/email`;
+const siteName = new URL(siteOrigin).hostname;
+const planColors = {
+  vitrine: '#142345',
+  connecte: '#283468',
+  immersif: '#302147',
+  'sur-mesure': '#3f2538',
+};
+
+function paragraph(value) {
+  return `<p style="${paragraphStyle}">${escapeHtml(value).replace(/\r\n?|\n/g, '<br>')}</p>`;
+}
+
+function section(title, content) {
+  return `<div style="margin-top:20px;padding-top:17px;border-top:1px solid #dddce0;">
+    <h2 style="margin:0 0 7px;font-size:17px;line-height:1.4;color:#111111;">${escapeHtml(title)}</h2>
+    ${content}
+  </div>`;
+}
+
+export function selectedPlan(quote, offerId) {
+  if (!Array.isArray(quote?.lines)) return null;
+  const base = quote.lines.find(line => line.key === 'base');
+  if (!base) return null;
+  const extras = quote.lines.filter(line => line.key !== 'base' && !line.included);
+  return {
+    offerId,
+    name: base.label,
+    options: extras.filter(line => line.billing === 'once').map(line => line.label),
+    monthly: extras.filter(line => line.billing === 'monthly').map(line => line.label),
+  };
+}
+
+function planSections(plan) {
+  if (!plan) return [];
+  const sections = [];
+  if (plan.options.length) sections.push({ label: 'Options sélectionnées', values: plan.options });
+  if (plan.monthly.length) sections.push({ label: 'Suivi mensuel', values: plan.monthly });
+  return sections;
+}
+
+function renderPlan(plan) {
+  if (!plan) return '';
+  const hasTexture = Object.hasOwn(planColors, plan.offerId);
+  const color = hasTexture ? planColors[plan.offerId] : '#302149';
+  const texture = hasTexture ? `${assets}/plan-${plan.offerId}.jpg` : '';
+  const groups = planSections(plan);
+  const choices = groups.map(({ label, values }) => `<h3 style="margin:0 0 4px;font-size:16px;color:#111111;">${escapeHtml(label)}</h3>
+    <ul style="margin:0 0 8px;padding-left:21px;line-height:1.55;">${values.map(value => `<li>${escapeHtml(value)}</li>`).join('')}</ul>`).join('');
+  return `<table class="selected-plan" role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" style="margin:23px 0 0;border-collapse:separate;table-layout:fixed;">
+    <tr><td bgcolor="${color}"${texture ? ` background="${texture}"` : ''} style="padding:16px 20px;background-color:${color};${texture ? `background-image:url('${texture}');background-position:center;background-size:cover;` : ''}border-radius:14px 14px 0 0;color:#ffffff;">
+      <h2 style="margin:0 0 3px;font-size:14px;line-height:1.4;color:#ffffff;">Forfait choisi</h2>
+      <p style="margin:0;font-size:25px;line-height:1.2;font-weight:bold;letter-spacing:-.03em;color:#ffffff;">${escapeHtml(plan.name)}</p>
+    </td></tr>
+    <tr><td bgcolor="#f8f8fb" style="padding:15px 19px 9px;border:1px solid #e6e3eb;border-top:0;border-radius:0 0 14px 14px;color:#32323c;">
+      ${choices || paragraph('Aucune option supplémentaire sélectionnée.')}
+    </td></tr>
+  </table>`;
+}
+
+function renderEmail({ title, preheader, illustration, intro, details = '', plan, action, afterAction = '' }) {
+  return `<!doctype html>
+<html lang="fr" dir="ltr">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>${escapeHtml(title)} · Pixelito</title>
+  <style>
+    @media only screen and (max-width:480px) {
+      .outer { padding:12px 8px !important; }
+      .inset { padding-left:20px !important; padding-right:20px !important; }
+      .title { font-size:30px !important; }
+    }
+  </style>
+</head>
+<body style="margin:0;padding:0;background-color:#eff0f4;">
+  <div lang="fr" dir="ltr" style="display:none;max-height:0;overflow:hidden;opacity:0;mso-hide:all;">${escapeHtml(preheader)}</div>
+  <table lang="fr" dir="ltr" role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" style="background-color:#eff0f4;">
+    <tr><td class="outer" align="center" style="padding:22px 14px;">
+      <!--[if mso]><table role="presentation" width="600" align="center" cellpadding="0" cellspacing="0" border="0"><tr><td><![endif]-->
+      <table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" style="max-width:600px;table-layout:fixed;background-color:#ffffff;border-radius:22px;overflow:hidden;">
+        <tr><td class="inset" bgcolor="#ffffff" style="padding:23px 32px;">
+          <img src="${assets}/pixelito-logo.png" alt="Pixelito" width="178" height="38" style="display:block;border:0;font:600 24px Arial,sans-serif;color:#111111;background-color:#ffffff;">
+        </td></tr>
+        <tr><td bgcolor="#d4bcf4">
+          <img src="${assets}/${illustration}" alt="" width="600" style="display:block;width:100%;height:auto;max-width:600px;border:0;aspect-ratio:1200 / 370;">
+        </td></tr>
+        <tr><td class="inset" style="padding:24px 32px 26px;font:16px/1.5 Arial,Helvetica,sans-serif;color:#32323c;">
+          <h1 class="title" style="margin:0;font-size:43px;line-height:1.12;letter-spacing:-.04em;font-weight:700;color:#111111;">${escapeHtml(title)}</h1>
+          <div style="margin-top:22px;padding-top:17px;border-top:1px solid #dddce0;">${intro}</div>
+          ${details}
+          ${renderPlan(plan)}
+          <div style="margin-top:20px;padding-top:20px;border-top:1px solid #dddce0;">
+            <table role="presentation" cellpadding="0" cellspacing="0" border="0"><tr>
+              <td bgcolor="#111111" style="border-radius:999px;mso-padding-alt:12px 20px;">
+                <a href="${escapeHtml(action.href)}" style="display:inline-block;padding:12px 20px;color:#ffffff;text-decoration:none;font:bold 16px/20px Arial,Helvetica,sans-serif;overflow-wrap:anywhere;border-radius:999px;">${escapeHtml(action.label)} <span aria-hidden="true">&rarr;</span></a>
+              </td>
+            </tr></table>
+            ${afterAction}
+          </div>
+          <p style="margin:21px 0 0;padding-top:15px;border-top:1px solid #dddce0;">
+            <a href="${siteOrigin}/" style="color:#111111;">${siteName}</a>
+          </p>
+        </td></tr>
+      </table>
+      <!--[if mso]></td></tr></table><![endif]-->
+    </td></tr>
+  </table>
+</body>
+</html>`;
+}
+
+export function renderStudioEmail({ inquiry, brief, plan }) {
+  const mailto = `mailto:${encodeURIComponent(inquiry.email).replace('%40', '@')}`;
+  const message = brief?.message ?? inquiry.message;
+  const optionalDetails = [
+    inquiry.phone && `Téléphone · ${inquiry.phone}`,
+    inquiry.company && `Entreprise · ${inquiry.company}`,
+    brief?.activity && `Activité · ${brief.activity}`,
+  ].filter(Boolean);
+  return renderEmail({
+    title: 'Nouveau message',
+    preheader: 'Une nouvelle demande a été enregistrée sur Pixelito.',
+    illustration: 'contact-message.jpg',
+    intro: `<p style="${paragraphStyle}font-size:20px;font-weight:bold;color:#111111;">${escapeHtml(inquiry.name)}</p>
+      <p style="${paragraphStyle}"><a href="${escapeHtml(mailto)}" style="color:#32323c;">${escapeHtml(inquiry.email)}</a></p>
+      ${optionalDetails.map(paragraph).join('')}`,
+    details: section('Message', paragraph(message)),
+    plan,
+    action: { href: mailto, label: inquiry.first_name ? `Répondre à ${inquiry.first_name}` : 'Répondre au contact' },
+  });
+}
+
+export function renderReceiptEmail({ plan }) {
+  const confirmation = 'Merci pour votre message. L’équipe Pixelito vous répondra par e-mail.';
+  const replyHint = 'Vous pouvez répondre à cet e-mail pour compléter votre demande.';
+  const selections = planSections(plan).map(({ label, values }) => `${label}\n${values.map(value => `- ${value}`).join('\n')}`);
+  return {
+    text: [
+      'Bonjour,', confirmation,
+      ...(plan ? [`Forfait choisi : ${plan.name}`, ...(selections.length ? selections : ['Aucune option supplémentaire sélectionnée.'])] : []),
+      replyHint, 'L’équipe Pixelito', siteOrigin,
+    ].join('\n\n'),
+    html: renderEmail({
+      title: 'Message bien reçu',
+      preheader: 'Votre demande a bien été enregistrée par Pixelito.',
+      illustration: 'contact-receipt.jpg',
+      intro: `${paragraph('Bonjour,')}${paragraph(confirmation)}`,
+      plan,
+      action: { href: `${siteOrigin}/`, label: 'Découvrir Pixelito' },
+      afterAction: `<p style="margin:12px 0 0;line-height:1.55;">${escapeHtml(replyHint)}</p>`,
+    }),
+  };
+}

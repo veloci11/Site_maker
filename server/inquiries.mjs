@@ -10,6 +10,7 @@ import { isRequestType, requestTypeLabels, summarizeBrief, validateBrief, valida
 import { getUnavailableOptions } from '../shared/offer-options.ts';
 import { siteOrigin } from '../shared/seo.ts';
 import { InquiryImageError, parseInquiryTransport, validateInquiryImages } from './inquiry-images.mjs';
+import { renderReceiptEmail, renderStudioEmail, selectedPlan } from './inquiry-emails.mjs';
 
 const RETRY_WINDOW_MS = 23 * 60 * 60 * 1000;
 const MAX_ATTEMPTS = 8;
@@ -205,7 +206,7 @@ export function createInquiriesRouter({ env = process.env, limit = 8, windowMs =
         const insertImage = db.prepare('INSERT INTO inquiry_attachments(id,inquiry_id,position,original_name,mime,size,sha256,width,height,bytes,created_at) VALUES(?,?,?,?,?,?,?,?,?,?,?)');
         images.forEach((image, position) => insertImage.run(newId(), id, position, image.originalName, image.mime, image.size, image.sha256, image.width, image.height, image.bytes, timestamp));
         const status = enqueueMail(db, studioOutbox, id, timestamp, configured);
-        if (value.requestType === 'contact') enqueueMail(db, receiptOutbox, id, timestamp, Boolean(mail));
+        enqueueMail(db, receiptOutbox, id, timestamp, Boolean(mail));
         return { id, status, duplicate: false };
       });
       if (result.conflict) return res.status(409).json({ error: 'Cette référence correspond déjà à une autre demande. Utilisez une nouvelle référence après avoir modifié le formulaire.', code: 'REQUEST_CONFLICT' });
@@ -224,27 +225,30 @@ export function createInquiriesRouter({ env = process.env, limit = 8, windowMs =
 }
 
 function buildStudioMail(db, id, configuration) {
-  const inquiry = db.prepare('SELECT * FROM inquiries WHERE id = ?').get(id);
+  const inquiry = db.prepare(`SELECT i.*, d.phone, d.company, d.configuration_snapshot, d.quote_snapshot, b.first_name, b.brief_snapshot
+    FROM inquiries i LEFT JOIN inquiry_details d ON d.inquiry_id = i.id
+    LEFT JOIN inquiry_briefs b ON b.inquiry_id = i.id WHERE i.id = ?`).get(id);
+  const message = inquiry.message.replace(/\n\nConsulter la demande dans l’administration : https?:\/\/\S+\/admin\?onglet=demandes&demande=[a-f\d-]+$/i, '');
   return { from: configuration.from, to: [configuration.to], reply_to: inquiry.email,
-    subject: `Demande studio — ${inquiry.subject}`,
-    text: [`Nouvelle demande de site — ${inquiry.id}`, `Date : ${inquiry.created_at}`, `Nom : ${inquiry.name}`, `E-mail : ${inquiry.email}`, '', inquiry.message].join('\n') };
+    subject: `Pixelito · ${inquiry.subject}`,
+    text: ['Nouvelle demande de site', `Date : ${inquiry.created_at}`, `Nom : ${inquiry.name}`, `E-mail : ${inquiry.email}`, '', message].join('\n'),
+    html: renderStudioEmail({
+      inquiry: { ...inquiry, message }, brief: JSON.parse(inquiry.brief_snapshot),
+      plan: selectedPlan(JSON.parse(inquiry.quote_snapshot), JSON.parse(inquiry.configuration_snapshot)?.offerId),
+    }),
+  };
 }
 
 function buildReceiptMail(db, id, configuration) {
-  const { email: recipient } = db.prepare('SELECT email FROM inquiries WHERE id = ?').get(id);
+  const inquiry = db.prepare(`SELECT i.email, d.configuration_snapshot, d.quote_snapshot FROM inquiries i
+    LEFT JOIN inquiry_details d ON d.inquiry_id = i.id WHERE i.id = ?`).get(id);
   return {
     from: configuration.from,
-    to: [recipient],
+    to: [inquiry.email],
     reply_to: 'contact@pixelito.dev',
     headers: { 'Auto-Submitted': 'auto-generated' },
-    subject: `Pixelito · Demande reçue · Ticket ${id}`,
-    text: [
-      'Bonjour,',
-      'Nous avons bien reçu votre message. L’équipe Pixelito vous répondra dès que possible.',
-      `Référence de votre ticket : ${id}`,
-      'Vous pouvez répondre à cet e-mail pour compléter votre demande.',
-      'L’équipe Pixelito',
-    ].join('\n\n'),
+    subject: 'Pixelito · Message bien reçu',
+    ...renderReceiptEmail({ plan: selectedPlan(JSON.parse(inquiry.quote_snapshot), JSON.parse(inquiry.configuration_snapshot)?.offerId) }),
   };
 }
 

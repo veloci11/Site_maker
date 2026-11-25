@@ -28,7 +28,7 @@ La réponse ne contient ni coordonnées, ni devis, ni secret. `notification` sig
 
 Un UUID déjà utilisé avec d’autres données renvoie **409**, `code: REQUEST_CONFLICT`, sans exposer la demande antérieure. Une validation échoue avec **400**. Le champ `website` est un piège anti-robot : il doit rester vide ; un remplissage reçoit une réponse neutre sans enregistrement ni notification. Les demandes sont limitées par adresse IP (8 par 15 minutes par processus, réponse **429**). Le contrôle d’origine déjà utilisé par l’application s’applique aussi à cette route. Le proxy doit conserver la configuration de confiance documentée pour que la limitation corresponde à la bonne adresse.
 
-Il n’existe aucun accès GET public aux coordonnées ou aux demandes. Le texte utilisateur reste du texte brut dans la notification ; aucune chaîne de visiteur n’est exécutée comme du HTML.
+Les coordonnées et demandes restent privées. Dans la notification interne, le texte saisi est conservé en clair dans la version texte et échappé dans la version HTML.
 
 ## Configuration serveur
 
@@ -42,7 +42,9 @@ Ces variables ne portent jamais de préfixe `VITE_`. Elles sont injectées dans 
 
 La notification interne part vers `INQUIRY_TO`. L’adresse du visiteur est placée dans `reply_to` pour permettre une réponse manuelle du studio.
 
-Les nouvelles demandes du formulaire Contact mettent aussi en file un accusé de réception en texte simple destiné au visiteur. L’expéditeur utilise `RESEND_FROM` et les réponses sont adressées à `contact@pixelito.dev`. Le corps contient la référence de la demande et un texte fixe. L’envoi utilise `RESEND_API_KEY` et `RESEND_FROM`, indépendamment de `INQUIRY_TO`.
+Chaque nouvelle demande publique met aussi en file un accusé de réception à l’adresse saisie. L’expéditeur utilise `RESEND_FROM` et les réponses sont adressées à `contact@pixelito.dev`. L’envoi utilise `RESEND_API_KEY` et `RESEND_FROM` indépendamment de `INQUIRY_TO`. L’accusé confirme la réception. Le message saisi figure dans la notification interne.
+
+Les deux e-mails combinent un corps HTML Dégradé Miami et une version texte. Le logo officiel et les bandeaux sont servis depuis `/assets/email/`. Le récapitulatif reprend les options, les quantités et le suivi mensuel enregistrés avec la demande. Son en-tête reprend la texture du forfait. Une demande générale reçoit un accusé simple.
 
 Sans configuration valide, le dossier reste enregistré avec une notification `unavailable` et zéro tentative. Il pourra être traité si le service est ensuite configuré. Cela ne raccorde pas la récupération de mot de passe historique : son transport est un mécanisme distinct.
 
@@ -52,11 +54,11 @@ Le module `server/inquiries.mjs` crée de façon idempotente :
 
 - `inquiry_details`, rattachée à `inquiries`, avec UUID unique, empreinte du contenu et instantanés JSON ;
 - `inquiry_outbox`, avec état, tentatives, échéances, bail temporaire, corps Resend figé et identifiant du prestataire ;
-- `inquiry_receipt_outbox`, avec le même suivi pour les accusés de réception de Contact ;
+- `inquiry_receipt_outbox`, avec le même suivi pour les accusés de réception des demandes publiques ;
 - `inquiry_briefs`, avec type, version, prénom, nom et réponses structurées ;
 - `inquiry_attachments`, avec les images privées liées à la demande.
 
-La demande, ses détails et la tâche d’envoi sont écrits dans une même transaction. La liste administrative historique lit toujours `inquiries`. Son message inclut un récapitulatif des choix et des réponses. La notification contient la liste des images et un lien vers le dossier dans l’administration authentifiée ; les octets des images ne sont pas envoyés à Resend. Les nouvelles tables sont incluses dans les sauvegardes SQLite habituelles ; aucun fichier d’outbox public n’est créé.
+La demande, ses détails et ses tâches d’envoi sont écrits dans une même transaction. La liste administrative historique lit toujours `inquiries`. Son message inclut un récapitulatif des choix et des réponses. La version texte de la notification liste les images. Les octets des images restent dans SQLite. Les tables d’envoi sont incluses dans les sauvegardes SQLite habituelles.
 
 **Seul `server/index.mjs` démarre le worker.** Importer `createApp()` ou poster une demande ne déclenche aucun appel réseau. Le worker consulte la file au démarrage puis toutes les cinq secondes après la fin du lot précédent, avec des timers `unref`. Un lot traite au maximum quatre tâches successivement. Un bail et un jeton de prise en charge empêchent deux workers de finaliser simultanément la même tâche ; un bail expiré après un arrêt brutal peut être repris.
 
