@@ -167,6 +167,7 @@ test('notification to the contact list and visitor receipt both render the store
 
 test('both public emails show current plans and handle retired request types as general contact', async t => {
   const f = await fixture(t, { env: mailEnvironment() });
+  const gradients = new Set();
   for (const [requestType, title, extras = []] of [
     ['vitrine', 'Vitrine', ['blog']], ['connecte', 'Business', ['hosting-monthly']], ['immersif', 'Premium / 3D'],
     ['contact', null], ['sur-mesure', null], ['evolution', null], ['refonte', null],
@@ -200,6 +201,10 @@ test('both public emails show current plans and handle retired request types as 
         assert.match(mail.text, new RegExp(`Forfait choisi : ${title}`));
         const planMarkup = mail.html.match(/<table class="selected-plan"[\s\S]*?<\/table>/)?.[0];
         assert.ok(planMarkup, requestType);
+        assert.ok(planMarkup.includes(`background="https://pixelito.dev/assets/email/${expectedTexture}?`), requestType);
+        const gradient = planMarkup.match(/background-image:(linear-gradient\([^;]+\));/)?.[1];
+        assert.ok(gradient, requestType);
+        gradients.add(gradient);
         assert.equal(planMarkup.match(/<tr>/g)?.length, extras.length ? 2 : 1, requestType);
       } else {
         assert.doesNotMatch(mail.html + mail.text, /Forfait choisi/);
@@ -207,6 +212,7 @@ test('both public emails show current plans and handle retired request types as 
       }
     }
   }
+  assert.equal(gradients.size, 3);
 });
 
 test('all seven V2 request types preserve contact and normalized shared answers', async t => {

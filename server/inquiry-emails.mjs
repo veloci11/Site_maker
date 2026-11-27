@@ -6,10 +6,19 @@ import { escapeHtml } from './seo.mjs';
 const paragraphStyle = 'margin:0 0 7px;line-height:1.55;overflow-wrap:anywhere;';
 const assets = `${siteOrigin}/assets/email`;
 const siteName = new URL(siteOrigin).hostname;
-const planColors = {
-  vitrine: '#142345',
-  connecte: '#392248',
-  immersif: '#721e12',
+const planBackgrounds = {
+  vitrine: {
+    color: '#142345',
+    gradient: 'linear-gradient(108deg,#12377f 0%,#1256c9 33%,#172957 60%,#912921 83%,#251320 100%)',
+  },
+  connecte: {
+    color: '#392248',
+    gradient: 'linear-gradient(111deg,#10162c 0%,#51204f 24%,#ac3b7c 43%,#3d6767 66%,#15766e 82%,#0c4d4a 100%)',
+  },
+  immersif: {
+    color: '#721e12',
+    gradient: 'linear-gradient(108deg,#721b18 0%,#a92419 24%,#d93b10 52%,#ea630e 77%,#f29b27 100%)',
+  },
 };
 
 function paragraph(value) {
@@ -50,13 +59,13 @@ export function planText(plan) {
 
 function renderPlan(plan) {
   if (!plan) return '';
-  const color = planColors[plan.offerId];
+  const { color, gradient } = planBackgrounds[plan.offerId];
   const texture = `${assets}/plan-${plan.offerId}.jpg?v=20261126`;
   const choices = planSections(plan).map(({ label, values }) => `<h3 style="margin:0 0 4px;font-size:16px;color:#111111;">${escapeHtml(label)}</h3>
     <ul style="margin:0 0 8px;padding-left:21px;line-height:1.55;">${values.map(value => `<li>${escapeHtml(value)}</li>`).join('')}</ul>`).join('');
   const radius = choices ? '14px 14px 0 0' : '14px';
   return `<table class="selected-plan" role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" style="margin:23px 0 0;border-collapse:separate;table-layout:fixed;">
-    <tr><td bgcolor="${color}" background="${texture}" style="padding:16px 20px;background-color:${color};background-image:url('${texture}');background-position:left top;background-size:cover;border-radius:${radius};color:#ffffff;text-shadow:0 1px 3px #25152d;">
+    <tr><td bgcolor="${color}" background="${texture}" style="padding:16px 20px;background-color:${color};background-image:${gradient};background-position:center;background-size:100% 100%;background-repeat:no-repeat;border-radius:${radius};color:#ffffff;text-shadow:0 1px 3px #25152d;">
       <h2 style="margin:0 0 3px;font-size:14px;line-height:1.4;color:#ffffff;">Forfait choisi</h2>
       <p style="margin:0;font-size:25px;line-height:1.2;font-weight:bold;letter-spacing:-.03em;color:#ffffff;">${escapeHtml(plan.name)}</p>
     </td></tr>${choices ? `
