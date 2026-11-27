@@ -115,8 +115,13 @@ test('the public contact receipt retries once per ticket independently of the st
   assert.equal(outbox(saved.body.id).attempts, 0);
 });
 
-test('both configured inquiry emails render the stored plan, chosen options and recurring service', async t => {
-  const f = await fixture(t, { env: mailEnvironment() });
+test('notification to the contact list and visitor receipt both render the stored selections', async t => {
+  const f = await fixture(t, { env: {
+    ...mailEnvironment(),
+    INQUIRY_TO: 'contact@pixelito.dev',
+    RESEND_FROM: 'Pixelito <contact@pixelito.dev>',
+    RESEND_INQUIRY_FROM: 'Pixelito <notifications@pixelito.dev>',
+  } });
   const input = configuredRequest({
     briefFormat: 'contact', firstName: 'Camille', email: 'camille+config@example.test',
     brief: { message: 'Première ligne.\n<i>Suite privée.</i>' },
@@ -138,8 +143,12 @@ test('both configured inquiry emails render the stored plan, chosen options and 
     assert.equal(result.accepted, 1);
   }
   const [studio, receipt] = deliveries;
-  assert.deepEqual(studio.to, ['operator@example.test']);
+  assert.deepEqual(studio.to, ['contact@pixelito.dev']);
+  assert.equal(studio.from, 'Pixelito <notifications@pixelito.dev>');
+  assert.equal(studio.reply_to, input.email);
   assert.deepEqual(receipt.to, [input.email]);
+  assert.equal(receipt.from, 'Pixelito <contact@pixelito.dev>');
+  assert.equal(receipt.reply_to, 'contact@pixelito.dev');
   for (const { html } of deliveries) {
     for (const value of ['pixelito-logo.png', 'plan-connecte.jpg', 'Forfait choisi', 'Business', 'Options sélectionnées', 'Langue supplémentaire', 'Pages supplémentaires (3 pages)', 'Espace membres', 'Suivi mensuel', 'Hébergement']) assert.ok(html.includes(value), value);
     assert.doesNotMatch(html, /Adresse e-mail professionnelle/);
