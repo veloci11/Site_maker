@@ -183,7 +183,11 @@ test('the real notification pipeline includes transfer and selected-option answe
   assert.ok(sent[0].text.includes(transferUrl));
   assert.ok(sent[0].text.includes(transferDetails));
   assert.ok(sent[0].text.includes(payload.brief.newsletterDetails));
-  assert.equal(Object.hasOwn(sent[0], 'attachments'), false, 'the external files are never attached automatically');
+  assert.deepEqual(
+    sent[0].attachments.map(({ filename, content_id, path }) => ({ filename, content_id, path })),
+    [{ filename: 'pixelito-plan-vitrine.jpg', content_id: 'pixelito-plan-vitrine', path: undefined }],
+    'only the embedded plan artwork is attached',
+  );
 });
 
 function insertHistorical(type, answers) {

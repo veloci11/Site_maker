@@ -249,7 +249,7 @@ function buildStudioMail(db, id, configuration) {
   return { from: configuration.from, to: [configuration.to], reply_to: inquiry.email,
     subject: `Pixelito · ${plan ? `Projet ${plan.name}` : 'Demande générale'}`,
     text: [`Nouvelle demande de site\nDate : ${inquiry.created_at}\n${contact}`, message, planText(plan), attachments].filter(Boolean).join('\n\n'),
-    html: renderStudioEmail({ inquiry: { ...inquiry, message }, brief, plan }),
+    ...renderStudioEmail({ inquiry: { ...inquiry, message }, brief, plan }),
   };
 }
 

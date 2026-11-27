@@ -2,7 +2,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import express from 'express';
 import { createHash, randomUUID } from 'node:crypto';
-import { access, mkdtemp, rm } from 'node:fs/promises';
+import { mkdtemp, readFile, rm } from 'node:fs/promises';
 import os from 'node:os';
 import path from 'node:path';
 import { closeDb, getDb } from '../server/db.mjs';
@@ -149,11 +149,11 @@ test('notification to the contact list and visitor receipt both render the store
   assert.equal(receipt.from, 'Pixelito <contact@pixelito.dev>');
   assert.equal(receipt.reply_to, 'contact@pixelito.dev');
   for (const { html } of deliveries) {
-    for (const value of ['pixelito-logo.png', 'plan-connecte.jpg', 'Forfait choisi', 'Business', 'Options sélectionnées', 'Langue supplémentaire', 'Pages supplémentaires (3 pages)', 'Espace membres', 'Suivi mensuel', 'Hébergement']) assert.ok(html.includes(value), value);
+    for (const value of ['pixelito-logo.png', 'cid:pixelito-plan-connecte', 'Forfait choisi', 'Business', 'Options sélectionnées', 'Langue supplémentaire', 'Pages supplémentaires (3 pages)', 'Espace membres', 'Suivi mensuel', 'Hébergement']) assert.ok(html.includes(value), value);
     assert.doesNotMatch(html, /Adresse e-mail professionnelle/);
   }
   for (const mail of deliveries) {
-    assert.doesNotMatch(JSON.stringify(mail), new RegExp(`${saved.body.id}|ticket|administration|/admin|\\bCMS\\b|Inclus dans le forfait|compte client`, 'i'));
+    assert.doesNotMatch(mail.subject + mail.html + mail.text, new RegExp(`${saved.body.id}|ticket|administration|/admin|\\bCMS\\b|Inclus dans le forfait|compte client`, 'i'));
     assert.match(mail.text, /Forfait choisi : Business/);
     assert.match(mail.text, /Options sélectionnées\n- Langue supplémentaire/);
     assert.match(mail.text, /Pages supplémentaires \(3 pages\)/);
@@ -176,8 +176,13 @@ test('both public emails show current plans and handle retired request types as 
     if (title) fields.configuration = { offerId: requestType, extras };
     const saved = await f.post(validInquiry(requestType, fields));
     assert.equal(saved.status, 201, requestType);
-    const expectedTexture = `plan-${requestType}.jpg`;
-    if (title) await access(new URL(`../public/assets/email/${expectedTexture}`, import.meta.url));
+    const imageId = `pixelito-plan-${requestType}`;
+    const filename = `${imageId}.jpg`;
+    const artwork = title ? await readFile(new URL(`../server/assets/email/${filename}`, import.meta.url)) : null;
+    if (artwork) {
+      const { width, height, format } = await sharp(artwork).metadata();
+      assert.deepEqual({ width, height, format }, { width: 1072, height: 192, format: 'jpeg' }, requestType);
+    }
 
     for (const receipts of [false, true]) {
       let mail;
@@ -186,8 +191,11 @@ test('both public emails show current plans and handle retired request types as 
         return acceptedResponse();
       } });
       assert.equal(result.accepted, 1, requestType);
-      const textures = new Set(mail.html.match(/plan-[a-z-]+\.jpg/g) ?? []);
-      assert.deepEqual([...textures], title ? [expectedTexture] : [], requestType);
+      const imageIds = mail.html.match(/cid:pixelito-plan-[a-z-]+/g) ?? [];
+      assert.deepEqual(imageIds, title ? [`cid:${imageId}`] : [], requestType);
+      assert.deepEqual(mail.attachments, artwork ? [{
+        filename, content_id: imageId, content_type: 'image/jpeg', content: artwork.toString('base64'),
+      }] : undefined, requestType);
       for (const body of [mail.html, mail.text]) {
         assert.doesNotMatch(body, /\bCMS\b|Inclus dans le forfait|Aucune option supplémentaire/, requestType);
         assert.equal(body.includes('Options sélectionnées'), requestType === 'vitrine', requestType);
@@ -197,11 +205,10 @@ test('both public emails show current plans and handle retired request types as 
       }
       if (title) {
         assert.match(mail.html, /Forfait choisi/);
-        assert.ok(mail.html.includes(`>${title}</p>`), requestType);
+        assert.ok(mail.html.includes(`alt="Forfait choisi : ${title}"`), requestType);
         assert.match(mail.text, new RegExp(`Forfait choisi : ${title}`));
         const planMarkup = mail.html.match(/<table class="selected-plan"[\s\S]*?<\/table>/)?.[0];
         assert.ok(planMarkup, requestType);
-        assert.ok(planMarkup.includes(`background="https://pixelito.dev/assets/email/${expectedTexture}?`), requestType);
         const gradient = planMarkup.match(/background-image:(linear-gradient\([^;]+\));/)?.[1];
         assert.ok(gradient, requestType);
         gradients.add(gradient);
@@ -569,10 +576,11 @@ test('server-built recaps keep private image details and omit the internal link 
   for (const text of ['Prénom : Client', 'Nom : Test', 'E-mail : client@example.test', 'Téléphone : +33 1 23 45 67 89', 'Entreprise : Atelier test', 'Votre activité et vos visiteurs', 'Quelle est votre activité ?', 'Forfait : Vitrine', 'Création :', 'inspiration privée.png', `https://studio.example.test/admin?onglet=demandes&demande=${saved.body.id}`]) assert.ok(message.includes(text), text);
   let mail;
   await processInquiryOutbox({ env, fetchImpl: async (_url, options) => { mail = JSON.parse(options.body); return acceptedResponse(); } });
-  assert.deepEqual(Object.keys(mail).sort(), ['from', 'html', 'reply_to', 'subject', 'text', 'to']);
+  assert.deepEqual(Object.keys(mail).sort(), ['attachments', 'from', 'html', 'reply_to', 'subject', 'text', 'to']);
   assert.ok(mail.text.includes('inspiration privée.png'));
   assert.doesNotMatch(mail.text + mail.html, /\/admin|l’administration/);
-  assert.match(mail.html, /plan-vitrine\.jpg/);
+  assert.match(mail.html, /cid:pixelito-plan-vitrine/);
+  assert.deepEqual(mail.attachments.map(attachment => attachment.filename), ['pixelito-plan-vitrine.jpg']);
   assert.equal(JSON.stringify(mail).includes(bytes.toString('base64')), false);
   for (const invalidOrigin of ['javascript:alert(1)', 'https://user:password@example.test/', 'https://example.test\\@untrusted.test/', 'https://@example.test/', 'not a URL']) {
     env.APP_ORIGIN = invalidOrigin;

@@ -1,3 +1,4 @@
+import { readFileSync } from 'node:fs';
 import { getOffer, isPublicOffer } from '../shared/catalog.ts';
 import { getPublicOptions } from '../shared/offer-options.ts';
 import { siteOrigin } from '../shared/seo.ts';
@@ -57,17 +58,17 @@ export function planText(plan) {
   return [`Forfait choisi : ${plan.name}`, ...selections].join('\n\n');
 }
 
-function renderPlan(plan) {
+function renderPlan(plan, imageId) {
   if (!plan) return '';
   const { color, gradient } = planBackgrounds[plan.offerId];
-  const texture = `${assets}/plan-${plan.offerId}.jpg?v=20261126`;
   const choices = planSections(plan).map(({ label, values }) => `<h3 style="margin:0 0 4px;font-size:16px;color:#111111;">${escapeHtml(label)}</h3>
     <ul style="margin:0 0 8px;padding-left:21px;line-height:1.55;">${values.map(value => `<li>${escapeHtml(value)}</li>`).join('')}</ul>`).join('');
   const radius = choices ? '14px 14px 0 0' : '14px';
   return `<table class="selected-plan" role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" style="margin:23px 0 0;border-collapse:separate;table-layout:fixed;">
-    <tr><td bgcolor="${color}" background="${texture}" style="padding:16px 20px;background-color:${color};background-image:${gradient};background-position:center;background-size:100% 100%;background-repeat:no-repeat;border-radius:${radius};color:#ffffff;text-shadow:0 1px 3px #25152d;">
-      <h2 style="margin:0 0 3px;font-size:14px;line-height:1.4;color:#ffffff;">Forfait choisi</h2>
-      <p style="margin:0;font-size:25px;line-height:1.2;font-weight:bold;letter-spacing:-.03em;color:#ffffff;">${escapeHtml(plan.name)}</p>
+    <tr><td bgcolor="${color}" style="background-color:${color};background-image:${gradient};border-radius:${radius};color:#ffffff;">
+      <h2 style="margin:0;font:700 16px/1.4 Arial,Helvetica,sans-serif;color:#ffffff;">
+        <img src="cid:${imageId}" alt="Forfait choisi : ${escapeHtml(plan.name)}" width="536" height="96" style="display:block;width:100%;max-width:536px;height:auto;border:0;border-radius:${radius};font:700 16px/1.4 Arial,Helvetica,sans-serif;color:#ffffff;">
+      </h2>
     </td></tr>${choices ? `
     <tr><td bgcolor="#f8f8fb" style="padding:15px 19px 9px;border:1px solid #e6e3eb;border-top:0;border-radius:0 0 14px 14px;color:#32323c;">
       ${choices}
@@ -76,7 +77,8 @@ function renderPlan(plan) {
 }
 
 function renderEmail({ title, preheader, illustration, intro, details = '', plan, action, afterAction = '' }) {
-  return `<!doctype html>
+  const imageId = plan ? `pixelito-plan-${plan.offerId}` : '';
+  const html = `<!doctype html>
 <html lang="fr" dir="ltr">
 <head>
   <meta charset="utf-8">
@@ -106,7 +108,7 @@ function renderEmail({ title, preheader, illustration, intro, details = '', plan
           <h1 class="title" style="margin:0;font-size:43px;line-height:1.12;letter-spacing:-.04em;font-weight:700;color:#111111;">${escapeHtml(title)}</h1>
           <div style="margin-top:22px;padding-top:17px;border-top:1px solid #dddce0;">${intro}</div>
           ${details}
-          ${renderPlan(plan)}
+          ${renderPlan(plan, imageId)}
           <div style="margin-top:20px;padding-top:20px;border-top:1px solid #dddce0;">
             <table role="presentation" cellpadding="0" cellspacing="0" border="0"><tr>
               <td bgcolor="#111111" style="border-radius:999px;mso-padding-alt:12px 20px;">
@@ -125,6 +127,17 @@ function renderEmail({ title, preheader, illustration, intro, details = '', plan
   </table>
 </body>
 </html>`;
+  if (!imageId) return { html };
+  const filename = `${imageId}.jpg`;
+  return {
+    html,
+    attachments: [{
+      filename,
+      content_id: imageId,
+      content_type: 'image/jpeg',
+      content: readFileSync(new URL(`./assets/email/${filename}`, import.meta.url), 'base64'),
+    }],
+  };
 }
 
 export function renderStudioEmail({ inquiry, brief, plan }) {
@@ -153,7 +166,7 @@ export function renderReceiptEmail({ plan }) {
   const replyHint = 'Vous pouvez répondre à cet e-mail pour compléter votre demande.';
   return {
     text: ['Bonjour,', confirmation, planText(plan), replyHint, 'L’équipe Pixelito', siteOrigin].filter(Boolean).join('\n\n'),
-    html: renderEmail({
+    ...renderEmail({
       title: 'Message bien reçu',
       preheader: 'Votre demande a bien été enregistrée par Pixelito.',
       illustration: 'contact-receipt.jpg',
