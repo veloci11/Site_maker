@@ -109,6 +109,7 @@ test('the public contact receipt retries once per ticket independently of the st
   assert.ok(!body.text.includes(input.brief.message));
   assert.ok(!body.text.includes('/admin'));
   assert.match(body.html, /Message bien reçu/);
+  for (const content of [body.html, body.text]) assert.match(content, /L’équipe Pixelito vous recontactera au plus vite\./);
   assert.doesNotMatch(body.html, /Description privée|\/admin|Forfait choisi/);
   assert.equal(receipt.get(saved.body.id).status, 'accepted');
   assert.equal(outbox(saved.body.id).attempts, 0);

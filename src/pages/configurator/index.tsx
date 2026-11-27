@@ -1,6 +1,6 @@
 import { useEffect, useLayoutEffect, useRef, useState, type CSSProperties } from 'react'
 import { useLocation, useParams, useSearchParams } from 'react-router-dom'
-import { ArrowLeft, ArrowRight, Check, Mail } from 'lucide-react'
+import { ArrowLeft, ArrowRight, Check } from 'lucide-react'
 import {
   formatMoney,
   formatQuoteLine,
@@ -33,10 +33,8 @@ import { Checkbox } from '../../components/ui/checkbox'
 import { PixelitoLoadingIcon } from '../../components/layout/PixelitoLogo'
 import { SelectedPlanCard } from '../../components/layout/SelectedPlanCard'
 import { MotionLink as Link, canAnimatePlanNavigation, usePlanNavigate } from '../../components/layout/plan-transition'
-import {
-  ProjectBriefForm,
-  type InquiryResult,
-} from '../../components/inquiries/ProjectBriefForm'
+import { ProjectBriefForm } from '../../components/inquiries/ProjectBriefForm'
+import { InquiryConfirmation } from '../../components/inquiries/InquiryConfirmation'
 import { api } from '../../lib/api'
 import { formatPublicCreationEstimate, readCataloguePricing } from '../../lib/pricing'
 import { useInitialPublicPricing } from '../../lib/public-pricing'
@@ -107,12 +105,10 @@ export function ConfiguratorPage() {
   const [stage, setStage] = useState<'options' | 'contact' | 'success'>('options')
   const [openGroups, setOpenGroups] = useState('')
   const [sending, setSending] = useState(false)
-  const [result, setResult] = useState<InquiryResult | null>(null)
   const submittedDraft = useRef<ProjectDraft | null>(null)
   const contactHeading = useRef<HTMLHeadingElement>(null)
   const optionsHeading = useRef<HTMLHeadingElement>(null)
   const firstFeatureGroup = useRef<HTMLButtonElement>(null)
-  const successHeading = useRef<HTMLHeadingElement>(null)
   const openingGroup = useRef<HTMLButtonElement>(null)
   const choiceAnchor = useRef<{ element: HTMLElement; top: number } | null>(null)
   const estimateRef = useRef<HTMLDivElement>(null)
@@ -209,7 +205,6 @@ export function ConfiguratorPage() {
     if (!routeOffer) return
     setConfiguration((current) => changePublicOffer(current, routeOffer.id))
     setStage('options')
-    setResult(null)
   }, [routeOffer?.id])
   useEffect(() => {
     const controller = new AbortController()
@@ -276,7 +271,7 @@ export function ConfiguratorPage() {
     if (busy) submittedDraft.current = writeDraft(configuration)
     setSending(busy)
   }
-  function briefSuccess(response: InquiryResult) {
+  function briefSuccess() {
     const submitted = submittedDraft.current
     const current = readDraft()
     if (
@@ -285,9 +280,7 @@ export function ConfiguratorPage() {
       configurationKey(current.configuration) === configurationKey(submitted.configuration)
     )
       clearDraft()
-    setResult(response)
     setStage('success')
-    requestAnimationFrame(() => revealSection(successHeading.current))
   }
   const optionPrice = (id: OptionId, included: boolean) => {
     if (included)
@@ -608,29 +601,7 @@ export function ConfiguratorPage() {
               />
             </div>
           ) : null}
-          {stage === 'success' && result ? (
-            <div className="configurator-success" role="status">
-              <span className="configurator-success__icon">
-                <Mail size={28} strokeWidth={1.5} aria-hidden="true" />
-              </span>
-              <h2 ref={successHeading} tabIndex={-1}>
-                Votre demande a bien été enregistrée.
-              </h2>
-              <p>
-                Un développeur vous contactera au plus vite pour échanger sur votre projet.
-              </p>
-              <div className="configurator-success__actions">
-                <Button asChild variant="outline">
-                  <Link to="/">
-                    Retour à l’accueil <ArrowRight size={17} aria-hidden="true" />
-                  </Link>
-                </Button>
-                <Link className="text-link" to="/exemples">
-                  Explorer les exemples
-                </Link>
-              </div>
-            </div>
-          ) : null}
+          {stage === 'success' ? <InquiryConfirmation /> : null}
         </div>
       </div>
       {stage === 'options' ? (

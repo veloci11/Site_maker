@@ -8,8 +8,8 @@ const assets = `${siteOrigin}/assets/email`;
 const siteName = new URL(siteOrigin).hostname;
 const planColors = {
   vitrine: '#142345',
-  connecte: '#283468',
-  immersif: '#302147',
+  connecte: '#392248',
+  immersif: '#721e12',
 };
 
 function paragraph(value) {
@@ -51,12 +51,12 @@ export function planText(plan) {
 function renderPlan(plan) {
   if (!plan) return '';
   const color = planColors[plan.offerId];
-  const texture = `${assets}/plan-${plan.offerId}.jpg?v=20261125`;
+  const texture = `${assets}/plan-${plan.offerId}.jpg?v=20261126`;
   const choices = planSections(plan).map(({ label, values }) => `<h3 style="margin:0 0 4px;font-size:16px;color:#111111;">${escapeHtml(label)}</h3>
     <ul style="margin:0 0 8px;padding-left:21px;line-height:1.55;">${values.map(value => `<li>${escapeHtml(value)}</li>`).join('')}</ul>`).join('');
   const radius = choices ? '14px 14px 0 0' : '14px';
   return `<table class="selected-plan" role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" style="margin:23px 0 0;border-collapse:separate;table-layout:fixed;">
-    <tr><td bgcolor="${color}" background="${texture}" style="padding:16px 20px;background-color:${color};background-image:url('${texture}');background-position:center;background-size:cover;border-radius:${radius};color:#ffffff;">
+    <tr><td bgcolor="${color}" background="${texture}" style="padding:16px 20px;background-color:${color};background-image:url('${texture}');background-position:left top;background-size:cover;border-radius:${radius};color:#ffffff;text-shadow:0 1px 3px #25152d;">
       <h2 style="margin:0 0 3px;font-size:14px;line-height:1.4;color:#ffffff;">Forfait choisi</h2>
       <p style="margin:0;font-size:25px;line-height:1.2;font-weight:bold;letter-spacing:-.03em;color:#ffffff;">${escapeHtml(plan.name)}</p>
     </td></tr>${choices ? `
@@ -140,7 +140,7 @@ export function renderStudioEmail({ inquiry, brief, plan }) {
 }
 
 export function renderReceiptEmail({ plan }) {
-  const confirmation = 'Merci pour votre message. L’équipe Pixelito vous répondra par e-mail.';
+  const confirmation = 'Merci pour votre message. L’équipe Pixelito vous recontactera au plus vite.';
   const replyHint = 'Vous pouvez répondre à cet e-mail pour compléter votre demande.';
   return {
     text: ['Bonjour,', confirmation, planText(plan), replyHint, 'L’équipe Pixelito', siteOrigin].filter(Boolean).join('\n\n'),

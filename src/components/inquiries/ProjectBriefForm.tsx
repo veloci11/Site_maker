@@ -18,6 +18,7 @@ import { Input } from '../ui/input'
 import { Label } from '../ui/label'
 import { Textarea } from '../ui/textarea'
 import { BriefNavigationGuard } from './BriefNavigationGuard'
+import { InquiryConfirmation } from './InquiryConfirmation'
 import './brief-form.css'
 
 export type InquiryResult = {
@@ -60,7 +61,6 @@ export function ProjectBriefForm({ requestType, configuration, onSuccess, onBusy
   const attempt = useRef<{ signature: string; requestId: string } | null>(null)
   const controls = useRef<Record<string, HTMLElement | null>>({})
   const feedbackRef = useRef<HTMLDivElement>(null)
-  const successRef = useRef<HTMLDivElement>(null)
   const callbacks = useRef({ onSuccess, onBusyChange })
   callbacks.current = { onSuccess, onBusyChange }
 
@@ -82,10 +82,6 @@ export function ProjectBriefForm({ requestType, configuration, onSuccess, onBusy
     })
     return () => cancelAnimationFrame(frame)
   }, [focusRequest])
-
-  useEffect(() => {
-    if (result && !onSuccess) successRef.current?.focus()
-  }, [result, onSuccess])
 
   function clearFieldError(key: string) {
     setFields(current => {
@@ -174,13 +170,7 @@ export function ProjectBriefForm({ requestType, configuration, onSuccess, onBusy
   }
 
   if (result) {
-    if (onSuccess) return null
-    return (
-      <div className="project-brief-form__success" ref={successRef} tabIndex={-1} role="status">
-        <h3>Votre demande a bien été enregistrée.</h3>
-        <p>Un développeur vous contactera au plus vite pour échanger sur votre projet.</p>
-      </div>
-    )
+    return onSuccess ? null : <InquiryConfirmation />
   }
 
   const knownFields = new Set([...contactFields.map(field => field.key), ...questions.map(question => `brief.${question.id}`)])

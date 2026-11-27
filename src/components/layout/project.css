@@ -107,7 +107,7 @@
 .existing-site-page { padding-bottom:64px; }
 .selected-plan__confirmation { display:flex; align-items:center; justify-content:center; gap:10px; padding:13px; border-top:1px solid rgb(255 255 255 / .35); font-size:14px; }
 .configurator-options { min-width:0; }
-.configurator-groups,.configurator-contact,.configurator-success { animation:plan-fade-in 280ms ease-out; }
+.configurator-groups,.configurator-contact,.configurator-options > .inquiry-confirmation { animation:plan-fade-in 280ms ease-out; }
 .configurator-group {
  --group-duration:372ms;
  --group-ease:ease-in-out;
@@ -126,7 +126,7 @@
 .configurator-section-heading { margin-bottom:28px; padding-top:4px; }
 .configurator-step { display:block; margin-bottom:16px; font-size:11px; letter-spacing:.07em; color:#716879; }
 .configurator-section-heading h2 { font-size:clamp(29px,3vw,40px); font-weight:500; line-height:1.12; letter-spacing:-.045em; margin:0 0 12px; }
-.configurator-section-heading h2:focus,.configurator-success h2:focus { outline:none; }
+.configurator-section-heading h2:focus { outline:none; }
 .configurator-section-heading p { font-size:15px; color:#625a6c; }
 .configurator-category-hint { margin-top:8px; }
 .configurator-groups { border-top:1px solid #dbd4e0; }
@@ -191,11 +191,6 @@
 .configurator-choice--included .configurator-choice__price { color:#6e6378; font-weight:400; }
 .configurator-next { display:flex; margin-top:28px; }
 .configurator-notice { margin-top:18px; font-size:13px; color:#665d71; }
-.configurator-success { padding:48px 0; }
-.configurator-success__icon { display:inline-flex; align-items:center; justify-content:center; width:64px; height:64px; margin-bottom:28px; border-radius:50%; background:#eee8f5; color:#584265; }
-.configurator-success h2 { font-size:36px; font-weight:500; letter-spacing:-.04em; line-height:1.15; margin-bottom:20px; }
-.configurator-success p { font-size:16px; color:#665b70; }
-.configurator-success__actions { margin-top:32px; display:flex; align-items:center; flex-wrap:wrap; gap:20px; }
 .configurator-price-bar { display:none; }
 .configurator-price-bar > div { display:grid; gap:2px; line-height:1.25; }
 .configurator-price-bar span { font-size:11px; color:#6d6077; }
@@ -304,8 +299,6 @@
  .configurator-price-bar { position:fixed; z-index:25; bottom:0; left:0; right:0; display:grid; grid-template-columns:minmax(0,1fr) auto; align-items:center; gap:6px 10px; min-height:78px; padding:10px 14px calc(10px + env(safe-area-inset-bottom)); border-top:1px solid #e4dce9; background:#fff; box-shadow:0 -4px 20px rgb(54 34 68 / .04); }
  .configurator-price-bar .button { min-height:44px; padding-inline:12px; font-size:13px; }
  .configurator-next { display:none; }
- .configurator-success { padding:10px 0; }
- .configurator-success h2 { font-size:32px; }
  .configurator-card-column:has(+ .configurator-options .configurator-contact) .selected-plan__button { display:flex; margin-top:20px; }
 }
 @media(max-width:420px) {
@@ -314,7 +307,7 @@
  .configurator-topline a:last-child { font-size:11px; }
 }
 /* Stage changes keep the heading below the persistent navigation. */
-.configurator-section-heading h2,.configurator-success h2 { scroll-margin-top:24px; }
+.configurator-section-heading h2 { scroll-margin-top:24px; }
 
 .configurator-back-options { display:none; }
 @media(max-width:760px) { .configurator-step-line { display:flex; align-items:baseline; justify-content:space-between; gap:12px; } .configurator-back-options { display:inline-flex; gap:5px; align-items:center; min-height:44px; border:0; padding:8px 0; background:transparent; font-size:12px; color:#5f4e6d; } }
