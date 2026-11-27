@@ -120,7 +120,6 @@ test('notification to the contact list and visitor receipt both render the store
     ...mailEnvironment(),
     INQUIRY_TO: 'contact@pixelito.dev',
     RESEND_FROM: 'Pixelito <contact@pixelito.dev>',
-    RESEND_INQUIRY_FROM: 'Pixelito <notifications@pixelito.dev>',
   } });
   const input = configuredRequest({
     briefFormat: 'contact', firstName: 'Camille', email: 'camille+config@example.test',
@@ -144,7 +143,7 @@ test('notification to the contact list and visitor receipt both render the store
   }
   const [studio, receipt] = deliveries;
   assert.deepEqual(studio.to, ['contact@pixelito.dev']);
-  assert.equal(studio.from, 'Pixelito <notifications@pixelito.dev>');
+  assert.equal(studio.from, 'Pixelito <contact@pixelito.dev>');
   assert.equal(studio.reply_to, input.email);
   assert.deepEqual(receipt.to, [input.email]);
   assert.equal(receipt.from, 'Pixelito <contact@pixelito.dev>');

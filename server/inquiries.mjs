@@ -84,10 +84,9 @@ export function initializeInquiries(db = getDb()) {
   return db;
 }
 
-function deliveryConfiguration(env, receipts = false) {
+function deliveryConfiguration(env) {
   const apiKey = env.RESEND_API_KEY?.trim();
-  const inquiryFrom = receipts ? null : env.RESEND_INQUIRY_FROM?.trim();
-  const from = inquiryFrom || env.RESEND_FROM?.trim();
+  const from = env.RESEND_FROM?.trim();
   const to = env.INQUIRY_TO?.trim();
   const address = from?.includes('<') ? from.match(/^[^<>\r\n]{1,120}<([^<>]+)>$/)?.[1]?.trim() : from;
   if (!apiKey || apiKey.length > 256 || /\s/.test(apiKey) || !from || oneLineControls.test(from) || !email(address)) return null;
@@ -196,8 +195,8 @@ export function createInquiriesRouter({ env = process.env, limit = 8, windowMs =
       const value = validate(req.body);
       const images = await validateInquiryImages(req.files);
       const fingerprint = createHash('sha256').update(JSON.stringify({ ...value, images: images.map((image, position) => ({ position, originalName: image.originalName, mime: image.mime, size: image.size, sha256: image.sha256 })) })).digest('hex');
-      const configured = Boolean(deliveryConfiguration(env)?.to);
-      const receiptConfigured = Boolean(deliveryConfiguration(env, true));
+      const mail = deliveryConfiguration(env);
+      const configured = Boolean(mail?.to);
       const result = transaction(db => {
         initializeInquiries(db);
         const existing = db.prepare('SELECT d.inquiry_id,d.payload_hash,o.status FROM inquiry_details d LEFT JOIN inquiry_outbox o ON o.inquiry_id=d.inquiry_id WHERE d.request_id = ?').get(value.requestId);
@@ -216,7 +215,7 @@ export function createInquiriesRouter({ env = process.env, limit = 8, windowMs =
         const insertImage = db.prepare('INSERT INTO inquiry_attachments(id,inquiry_id,position,original_name,mime,size,sha256,width,height,bytes,created_at) VALUES(?,?,?,?,?,?,?,?,?,?,?)');
         images.forEach((image, position) => insertImage.run(newId(), id, position, image.originalName, image.mime, image.size, image.sha256, image.width, image.height, image.bytes, timestamp));
         const status = enqueueMail(db, studioOutbox, id, timestamp, configured);
-        enqueueMail(db, receiptOutbox, id, timestamp, receiptConfigured);
+        enqueueMail(db, receiptOutbox, id, timestamp, Boolean(mail));
         return { id, status, duplicate: false };
       });
       if (result.conflict) return res.status(409).json({ error: 'Cette référence correspond déjà à une autre demande. Utilisez une nouvelle référence après avoir modifié le formulaire.', code: 'REQUEST_CONFLICT' });
@@ -337,7 +336,7 @@ async function send(row, { configuration, idempotencyKey, fetchImpl, clock, time
 /** Bounded durable delivery; injectable fetch/clock make tests entirely offline. */
 export async function processInquiryOutbox({ fetchImpl = globalThis.fetch, env = process.env, clock = Date.now, timeoutMs = 5000, batchSize = 4, signal, receipts = false } = {}) {
   const outbox = receipts ? receiptOutbox : studioOutbox;
-  const mail = deliveryConfiguration(env, receipts);
+  const mail = deliveryConfiguration(env);
   const configuration = receipts || mail?.to ? mail : null;
   const result = { processed: 0, accepted: 0, retry: 0, failed: 0 };
   for (let index = 0; index < Math.min(Math.max(batchSize, 1), 20) && !signal?.aborted; index++) {
