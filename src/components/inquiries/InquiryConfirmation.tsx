@@ -20,10 +20,10 @@ export function InquiryConfirmation() {
           <Mail size={28} strokeWidth={1.6} aria-hidden="true" />
         </span>
         <h2 ref={heading} tabIndex={-1}>Votre demande a bien été enregistrée.</h2>
-        <p>Un développeur vous contactera au plus vite pour échanger sur votre projet.</p>
+        <p>Un développeur vous répondra au plus vite.</p>
       </div>
       <div className="inquiry-confirmation__actions">
-        <Button asChild className="inquiry-confirmation__home">
+        <Button asChild>
           <Link to="/">
             Retour à l’accueil <ArrowRight size={17} aria-hidden="true" />
           </Link>

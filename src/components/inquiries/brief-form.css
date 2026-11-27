@@ -63,7 +63,7 @@
   width: 56px;
   height: 56px;
   margin-bottom: 22px;
-  border-radius: 18px;
+  border-radius: 50%;
   background: var(--accent);
   color: #593b86;
 }
@@ -79,8 +79,6 @@
 .inquiry-confirmation p { margin: 0; max-width: 43ch; color: #575360; line-height: 1.65; }
 .inquiry-confirmation__actions { display: flex; align-items: center; flex-wrap: wrap; gap: 8px 20px; margin-top: 24px; }
 .inquiry-confirmation__actions .text-link { color: #593b86; font-size: 14px; }
-.inquiry-confirmation__actions .inquiry-confirmation__home { background: #593b86; }
-.inquiry-confirmation__actions .inquiry-confirmation__home:hover { background: #472d6d; }
 @media (max-width: 560px) {
   .project-brief-form__contact-grid { grid-template-columns: minmax(0, 1fr); }
   .project-brief-form__section > .accordion-heading > .accordion-trigger { font-size: 16px; }
