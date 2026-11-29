@@ -114,6 +114,15 @@
     background-position:center;
   }
 }
+/* On mouse-driven desktops these previews are transparent until interaction.
+   Keep the small fallback ready without fetching the originals for hidden paint. */
+@media (width > 760px) and (hover: hover) and (pointer: fine) {
+  .motion-page:not(.motion-page--plan-transitioning) :is(.pricing-card,.comparison-cta):not(:hover,:focus-visible,:active) .plan-texture--preview {
+    --texture-master: none;
+    --texture-continuation: none;
+    --texture-short-continuation: none;
+  }
+}
 @media (width <= 760px) {
   /* The bundled previews paint in the same crop while the full textures decode. */
   .plan-texture:is(.plan-texture--mobile-optimized,.plan-texture--preview) .plan-texture__master {
