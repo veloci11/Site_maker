@@ -8,6 +8,8 @@ Le symbole représente trois rectangles déjà vus de trois quarts. Conserver ce
 
 Mathis préfère des objets d’interface sobres, aux formes fines et aux matières mates. L’interrupteur doit prendre sa couleur au moment où le curseur l’actionne. Sur les forfaits, garder les dégradés d’origine avec un léger mouvement de lumière. Laisser les cartes sans illustration et réserver les pictogrammes 3D aux cinq rubriques d’options. Supprimer la petite fenêtre de prix sur ordinateur. Conserver les actions de la barre mobile.
 
+Pour « Composez votre site », utiliser un curseur distinct avec une tranche épaisse et un biseau lisible à petite taille. Mathis souhaite une ondulation légère et fluide derrière les trois forfaits et dans les textures, en gardant les couleurs et le grain. Ce mouvement remplace le simple éclairage mobile.
+
 ## Résumés des forfaits — 23 novembre 2026
 
 Présenter quatre points par carte et reprendre le même résumé dans le configurateur. Premium / 3D commence par « Tout le forfait Business inclus ». Business regroupe le référencement local et les statistiques de visites dans un point.

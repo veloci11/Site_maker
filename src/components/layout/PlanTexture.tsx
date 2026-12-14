@@ -64,9 +64,15 @@ export function PlanTexture({
     const observer = new ResizeObserver(measure)
     observer.observe(surface)
     observer.observe(extension)
+    // On stacked layouts the summary scrolls away while options stay visible.
+    const visibility = new IntersectionObserver(([entry]) => {
+      surface.toggleAttribute('data-paused', !entry.isIntersecting)
+    }, { rootMargin: '120px 0px' })
+    visibility.observe(surface)
     desktop.addEventListener('change', measure)
     return () => {
       observer.disconnect()
+      visibility.disconnect()
       desktop.removeEventListener('change', measure)
     }
   }, [deferContinuation])

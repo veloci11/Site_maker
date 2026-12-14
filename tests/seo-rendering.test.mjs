@@ -74,6 +74,16 @@ test('the decorative home scene uses the brand gradient and leaves pricing cards
   for (const card of cards) assert.doesNotMatch(card, /<img [^>]*src="[^"]+\.webp"/);
 });
 
+test('the first project step loads its own cursor only when needed', async () => {
+  const home = await renderPublicPage('/', defaultPricing);
+  const [, cursor] = home.match(/class="studio-mark__cursor" src="([^"]+)"/) ?? [];
+  const [, step, url] = home.match(/class="home-method__art" aria-hidden="true">(<img src="([^"]+)"[^>]*>)/) ?? [];
+  assert.ok(cursor && url && existsSync(new URL('../dist/client' + url, import.meta.url)));
+  assert.notEqual(url, cursor);
+  assert.match(step, /loading="lazy"/);
+  assert.ok(!(home.match(/<link [^>]+rel="preload"[^>]+>/g) ?? []).some(link => link.includes(url)));
+});
+
 test('the three configurators use the same public group and option order', async () => {
   const groupOrder = ['Services en ligne', 'Vos contenus', 'Visibilité et outils', 'Votre site', 'Mise en ligne et suivi'];
   const optionOrder = [

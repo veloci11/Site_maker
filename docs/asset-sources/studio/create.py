@@ -157,7 +157,7 @@ def code():
     )
 
 
-def pointer():
+def pointer(deep=False):
     shape = [
         (-1.16, 1.42),
         (-0.82, -1.11),
@@ -167,6 +167,28 @@ def pointer():
         (0.34, 0.02),
         (1.13, 0.37),
     ]
+    if deep:
+        # A deeper body and a constant-width rim remain legible at 80px.
+        extrude("Base", shape, -0.46, 0.13, graphite, 0.068)
+        extrude("Biseau", shape, 0.1, 0.27, titanium, 0.042)
+        extrude("Liseré", shape, 0.255, 0.345, milk, 0.034)
+        extrude(
+            "Pointe",
+            [
+                (-1.055, 1.278),
+                (-0.759, -0.927),
+                (-0.176, -0.334),
+                (0.659, -1.31),
+                (1.107, -0.923),
+                (0.196, 0.049),
+                (0.923, 0.371),
+            ],
+            0.335,
+            0.421,
+            ink,
+            0.036,
+        )
+        return
     extrude("Contour", shape, -0.23, 0.2, milk, 0.038)
     extrude(
         "Cursor",
@@ -410,6 +432,7 @@ def launch():
 
 
 parts = {
+    "compose": ((-24, -31, 5), 3.45, 224),
     "features": ((-9, -18, 7), 3.93, 160),
     "content": ((-9, -19, -7), 4.034, 160),
     "visibility": ((-15, -23, 8), 4.07, 160),
@@ -436,6 +459,7 @@ for name in names or parts:
         "launch": launch,
         "code": code,
         "cursor": pointer,
+        "compose": lambda: pointer(deep=True),
         "message": message,
         "check": check,
         "arrow": arrow,

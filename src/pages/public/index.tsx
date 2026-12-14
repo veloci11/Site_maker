@@ -7,7 +7,7 @@ import {
   examples,
   faqs,
 } from '../../../shared/catalog'
-import cursorIcon from '../../assets/studio/cursor.webp?no-inline'
+import composeIcon from '../../assets/studio/compose.webp?no-inline'
 import messageIcon from '../../assets/studio/message.webp?no-inline'
 import checkIcon from '../../assets/studio/check.webp?no-inline'
 import { PricingCard } from '../../components/layout/PricingCard'
@@ -53,6 +53,19 @@ function Intro({
 export function HomePage() {
   const pricing = usePricing()
   const location = useLocation()
+  const offers = useRef<HTMLElement>(null)
+  useEffect(() => {
+    const section = offers.current
+    if (!section) return
+    // On phones the cards stack. Only animate the ones close to the viewport.
+    const observer = new IntersectionObserver(entries => {
+      for (const entry of entries)
+        entry.target.toggleAttribute('data-paused', !entry.isIntersecting)
+    }, { rootMargin: '120px 0px' })
+    observer.observe(section)
+    section.querySelectorAll('.pricing-card').forEach(card => observer.observe(card))
+    return () => observer.disconnect()
+  }, [])
   useEffect(() => {
     const { hash } = location
     if (hash && !didRestorePlanScroll(location))
@@ -90,7 +103,7 @@ export function HomePage() {
         </Reveal>
         <StudioMark />
       </section>
-      <section className="container home-offers" id="forfaits" aria-labelledby="home-offers-title">
+      <section ref={offers} className="container home-offers" id="forfaits" aria-labelledby="home-offers-title">
         <Reveal className="home-section-heading">
           <h2 id="home-offers-title">Choisissez votre forfait.</h2>
           <Link className="text-link" to="#comparer">
@@ -124,7 +137,7 @@ export function HomePage() {
         <ol className="home-method__steps" role="list">
           {[
             [
-              cursorIcon,
+              composeIcon,
               'Composez votre site',
               'Choisissez un forfait et ajoutez les fonctions dont vous avez besoin.',
             ],

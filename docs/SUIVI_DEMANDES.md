@@ -14,6 +14,8 @@ Branche de test GitHub `codex/test-pixelito-animations-forfaits`. Contrôles eff
 - [ ] Conserver les dégradés des trois forfaits et y ajouter un léger mouvement de lumière sans changer leur teinte.
 - [ ] Retirer les illustrations des cartes tarifaires et la fenêtre flottante du prix sur ordinateur.
 - [ ] Placer les pictogrammes 3D à côté des cinq rubriques d’options, dont « Services en ligne » et « Vos contenus ».
+- [ ] Donner au curseur de « Composez votre site » une tranche 3D plus visible.
+- [ ] Faire onduler le dégradé derrière les trois forfaits tout en conservant le grain et les teintes des textures.
 
 # Retouches de l’accueil, de la galerie et des boutons (23 novembre 2026)
 

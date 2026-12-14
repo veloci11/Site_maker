@@ -9,7 +9,10 @@ Contrôle local dans le navigateur intégré avec la version de développement e
 - L’interrupteur est gris à gauche avant le clic et bleu à droite après le clic. La scène s’arrête quand elle sort de la zone proche de l’écran. Le symbole animé utilise les cinq couleurs du dégradé vectoriel de la marque.
 - Les trois cartes conservent leurs textures, sans illustration supplémentaire. À 829 px les titres tiennent dans les cartes. Seule la texture sollicitée par la souris ou le clavier s’anime sur ordinateur. Les cinq rubriques du configurateur affichent leur pictogramme, et le prix supplémentaire flottant sur ordinateur a disparu.
 - À 390 × 844 px, « Personnaliser » descend aux options. L’ajout de « Liens de paiement » fait passer Business de 1 490 € à 1 590 € dans le résumé et la barre mobile. « Continuer » atteint le formulaire. À 320 px en mouvement réduit, Premium / 3D tient dans la largeur et la texture est fixe.
-- Les douze objets WebP transparents totalisent 54 958 octets. Vite ajoute une empreinte aux noms pour renouveler les images en cache. Les cinq icônes du configurateur et celles des étapes utilisent le chargement différé. La compilation et les 316 tests de `npm run check` ont réussi. Aucune erreur de console relevée sur le site compilé.
+- Les treize objets WebP transparents totalisent 59 870 octets. Vite ajoute une empreinte aux noms pour renouveler les images en cache. Les cinq icônes du configurateur et celles des étapes utilisent le chargement différé. La compilation et les 317 tests de `npm run check` ont réussi. Aucune erreur de console relevée sur le site compilé.
+- Le curseur de « Composez votre site » présente une tranche en graphite et un liseré clair à 80 px sur ordinateur et à 54 px sur téléphone. Le curseur de la scène d’ouverture reste inchangé.
+- Le fond derrière les trois cartes et les deux zones de chaque texture se déplacent indépendamment. Le tarif Premium reste au même emplacement pendant le mouvement. Les cartes éloignées de l’écran se mettent en pause. Le réglage de mouvement réduit arrête les ondulations.
+- Un recouvrement de 1 px élimine la ligne observée sur Premium à 390 × 844 px en haute densité. Vérification avec et sans mouvement, puis sur Business après ajout de « Liens de paiement ». Pas de débordement à 320 px.
 
 ## Choix mobiles stables et transition plus douce — 17 novembre2026
 
