@@ -122,7 +122,6 @@
     --texture-master: none;
     --texture-continuation: none;
     --texture-short-continuation: none;
-    --flow-state: paused;
   }
 }
 @media (width <= 760px) {
@@ -162,56 +161,15 @@
     linear-gradient(to bottom,rgb(0 0 0 / .12),transparent 35%,rgb(0 0 0 / .2)) 0 0 / 100% var(--texture-canvas-height) no-repeat,
     linear-gradient(rgb(0 0 0 / .2),rgb(0 0 0 / .2)) 0 var(--texture-canvas-height) / 100% 100% no-repeat;
 }
-/* Two soft-edged regions of the original image drift at different speeds.
-   Work inside the master so both crops share the same coordinates, including
-   the mirrored plans. The edges stay still where the continuation begins. */
-@media (prefers-reduced-motion: no-preference) {
-  .plan-texture[data-paused] { --flow-state:paused; }
-  .public-shell :is(.pricing-card, .selected-plan) .plan-texture__master::before,
-  .public-shell :is(.pricing-card, .selected-plan) .plan-texture__master::after {
-    content:"";
-    position:absolute;
-    inset:0;
-    z-index:1;
-    background:inherit;
-    animation:plan-current 4.8s ease-in-out var(--flow-delay,-1.7s) infinite alternate;
-    animation-play-state:var(--flow-state,running);
-    mask-image:radial-gradient(ellipse 32% 31% at 37% 33%, #000 28%, rgb(0 0 0 / .8) 52%, transparent);
-    transform-origin:37% 33%;
-  }
-  .public-shell :is(.pricing-card, .selected-plan) .plan-texture__master::after {
-    animation-name:plan-eddy;
-    animation-duration:6.3s;
-    mask-image:radial-gradient(ellipse 33% 34% at 64% 57%, #000 25%, rgb(0 0 0 / .7) 54%, transparent);
-    transform-origin:64% 57%;
-  }
-  .pricing-card--connecte { --flow-delay:-6.2s; }
-  .pricing-card--immersif { --flow-delay:-3.3s; }
-  /* Reuse the mobile picture once decoded. Leave its tiny first paint and
-     the lazy-loading policy intact. */
-  @media (width <= 760px) {
-    .public-shell :is(.pricing-card, .selected-plan) .plan-texture__master::before,
-    .public-shell :is(.pricing-card, .selected-plan) .plan-texture__master::after {
-      background-image:var(--flow-mobile, none);
-      opacity:var(--flow-opacity, 0);
-      transition:opacity 280ms ease-out;
-    }
-    .plan-texture__master:has(img[data-texture-ready]) {
-      --flow-mobile:url('/assets/textures/grain-plasma-master-mobile.webp');
-      --flow-opacity:1;
-    }
-    @media (resolution < 1.5dppx) {
-      .plan-texture--preview .plan-texture__master:has(img[data-texture-ready]) {
-        --flow-mobile:url('/assets/textures/grain-plasma-card.webp');
-      }
-    }
-  }
+/* The live texture shares the image plane, its crop and the brand colours. */
+.plan-texture__master canvas {
+  position:absolute;
+  inset:0;
+  width:100%;
+  height:100%;
+  animation:plan-flow-in 360ms ease-out;
 }
-@keyframes plan-current {
-  from { transform:translate(-3.6%, 3.8%) rotate(-7deg) skewX(5deg) scale(.96, 1.08); }
-  to { transform:translate(4.3%, -4.7%) rotate(9deg) skewX(-5deg) scale(1.09, .93); }
-}
-@keyframes plan-eddy {
-  from { transform:translate(3.2%, -4.8%) rotate(8deg) skewY(-6deg) scale(1.06, .94); }
-  to { transform:translate(-4.5%, 5%) rotate(-7deg) skewY(4deg) scale(.94, 1.1); }
+@keyframes plan-flow-in { from { opacity:0; } }
+@media (prefers-reduced-motion: reduce) {
+  .plan-texture__master canvas { display:none; }
 }

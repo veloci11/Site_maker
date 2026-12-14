@@ -74,6 +74,17 @@ test('the decorative home scene uses the brand gradient and leaves pricing cards
   for (const card of cards) assert.doesNotMatch(card, /<img [^>]*src="[^"]+\.webp"/);
 });
 
+test('only consecutive project steps are linked by decorative arrows', async () => {
+  const home = await renderPublicPage('/', defaultPricing);
+  const steps = home.match(/<li class="home-method__step">[\s\S]*?<\/li>/g) ?? [];
+  assert.equal(steps.length, 3);
+  for (const [index, step] of steps.entries()) {
+    const art = step.match(/class="home-method__art" aria-hidden="true">([\s\S]*?)<\/div>/)?.[1];
+    assert.ok(art);
+    assert.equal((art.match(/class="home-method__connector"/g) ?? []).length, index < steps.length - 1 ? 1 : 0);
+  }
+});
+
 test('the first project step loads its own cursor only when needed', async () => {
   const home = await renderPublicPage('/', defaultPricing);
   const [, cursor] = home.match(/class="studio-mark__cursor" src="([^"]+)"/) ?? [];

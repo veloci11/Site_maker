@@ -16,6 +16,8 @@ Branche de test GitHub `codex/test-pixelito-animations-forfaits`. Contrôles eff
 - [ ] Placer les pictogrammes 3D à côté des cinq rubriques d’options, dont « Services en ligne » et « Vos contenus ».
 - [ ] Donner au curseur de « Composez votre site » une tranche 3D plus visible.
 - [ ] Faire onduler le dégradé derrière les trois forfaits tout en conservant le grain et les teintes des textures.
+- [ ] Remplacer les zones masquées en mouvement par une déformation continue du dégradé.
+- [ ] Réduire l’inclinaison du curseur de « Composez votre site » et redessiner les flèches entre les étapes.
 
 # Retouches de l’accueil, de la galerie et des boutons (23 novembre 2026)
 

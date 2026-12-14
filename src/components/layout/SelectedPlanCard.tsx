@@ -11,6 +11,7 @@ import {
 import './project.css'
 import { PlanFeatures } from './PlanFeatures'
 import { PlanTexture } from './PlanTexture'
+import { usePlanFlow } from './plan-flow'
 import { MotionLink as Link, canAnimatePlanNavigation, usePlanTransition } from './plan-transition'
 
 type Plan = (typeof offers)[number] | (typeof existingSiteOffers)[number]
@@ -33,6 +34,7 @@ export function SelectedPlanCard({
   const cardRef = useRef<HTMLDivElement>(null)
   const changeButtonRef = useRef<HTMLButtonElement>(null)
   const variant = 'variant' in plan ? plan.variant : plan.id
+  usePlanFlow(cardRef, variant)
   const href = 'slug' in plan ? `/forfaits/${plan.slug}` : plan.href
   const surfaceTransition = usePlanTransition(variant, href)
   const contentTransition = usePlanTransition(variant, href, 'content')

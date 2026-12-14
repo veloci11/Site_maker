@@ -3,10 +3,11 @@ import { isPublicOffer } from '../../shared/catalog'
 
 const mobileViewport = '(width <= 760px)'
 const desktopViewport = '(width > 760px)'
+export const desktopPlanMasterImage = '/assets/textures/grain-plasma-master.webp'
 export const mobilePlanMasterImage = '/assets/textures/grain-plasma-master-mobile.webp'
 
 export function preloadPlanMasterImage(optimizedMobile = false) {
-  preload('/assets/textures/grain-plasma-master.webp', {
+  preload(desktopPlanMasterImage, {
     as: 'image', type: 'image/webp', fetchPriority: 'high', media: optimizedMobile ? desktopViewport : undefined,
   })
   if (optimizedMobile) preload(mobilePlanMasterImage, {

@@ -57,13 +57,10 @@ export function HomePage() {
   useEffect(() => {
     const section = offers.current
     if (!section) return
-    // On phones the cards stack. Only animate the ones close to the viewport.
-    const observer = new IntersectionObserver(entries => {
-      for (const entry of entries)
-        entry.target.toggleAttribute('data-paused', !entry.isIntersecting)
+    const observer = new IntersectionObserver(([entry]) => {
+      section.toggleAttribute('data-paused', !entry.isIntersecting)
     }, { rootMargin: '120px 0px' })
     observer.observe(section)
-    section.querySelectorAll('.pricing-card').forEach(card => observer.observe(card))
     return () => observer.disconnect()
   }, [])
   useEffect(() => {
@@ -151,15 +148,16 @@ export function HomePage() {
               'Validez les détails',
               'Un développeur vous contacte pour confirmer les prestations, le prix et le calendrier avant le démarrage.',
             ],
-          ].map(([icon, title, text], index) => (
+          ].map(([icon, title, text], index, steps) => (
             <li className="home-method__step" key={title}>
               <div className="home-method__art" aria-hidden="true">
                 <img src={icon} alt="" loading="lazy" width="80" height="80" />
                 <span className="home-method__number">{index + 1}</span>
-                <svg viewBox="0 0 240 40" preserveAspectRatio="none" fill="none" stroke="currentColor" strokeLinecap="round">
-                  <path d="M2 32 Q108 -16 236 28" strokeDasharray="4 7" />
-                  <path d="M228 16 L237 28 L222 33" strokeWidth="1.5" strokeLinejoin="round" />
-                </svg>
+                {index < steps.length - 1 && (
+                  <span className="home-method__connector">
+                    <ArrowRight size={25} strokeWidth={1.6} />
+                  </span>
+                )}
               </div>
               <div>
                 <h3>{title}</h3>

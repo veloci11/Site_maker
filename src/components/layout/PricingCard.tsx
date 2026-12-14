@@ -4,6 +4,7 @@ import { cn } from '../../lib/utils'
 import { preloadPlanImages } from '../../lib/plan-images'
 import { PlanFeatures } from './PlanFeatures'
 import { PlanTexture } from './PlanTexture'
+import { usePlanFlow } from './plan-flow'
 import { MotionLink as Link, canAnimatePlanNavigation, usePlanTransition } from './plan-transition'
 
 export interface PricingCardProps {
@@ -46,6 +47,7 @@ export function PricingCard({
         : slug === 'connecte'
           ? 'connecte'
           : 'vitrine')
+  usePlanFlow(cardRef, color)
   const custom = color === 'custom'
   const publicSlug = slug === 'immersif' ? 'immersif-3d' : slug
   const destination = href ?? `/forfaits/${publicSlug}`

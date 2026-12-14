@@ -10,6 +10,8 @@ Mathis préfère des objets d’interface sobres, aux formes fines et aux matiè
 
 Pour « Composez votre site », utiliser un curseur distinct avec une tranche épaisse et un biseau lisible à petite taille. Mathis souhaite une ondulation légère et fluide derrière les trois forfaits et dans les textures, en gardant les couleurs et le grain. Ce mouvement remplace le simple éclairage mobile.
 
+Mathis a repéré les contours des deux masques animés et souhaite un mouvement fluide. Faire onduler une seule texture de manière continue. Le curseur de la première étape garde sa profondeur avec une inclinaison plus faible. Relier les étapes avec deux flèches fines et droites. À la fin des vérifications, arrêter les serveurs locaux.
+
 ## Résumés des forfaits — 23 novembre 2026
 
 Présenter quatre points par carte et reprendre le même résumé dans le configurateur. Premium / 3D commence par « Tout le forfait Business inclus ». Business regroupe le référencement local et les statistiques de visites dans un point.
