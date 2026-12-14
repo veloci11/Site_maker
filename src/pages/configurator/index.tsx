@@ -22,6 +22,11 @@ import {
   type Pricing,
 } from '../../../shared/catalog'
 import { changePublicOffer, getPublicOptionGroups, getPublicOptions, prunePublicConfiguration } from '../../../shared/offer-options'
+import featuresIcon from '../../assets/studio/features.webp?no-inline'
+import contentIcon from '../../assets/studio/content.webp?no-inline'
+import visibilityIcon from '../../assets/studio/visibility.webp?no-inline'
+import essentialsIcon from '../../assets/studio/essentials.webp?no-inline'
+import launchIcon from '../../assets/studio/launch.webp?no-inline'
 import {
   Accordion,
   AccordionContent,
@@ -49,6 +54,14 @@ import {
 import { includedGuidance, planEstimateNote } from '../../content/configurator-copy'
 import { getPlanReturnHref } from '../../lib/plan-return'
 import { useOptionReflow } from '../../components/layout/use-option-reflow'
+
+const groupIcons = {
+  features: featuresIcon,
+  content: contentIcon,
+  visibility: visibilityIcon,
+  essentials: essentialsIcon,
+  launch: launchIcon,
+}
 
 function FeatureGroupSummary({ text, hidden }: { text: string; hidden: boolean }) {
   const previousText = useRef(text)
@@ -427,7 +440,7 @@ export function ConfiguratorPage() {
                           <span className="configurator-group__heading">
                             <img
                               className="configurator-group__icon"
-                              src={`/assets/studio/${group.id}.webp`}
+                              src={groupIcons[group.id]}
                               width="38"
                               height="38"
                               alt=""

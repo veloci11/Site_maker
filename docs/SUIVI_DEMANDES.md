@@ -1,3 +1,20 @@
+# Animations Pixelito (14 décembre 2026)
+
+Branche de test GitHub `codex/test-pixelito-animations-forfaits`. Contrôles effectués en local. Cases à cocher après vérification sur le site publié.
+
+- [ ] Animer le fond de l’accueil dans les couleurs de la marque, sans effet arc-en-ciel, choix de couleur ni commande de pause.
+- [ ] Retirer le trait sous « Clé en main. » et conserver les deux lignes du titre.
+- [ ] Remplacer l’anneau et l’astérisque 3D par des éléments d’interface flottants, dont un bouton, un interrupteur et un curseur.
+- [ ] Reprendre le symbole seul, sans fond, avec trois pavés vus de trois quarts et les décalages du logo d’origine.
+- [ ] Rendre les faces mates, enlever les reflets plastiques et retrouver le noir et le dégradé d’origine.
+- [ ] Rendre le volume perceptible quand la souris bouge et sur téléphone. Préserver une présentation fixe en mouvement réduit.
+- [ ] Illustrer les étapes du projet et animer discrètement les exemples au survol et au focus clavier.
+- [ ] Affiner le logo et les objets de l’accueil avec des formes sobres et des finitions mates.
+- [ ] Synchroniser le passage du gris au bleu de l’interrupteur avec le clic du curseur.
+- [ ] Conserver les dégradés des trois forfaits et y ajouter un léger mouvement de lumière sans changer leur teinte.
+- [ ] Retirer les illustrations des cartes tarifaires et la fenêtre flottante du prix sur ordinateur.
+- [ ] Placer les pictogrammes 3D à côté des cinq rubriques d’options, dont « Services en ligne » et « Vos contenus ».
+
 # Retouches de l’accueil, de la galerie et des boutons (23 novembre 2026)
 
 - [x] Galerie. Le filtre « Tous » reprend le lavande de la FAQ au survol.

@@ -121,6 +121,7 @@
     --texture-master: none;
     --texture-continuation: none;
     --texture-short-continuation: none;
+    --light-state: paused;
   }
 }
 @media (width <= 760px) {
@@ -172,6 +173,7 @@
       radial-gradient(ellipse 36% 43% at 63% 55%, rgb(0 0 0 / .35), transparent);
     mix-blend-mode:soft-light;
     animation:plan-light 7s ease-in-out var(--light-delay,0s) infinite alternate;
+    animation-play-state:var(--light-state,running);
   }
   .pricing-card--connecte { --light-delay:-4s; }
   .pricing-card--immersif { --light-delay:-8s; }

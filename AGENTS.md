@@ -1,5 +1,13 @@
 # studio — décisions et consignes actuelles
 
+## Animation de l’accueil et symbole Pixelito (14 décembre 2026)
+
+Mathis souhaite un fond animé dans les tons du site, sans arc-en-ciel, sélecteur de couleur ni bouton Pause. Garder « Clé en main. » sans trait. Les éléments flottants évoquent une interface avec bouton, interrupteur et curseur. Écarter l’anneau et l’astérisque en volume.
+
+Le symbole représente trois rectangles déjà vus de trois quarts. Conserver cette perspective, le noir, le dégradé rose, lilas et cyan et le grain du logo. Le faire flotter sans plaque de fond. Mathis a rejeté le plastique, les reflets et les écarts de couleur. Garder le logo officiel de navigation intact. Respecter la réduction du mouvement et le haut blanc sur téléphone.
+
+Mathis préfère des objets d’interface sobres, aux formes fines et aux matières mates. L’interrupteur doit prendre sa couleur au moment où le curseur l’actionne. Sur les forfaits, garder les dégradés d’origine avec un léger mouvement de lumière. Laisser les cartes sans illustration et réserver les pictogrammes 3D aux cinq rubriques d’options. Supprimer la petite fenêtre de prix sur ordinateur. Conserver les actions de la barre mobile.
+
 ## Résumés des forfaits — 23 novembre 2026
 
 Présenter quatre points par carte et reprendre le même résumé dans le configurateur. Premium / 3D commence par « Tout le forfait Business inclus ». Business regroupe le référencement local et les statistiques de visites dans un point.

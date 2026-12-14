@@ -8,7 +8,7 @@ Pour générer les images depuis la racine du site, lancer Blender en arrière-p
 blender --background --factory-startup --python-exit-code 1 --python docs/asset-sources/studio/create.py -- final
 for part in arrow check code cursor knob message toggle content essentials features launch visibility
 do
-  cwebp -quiet -q 90 -m 5 -sharp_yuv "docs/asset-sources/studio/final-$part.png" -o "public/assets/studio/$part.webp"
+  cwebp -quiet -q 90 -m 5 -sharp_yuv "docs/asset-sources/studio/final-$part.png" -o "src/assets/studio/$part.webp"
 done
 ```
 

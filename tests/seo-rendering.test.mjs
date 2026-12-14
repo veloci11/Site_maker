@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { mkdtempSync, rmSync, writeFileSync } from 'node:fs';
+import { existsSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
 import express from 'express';
 import { tmpdir } from 'node:os';
 import path from 'node:path';
@@ -54,6 +54,26 @@ test('every public route renders its actual content without JavaScript or stream
   }
 });
 
+test('the decorative home scene uses the brand gradient and leaves pricing cards clear', async () => {
+  const colors = file => readFileSync(new URL(file, import.meta.url), 'utf8').match(/stop-color="#[a-f0-9]{6}"/gi);
+  const brand = colors('../src/assets/logo-pixelito-symbole.svg');
+  assert.equal(brand.length, 5);
+  assert.deepEqual(colors('../src/assets/pixelito-band.svg'), brand);
+
+  const home = await renderPublicPage('/', defaultPricing);
+  assert.match(home, /class="studio-mark" aria-hidden="true"/);
+  const images = home.match(/<img [^>]*class="studio-mark__[^>]+>/g) ?? [];
+  assert.equal(images.length, 5);
+  for (const image of images) {
+    assert.match(image, /alt=""/);
+    const [, url] = image.match(/src="(\/assets\/[^"]+\.webp)"/) ?? [];
+    assert.ok(url && existsSync(new URL('../dist/client' + url, import.meta.url)), image);
+  }
+  const cards = home.match(/<a [^>]*class="pricing-card [^>]*>[\s\S]*?<\/a>/g) ?? [];
+  assert.equal(cards.length, 3);
+  for (const card of cards) assert.doesNotMatch(card, /<img [^>]*src="[^"]+\.webp"/);
+});
+
 test('the three configurators use the same public group and option order', async () => {
   const groupOrder = ['Services en ligne', 'Vos contenus', 'Visibilité et outils', 'Votre site', 'Mise en ligne et suivi'];
   const optionOrder = [
@@ -73,6 +93,13 @@ test('the three configurators use the same public group and option order', async
     const groups = [...configurator.matchAll(/class="configurator-group__number">\d+<\/span><span>([^<]+)/g)].map(([, title]) => title);
     const options = [...configurator.matchAll(/id="option-([a-z0-9-]+)"/g)].map(([, id]) => id);
     assert.deepEqual(groups, groupOrder, slug);
+    const icons = configurator.match(/<img [^>]*class="configurator-group__icon"[^>]*>/g) ?? [];
+    assert.equal(icons.length, groupOrder.length, slug);
+    for (const icon of icons) {
+      assert.match(icon, /alt=""/);
+      assert.match(icon, /loading="lazy"/);
+    }
+    assert.doesNotMatch(configurator, /data-follow-estimate/, slug);
     assert.deepEqual(options, optionOrder.filter(id => !excluded.includes(id)), slug);
     assert.match(configurator, /Votre site sera traduit dans une autre langue de votre choix\./, slug);
     assert.doesNotMatch(configurator, /href="\/faq#maintenance"|Que comprend la maintenance/, slug);

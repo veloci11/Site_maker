@@ -46,14 +46,15 @@ export function SelectedPlanCard({
     // every option accessible without creating a second scrolling region.
     const measure = () => column.style.setProperty('--selected-plan-height', `${Math.ceil(card.getBoundingClientRect().height)}px`)
     const observer = new ResizeObserver(measure)
-    const sticky = window.matchMedia('(width > 760px)')
+    // The public configurator stacks its columns through 1199px (project.css).
+    const sticky = window.matchMedia(column.closest('.public-shell') ? '(width > 1199px)' : '(width > 760px)')
     const update = () => {
       observer.disconnect()
       if (sticky.matches) {
         measure()
         observer.observe(card)
       } else {
-        // The phone card is in normal flow. Measuring and writing its height
+        // The stacked card is in normal flow. Measuring and writing its height
         // during every selection frame only creates extra layout work.
         column.style.removeProperty('--selected-plan-height')
       }

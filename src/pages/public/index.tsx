@@ -7,6 +7,9 @@ import {
   examples,
   faqs,
 } from '../../../shared/catalog'
+import cursorIcon from '../../assets/studio/cursor.webp?no-inline'
+import messageIcon from '../../assets/studio/message.webp?no-inline'
+import checkIcon from '../../assets/studio/check.webp?no-inline'
 import { PricingCard } from '../../components/layout/PricingCard'
 import { PixelitoLoading } from '../../components/layout/PixelitoLogo'
 import { MotionLink as Link, canAnimatePlanNavigation } from '../../components/layout/plan-transition'
@@ -121,24 +124,24 @@ export function HomePage() {
         <ol className="home-method__steps" role="list">
           {[
             [
-              'cursor',
+              cursorIcon,
               'Composez votre site',
               'Choisissez un forfait et ajoutez les fonctions dont vous avez besoin.',
             ],
             [
-              'message',
+              messageIcon,
               'Décrivez votre projet',
               'Dites-nous en quelques lignes ce que vous attendez de votre site. Vos choix sont joints à la demande.',
             ],
             [
-              'check',
+              checkIcon,
               'Validez les détails',
               'Un développeur vous contacte pour confirmer les prestations, le prix et le calendrier avant le démarrage.',
             ],
           ].map(([icon, title, text], index) => (
             <li className="home-method__step" key={title}>
               <div className="home-method__art" aria-hidden="true">
-                <img src={`/assets/studio/${icon}.webp`} alt="" loading="lazy" width="80" height="80" />
+                <img src={icon} alt="" loading="lazy" width="80" height="80" />
                 <span className="home-method__number">{index + 1}</span>
                 <svg viewBox="0 0 240 40" preserveAspectRatio="none" fill="none" stroke="currentColor" strokeLinecap="round">
                   <path d="M2 32 Q108 -16 236 28" strokeDasharray="4 7" />

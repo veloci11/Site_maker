@@ -134,6 +134,11 @@
     --tilt: 5deg;
     animation: studio-click 2150ms cubic-bezier(.42, 0, .23, 1), studio-float 3s 2150ms ease-in-out infinite alternate;
   }
+  .studio-mark[data-paused] .studio-mark__stage *,
+  .studio-mark[data-paused] .home-hues::before,
+  .studio-mark[data-paused] .home-hues::after {
+    animation-play-state: paused;
+  }
 }
 @media (hover: hover) and (pointer: fine) and (prefers-reduced-motion: no-preference) {
   .studio-mark__view { transition: transform 550ms cubic-bezier(.21, .68, .21, 1); }

@@ -1,3 +1,16 @@
+## Accueil animé et logo de trois quarts (14 décembre 2026)
+
+Contrôle local dans le navigateur intégré avec la version de développement et la compilation servie par Express. Largeurs contrôlées de 320 à 1 440 px, téléphone et tablette émulés. Aucun déploiement, essai sur appareil physique ou envoi de formulaire.
+
+- L’accueil affiche le titre sur deux lignes, sans trait, et le bouton de choix du forfait avant la scène sur téléphone. Pas de débordement horizontal constaté.
+- Le symbole sans support est construit en CSS 3D. Les trois faces visibles de chaque pavé changent d’angle ensemble. Le contrôle aux extrémités de la zone de survol a permis de corriger un raccord du dégradé. Les logos du menu et du pied de page restent ceux de la marque.
+- Le curseur rejoint le bouton de l’interrupteur au chargement, puis repart. Ces objets décoratifs ne créent aucun arrêt au clavier. Le réglage de mouvement réduit laisse les volumes fixes et coupe le mouvement du fond, du titre et des étapes.
+- Le retour du configurateur Business à 390 × 844 px recentre la carte à 456 px, entre le haut utile à 68 px et le bas de l’écran. Ancre des étapes, filtre Vitrine, survol et focus clavier de la galerie contrôlés.
+- L’interrupteur est gris à gauche avant le clic et bleu à droite après le clic. La scène s’arrête quand elle sort de la zone proche de l’écran. Le symbole animé utilise les cinq couleurs du dégradé vectoriel de la marque.
+- Les trois cartes conservent leurs textures, sans illustration supplémentaire. À 829 px les titres tiennent dans les cartes. Seule la texture sollicitée par la souris ou le clavier s’anime sur ordinateur. Les cinq rubriques du configurateur affichent leur pictogramme, et le prix supplémentaire flottant sur ordinateur a disparu.
+- À 390 × 844 px, « Personnaliser » descend aux options. L’ajout de « Liens de paiement » fait passer Business de 1 490 € à 1 590 € dans le résumé et la barre mobile. « Continuer » atteint le formulaire. À 320 px en mouvement réduit, Premium / 3D tient dans la largeur et la texture est fixe.
+- Les douze objets WebP transparents totalisent 54 958 octets. Vite ajoute une empreinte aux noms pour renouveler les images en cache. Les cinq icônes du configurateur et celles des étapes utilisent le chargement différé. La compilation et les 316 tests de `npm run check` ont réussi. Aucune erreur de console relevée sur le site compilé.
+
 ## Choix mobiles stables et transition plus douce — 17 novembre2026
 
 Résumé au-dessus des choix : croissance142px reproduite et déplacement visuel113px identifié. Taille mobile finale et compensation unique avant peinture maintiennent maintenant la ligne touchée à±0,21px, y compris appuis rapides, quantité, mensuels, boutique et sélection pendant ouverture. Arrivée560ms/.2→1/18px, retour300ms sur la seule carte recentrée. IAB430/320/desktop, mouvement réduit, bandeau fixe et animations desktop contrôlés ;314 tests passent. Rapport : `docs/qa/mobile-steady-features-2026-11-17/design-qa.md`. Publié dans `20261117T064321Z-ed8a123675d6` et vérifié en HTTPS : entrée560ms réellement observée, ajout/retrait à±0,203px, retour recentré avec fondu, aucun message console. JS/CSS conformes, santé valide et localhost fermé.
