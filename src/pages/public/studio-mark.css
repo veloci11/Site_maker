@@ -1,0 +1,175 @@
+.studio-mark { width: min(100%, 580px); justify-self: center; }
+.studio-mark__stage { position: relative; aspect-ratio: 540 / 330; isolation: isolate; user-select: none; }
+.studio-mark__stage > * { position: absolute; pointer-events: none; }
+.studio-mark__orbit { inset: 0; width: 100%; }
+.studio-mark__orbit ellipse { stroke-opacity: .17; }
+.studio-mark__symbol {
+  width: 57%;
+  aspect-ratio: 1;
+  top: 4%;
+  left: 21.5%;
+  filter: drop-shadow(2px 12px 9px rgb(20 20 20 / .16));
+}
+/* The mark uses a parallel projection. Its front stays square to the viewer
+   and its depth runs diagonally up to the right, like the source SVG. */
+.studio-mark__view, .studio-mark__blocks, .studio-mark__block {
+  position: absolute;
+  inset: 0;
+  transform-style: preserve-3d;
+}
+.studio-mark__blocks {
+  --projection: matrix3d(1,0,0,0, 0,1,0,0, -.7071,.7071,1,0, 0,0,0,1);
+  transform: var(--projection);
+}
+/* Coordinates on the 228 × 217 logo, centred in a 254-unit square.
+   The front, top and right planes share the same two folds. */
+.studio-mark__block {
+  left: calc((13 + var(--x)) * 100% / 254);
+  top: calc((18.5 + var(--y)) * 100% / 254);
+  width: calc(var(--w) * 100% / 254);
+  height: calc(var(--h) * 100% / 254);
+  background: #080808;
+}
+.studio-mark__block--top { --x: 115; --y: 25; --w: 87; --h: 28; --depth: 31.11; }
+.studio-mark__block--middle { --x: 3; --y: 107; --w: 184; --h: 41; --depth: 53.74; }
+.studio-mark__block--bottom { --x: 32; --y: 186; --w: 89; --h: 27; --depth: 31.11; }
+.studio-mark__block::before, .studio-mark__block::after {
+  content: "";
+  position: absolute;
+  top: 0;
+  transform-origin: 0 0;
+}
+.studio-mark__block::before {
+  left: 0;
+  width: 100%;
+  height: calc(var(--depth) * 100% / var(--h));
+  transform: rotateX(-90deg);
+  background: linear-gradient(125deg, #343435 0%, #1c1c1e 96%);
+}
+.studio-mark__block::after {
+  left: 100%;
+  width: calc(var(--depth) * 100% / var(--w));
+  height: 100%;
+  transform: rotateY(90deg);
+  background: linear-gradient(105deg, #111112, #212123);
+}
+/* Use the original grained band as a texture on the two wide faces. */
+.studio-mark__block--middle {
+  --band: url("../../assets/pixelito-band.svg");
+  background: #bdc6fa var(--band) center / 100% 100% no-repeat;
+}
+.studio-mark__block--middle::before {
+  background:
+    radial-gradient(ellipse 55% 90% at 81% 110%, rgb(8 8 8 / .17), transparent),
+    linear-gradient(rgb(255 255 255 / .12), rgb(255 255 255 / .04)),
+    var(--band) center / 100% 100% no-repeat;
+}
+.studio-mark__block--middle::after {
+  background: linear-gradient(to right, #378dab, #61b9cf);
+}
+.studio-mark__code { width: 24%; left: 2%; top: 2%; }
+.studio-mark__switch { width: 23%; right: -1%; top: 0; }
+.studio-mark__track { filter: saturate(1.7) brightness(.93); }
+.studio-mark__knob {
+  position: absolute;
+  inset: 0;
+  transform: translate(18%, 4.15%);
+  filter: drop-shadow(1px 3px 3px rgb(10 20 40 / .3));
+}
+.studio-mark__arrow { width: 23%; left: 3%; bottom: -1%; }
+.studio-mark__cursor { width: 26%; right: 5%; bottom: -3%; filter: drop-shadow(2px 6px 4px rgb(62 23 98 / .18)); }
+
+@media (max-width: 760px) {
+  .studio-mark { width: min(100%, 360px); }
+}
+
+/* The colour layers move behind the existing grain. Keep the phone's white
+   top edge and fade out before the cards, even when the layers travel. */
+@media (prefers-reduced-motion: no-preference) {
+  .home-hues {
+    position: absolute;
+    z-index: -2;
+    inset: 0 0 auto;
+    height: 850px;
+    pointer-events: none;
+    overflow: hidden;
+    mask-image: linear-gradient(transparent var(--public-atmosphere-top-clear), #000 calc(var(--public-atmosphere-top-clear) + var(--public-atmosphere-top-fade)), #000 32%, transparent 96%);
+  }
+  .home-hues::before, .home-hues::after {
+    content: "";
+    position: absolute;
+    width: 92%;
+    height: 80%;
+    top: -8%;
+  }
+  .home-hues::before {
+    left: -20%;
+    background:
+      radial-gradient(ellipse 42% 42% at 44% 46%, #6bdcff 2%, transparent 100%),
+      radial-gradient(ellipse 32% 50% at 68% 50%, #b4cbff 0%, transparent 100%);
+    animation: studio-tide 9s ease-in-out infinite alternate;
+  }
+  .home-hues::after {
+    right: -26%;
+    background:
+      radial-gradient(ellipse 33% 48% at 58% 50%, #ffc3eb 0%, transparent 100%),
+      radial-gradient(ellipse 36% 40% at 39% 48%, #fe99df 0%, transparent 100%);
+    animation: studio-sunset 7s ease-in-out -2s infinite alternate;
+  }
+  .studio-mark__stage > :not(svg) {
+    animation:
+      studio-arrive 850ms cubic-bezier(.16, .79, .26, 1) backwards,
+      studio-float var(--period, 4s) ease-in-out var(--phase, 0s) infinite alternate;
+    transition: translate 580ms cubic-bezier(.2, .8, .26, 1.4);
+  }
+  .studio-mark__symbol { --offset: 0 6%; --turn: 0deg; --drift: 0, -3.5%; }
+  .studio-mark__blocks { animation: studio-angle 6s ease-in-out infinite alternate; }
+  .studio-mark__code { --offset: 10% 12%; --turn: -12deg; --drift: 3%, -6%; --tilt: -5deg; --period: 4.2s; --phase: -2s; }
+  .studio-mark__arrow { --offset: 18% -12%; --turn: -14deg; --drift: 3%, 7%; --tilt: 5deg; --period: 4.8s; }
+  .studio-mark__switch { --offset: -15% 12%; --turn: 9deg; --drift: 0, 6%; --tilt: -4deg; --period: 5.2s; }
+  .studio-mark__track { animation: studio-activate 330ms 1220ms ease-out backwards; }
+  .studio-mark__knob { animation: studio-on 440ms 1220ms cubic-bezier(.27, 1.35, .39, 1) backwards; }
+  .studio-mark__stage .studio-mark__cursor {
+    --drift: -6%, -7%;
+    --tilt: 5deg;
+    animation: studio-click 2150ms cubic-bezier(.42, 0, .23, 1), studio-float 3s 2150ms ease-in-out infinite alternate;
+  }
+}
+@media (hover: hover) and (pointer: fine) and (prefers-reduced-motion: no-preference) {
+  .studio-mark__view { transition: transform 550ms cubic-bezier(.21, .68, .21, 1); }
+  .studio-mark__stage:hover .studio-mark__view { transform: rotateX(var(--pitch, 0deg)) rotateY(var(--yaw, 0deg)); }
+  .studio-mark__stage:hover .studio-mark__symbol { translate: 0 -2%; }
+  .studio-mark__stage:hover .studio-mark__cursor { translate: -3% -3%; }
+  .studio-mark__stage:hover .studio-mark__code { translate: -5% -5%; }
+  .studio-mark__stage:hover .studio-mark__switch { translate: 4% -4%; }
+  .studio-mark__stage:hover .studio-mark__arrow { translate: -5% 5%; }
+}
+@keyframes studio-angle {
+  from { transform: rotateX(-3.5deg) rotateY(-4deg) var(--projection); }
+  to { transform: rotateX(3.5deg) rotateY(4deg) var(--projection); }
+}
+@keyframes studio-arrive {
+  from { translate: var(--offset, 0 8%); rotate: var(--turn, 8deg); scale: .74; }
+}
+@keyframes studio-float {
+  to { transform: translate(var(--drift)) rotate(var(--tilt, 0deg)); }
+}
+@keyframes studio-tide {
+  0% { transform: translate(-12%, -12%) rotate(-12deg); }
+  52% { transform: translate(22%, 9%) rotate(9deg); }
+  100% { transform: translate(28%, -10%) rotate(-15deg); }
+}
+@keyframes studio-sunset {
+  from { transform: translate(9%, 12%) rotate(12deg); }
+  to { transform: translate(-33%, -14%) rotate(-18deg); }
+}
+@keyframes studio-on {
+  from { transform: translate(-18%, -4.15%); }
+}
+@keyframes studio-activate { from { filter: saturate(0) brightness(.73); } }
+@keyframes studio-click {
+  0% { translate: 32% 18%; rotate: 15deg; scale: .78; }
+  28% { translate: 0; rotate: 0deg; scale: 1; }
+  52%, 67% { translate: 36% -116%; rotate: 7deg; scale: 1; }
+  57% { translate: 32% -121%; rotate: 7deg; scale: .86; }
+}

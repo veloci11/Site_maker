@@ -2,10 +2,12 @@ Dernière clarification : retirer la rubrique « réalisations, tarifs et avis c
 
 # Pages publiques
 
-Le rendu public garde la direction approuvée : fond statique, cartes texturées, trois forfaits de création, galerie et FAQ. Les textes partagés et règles commerciales vivent dans `shared/` et `src/content/`.
+L’accueil anime le dégradé, le symbole et les étapes du projet. Les autres pages conservent le fond statique. Les textes partagés et règles commerciales vivent dans `shared/` et `src/content/`.
 
 ## Fichiers
 
+- `StudioMark.tsx` et `studio-mark.css` composent les trois volumes du symbole et les objets flottants de l’accueil. Les animations respectent `prefers-reduced-motion`. La section décorative est masquée aux lecteurs d’écran.
+- `src/assets/pixelito-band.svg` reprend les cinq couleurs et le grain de `logo-pixelito-symbole.svg` sur une surface rectangulaire. Garder ces deux matières synchronisées si la charte change.
 - `index.tsx` : accueil, pages de forfaits/options, galerie, FAQ et contact.
 - `OfferComparison.tsx` : tableau à en-tête fixe au défilement, avec détails repliables. Les colonnes suivent les trois offres de `publicOffers`.
 - `FaqList.tsx` : accordéon FAQ partagé par l’accueil et `/faq`. Les réponses restent dans le DOM ; celles qui sont fermées sont inaccessibles au clavier et aux lecteurs d’écran.

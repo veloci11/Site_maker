@@ -17,6 +17,7 @@ import { priceEstimateNote } from '../../content/configurator-copy'
 import { homeAgencySaving, homeDescription } from '../../content/home-copy'
 import { FaqList } from './FaqList'
 import { OfferComparison } from './OfferComparison'
+import { StudioMark } from './StudioMark'
 import { configureHref, startingPrice, usePricing } from './pricing'
 import '../public.css'
 
@@ -62,9 +63,9 @@ export function HomePage() {
       <section className="container home-hero" aria-labelledby="home-title">
         <Reveal className="home-hero__copy">
           <h1 id="home-title">
-            Votre site internet.
+            <span>Votre site internet.</span>
             <br />
-            Clé en main.
+            <span>Clé en main.</span>
           </h1>
           <p className="home-hero__description">
             {homeDescription}
@@ -84,6 +85,7 @@ export function HomePage() {
             Un doute sur le forfait ? Nous vérifions votre choix avec vous avant de commencer.
           </p>
         </Reveal>
+        <StudioMark />
       </section>
       <section className="container home-offers" id="forfaits" aria-labelledby="home-offers-title">
         <Reveal className="home-section-heading">
@@ -119,20 +121,30 @@ export function HomePage() {
         <ol className="home-method__steps" role="list">
           {[
             [
+              'cursor',
               'Composez votre site',
               'Choisissez un forfait et ajoutez les fonctions dont vous avez besoin.',
             ],
             [
+              'message',
               'Décrivez votre projet',
               'Dites-nous en quelques lignes ce que vous attendez de votre site. Vos choix sont joints à la demande.',
             ],
             [
+              'check',
               'Validez les détails',
               'Un développeur vous contacte pour confirmer les prestations, le prix et le calendrier avant le démarrage.',
             ],
-          ].map(([title, text], index) => (
+          ].map(([icon, title, text], index) => (
             <li className="home-method__step" key={title}>
-              <span className="home-method__number" aria-hidden="true">{index + 1}</span>
+              <div className="home-method__art" aria-hidden="true">
+                <img src={`/assets/studio/${icon}.webp`} alt="" loading="lazy" width="80" height="80" />
+                <span className="home-method__number">{index + 1}</span>
+                <svg viewBox="0 0 240 40" preserveAspectRatio="none" fill="none" stroke="currentColor" strokeLinecap="round">
+                  <path d="M2 32 Q108 -16 236 28" strokeDasharray="4 7" />
+                  <path d="M228 16 L237 28 L222 33" strokeWidth="1.5" strokeLinejoin="round" />
+                </svg>
+              </div>
               <div>
                 <h3>{title}</h3>
                 <p>{text}</p>

@@ -111,8 +111,6 @@ export function ConfiguratorPage() {
   const firstFeatureGroup = useRef<HTMLButtonElement>(null)
   const openingGroup = useRef<HTMLButtonElement>(null)
   const choiceAnchor = useRef<{ element: HTMLElement; top: number } | null>(null)
-  const estimateRef = useRef<HTMLDivElement>(null)
-  const [estimateOutsideViewport, setEstimateOutsideViewport] = useState(false)
   const [hasReachedFeatures, setHasReachedFeatures] = useState(false)
   const mobileBarRef = useRef<HTMLDivElement>(null)
   const routeOffer = getOffer(slug)
@@ -149,15 +147,6 @@ export function ConfiguratorPage() {
     if (Math.abs(delta) > .5) window.scrollBy({ top: delta, behavior: 'instant' })
   })
 
-  useEffect(() => {
-    const estimate = estimateRef.current
-    if (!estimate || stage !== 'options') return
-    const observer = new IntersectionObserver(([entry]) => {
-      setEstimateOutsideViewport(entry.intersectionRatio < 0.95)
-    }, { threshold: 0.95 })
-    observer.observe(estimate)
-    return () => observer.disconnect()
-  }, [stage])
   useLayoutEffect(() => {
     const bar = mobileBarRef.current
     if (!bar) return
@@ -373,7 +362,7 @@ export function ConfiguratorPage() {
                 </div>
               </div>
             </section>
-            <div ref={estimateRef} className="selected-plan__total" aria-live="polite" aria-atomic="true">
+            <div className="selected-plan__total" aria-live="polite" aria-atomic="true">
               <span>{quote.estimated ? 'Estimation de création' : 'Création du site'}</span>
               <strong key={totalLabel}>{totalLabel}</strong>
               <div className="selected-plan__monthly" data-open={monthly} aria-hidden={!monthly}>
@@ -436,6 +425,15 @@ export function ConfiguratorPage() {
                       }}>
                         <span className="configurator-group__copy">
                           <span className="configurator-group__heading">
+                            <img
+                              className="configurator-group__icon"
+                              src={`/assets/studio/${group.id}.webp`}
+                              width="38"
+                              height="38"
+                              alt=""
+                              loading="lazy"
+                              decoding="async"
+                            />
                             <span className="configurator-group__number">
                               {String(index + 1).padStart(2, '0')}
                             </span>
@@ -605,7 +603,7 @@ export function ConfiguratorPage() {
         </div>
       </div>
       {stage === 'options' ? (
-        <div ref={mobileBarRef} className="configurator-price-bar" data-follow-estimate={estimateOutsideViewport}>
+        <div ref={mobileBarRef} className="configurator-price-bar">
           <div>
             <span>{offer.title}</span>
             <strong>{totalLabel}</strong>

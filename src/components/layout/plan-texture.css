@@ -160,3 +160,24 @@
     linear-gradient(to bottom,rgb(0 0 0 / .12),transparent 35%,rgb(0 0 0 / .2)) 0 0 / 100% var(--texture-canvas-height) no-repeat,
     linear-gradient(rgb(0 0 0 / .2),rgb(0 0 0 / .2)) 0 var(--texture-canvas-height) / 100% 100% no-repeat;
 }
+/* Light crosses the existing grain without changing the hue, moving the
+   photograph, or breaking the shared crop between header and button. */
+@media (prefers-reduced-motion: no-preference) {
+  .public-shell :is(.pricing-card, .selected-plan) .plan-texture::after {
+    content:"";
+    position:absolute;
+    inset:0;
+    background:
+      radial-gradient(ellipse 42% 48% at 48% 49%, rgb(255 255 255 / .48), transparent),
+      radial-gradient(ellipse 36% 43% at 63% 55%, rgb(0 0 0 / .35), transparent);
+    mix-blend-mode:soft-light;
+    animation:plan-light 7s ease-in-out var(--light-delay,0s) infinite alternate;
+  }
+  .pricing-card--connecte { --light-delay:-4s; }
+  .pricing-card--immersif { --light-delay:-8s; }
+}
+@keyframes plan-light {
+  0% { transform:translate(-29%, 6%); }
+  50% { transform:translate(1%, -19%); }
+  100% { transform:translate(30%, 12%); }
+}

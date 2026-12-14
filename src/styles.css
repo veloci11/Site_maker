@@ -528,7 +528,7 @@ button.mobile-nav-heading { cursor:pointer; }
 .pricing-card__features { display: grid; align-content: start; gap: 15px; margin: 0; padding: 24px 10px 18px; list-style: none; color: #434149; font-size: 15px; line-height: 1.45; }
 .pricing-card__features li { display: flex; align-items: flex-start; gap: 10px; }
 .pricing-card__features .plan-features__check { color: #111; margin-top: 2px; }
-.pricing-card--immersif .pricing-card__features li:first-child > span { font-size:clamp(12px,calc(7.5vw - 12px),15px); white-space:nowrap; }
+.pricing-card__features li > span { text-wrap: pretty; }
 .plan-features__list { display: grid; gap: inherit; margin: 0; padding: 0; list-style: none; }
 .plan-features__check { flex: none; }
 @media (forced-colors: active) { .plan-features__check { stroke: CanvasText; } }
