@@ -8,8 +8,29 @@
   aspect-ratio: 1;
   top: 4%;
   left: 21.5%;
-  filter: drop-shadow(2px 12px 9px rgb(20 20 20 / .16));
+  filter: drop-shadow(2px 12px 9px rgb(20 20 20 / calc(.16 * var(--relief))));
 }
+/* Flat mode uses the original artwork, centred in the same 254-unit
+   frame as the model. Separate strips let the mark assemble before the click. */
+.studio-mark__flat, .studio-mark__strip {
+  position: absolute;
+  inset: 0;
+}
+.studio-mark__flat { opacity: calc(1 - var(--relief)); }
+.studio-mark__strip {
+  background: url('../../assets/logo-pixelito-symbole.svg') center / calc(22800% / 254) auto no-repeat;
+}
+.studio-mark__strip--top { clip-path: inset(0 0 69%); }
+.studio-mark__strip--middle { clip-path: inset(31% 0 31%); }
+.studio-mark__strip--bottom { clip-path: inset(69% 0 0); }
+.studio-mark__view { opacity: var(--relief); }
+.studio-mark__symbol > canvas {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+}
+.studio-mark__symbol:has(> canvas) > :is(.studio-mark__flat, .studio-mark__view) { display: none; }
 /* The mark uses a parallel projection. Its front stays square to the viewer
    and its depth runs diagonally up to the right, like the source SVG. */
 .studio-mark__view, .studio-mark__blocks, .studio-mark__block {
@@ -73,13 +94,33 @@
 }
 .studio-mark__code { width: 25%; left: 1.5%; top: 1%; }
 .studio-mark__switch { width: 24%; right: -1%; top: 0; }
-.studio-mark__track { filter: saturate(1.2) brightness(.96); }
+.studio-mark__track { filter: saturate(calc(1.2 * var(--switch))) brightness(calc(.73 + .23 * var(--switch))); }
 .studio-mark__knob {
   position: absolute;
   inset: 0;
-  transform: translate(18.2%, 4.2%);
+  transform: translate(calc((var(--switch) - .5) * 36.4%), calc((var(--switch) - .5) * 8.4%));
   filter: drop-shadow(1px 3px 3px rgb(10 20 40 / .3));
 }
+.studio-mark__handle {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  width: 87%;
+  height: 54%;
+  min-height: 44px;
+  transform: translate(-50%, -50%) rotate(13deg);
+  padding: 0;
+  background: transparent;
+  border: 0;
+  border-radius: 999px;
+  touch-action: pan-y pinch-zoom;
+  user-select: none;
+  -webkit-user-select: none;
+  -webkit-touch-callout: none;
+}
+.studio-mark__handle:enabled { pointer-events: auto; cursor: grab; }
+.studio-mark__handle:active { cursor: grabbing; }
+.studio-mark__handle:focus-visible { outline: 3px solid #21164a; outline-offset: 4px; }
 .studio-mark__arrow { width: 23%; left: 3%; bottom: -1%; }
 .studio-mark__cursor { width: 25.5%; right: 4.7%; bottom: -3%; transform-origin: 20.8% 13.2%; filter: drop-shadow(2px 8px 5px rgb(52 28 81 / .20)); }
 
@@ -135,28 +176,37 @@
      attached to their own block throughout, even during pointer movement. */
   .studio-mark__symbol { --offset: 0 2%; --turn: 0deg; --start: .94; --drift: 0, -3.5%; }
   .studio-mark__blocks { animation: studio-angle 6s ease-in-out infinite alternate; }
-  .studio-mark__block {
+  .studio-mark__stage[data-intro] .studio-mark__strip {
     animation: studio-assemble 880ms var(--arrival, 0ms) cubic-bezier(.24, .81, .21, 1) backwards;
   }
-  .studio-mark__block--top {
-    --arrival: 125ms;
-    --position: 5%, -31%, -3.3cqw;
-    --axis: -1, 1, .2, -10deg;
+  .studio-mark__strip--top { --arrival: 125ms; --position: 5%, -7%; }
+  .studio-mark__strip--middle { --position: -11%, 5%; }
+  .studio-mark__strip--bottom { --arrival: 65ms; --position: -6%, 7%; }
+  .studio-mark__stage:not([data-dragging]) .studio-mark__symbol {
+    transition: filter 340ms ease-out;
   }
-  .studio-mark__block--middle {
-    --position: -12%, 8%, -1.5cqw;
-    --axis: .4, 1, -.4, -8deg;
+  .studio-mark__stage:not([data-dragging]) .studio-mark__flat {
+    transition: opacity 330ms cubic-bezier(.24, .8, .26, 1);
   }
-  .studio-mark__block--bottom {
-    --arrival: 65ms;
-    --position: -6%, 33%, 3cqw;
-    --axis: -1, 1, -.2, 10deg;
+  .studio-mark__stage:not([data-dragging]) .studio-mark__view {
+    transition: opacity 330ms cubic-bezier(.24, .8, .26, 1), transform 550ms cubic-bezier(.21, .68, .21, 1);
+  }
+  .studio-mark__stage:not([data-intro], [data-dragging]) .studio-mark__track { transition: filter 240ms ease-out; }
+  .studio-mark__stage:not([data-intro], [data-dragging]) .studio-mark__knob {
+    transition: transform 340ms cubic-bezier(.24, 1.15, .34, 1), scale 150ms ease-out;
+  }
+  @media (hover: hover) {
+    .studio-mark__switch:has(.studio-mark__handle:enabled:hover) .studio-mark__knob { scale: 1.055; }
+  }
+  .studio-mark__switch:has(.studio-mark__handle:active) .studio-mark__knob { scale: .96; }
+  .studio-mark__stage:not([data-intro]):is([data-dragging], :has(.studio-mark__handle:is(:hover, :focus-visible))) .studio-mark__switch {
+    animation-play-state: paused;
   }
   .studio-mark__code { --arrival: 150ms; --offset: 17% 21%; --turn: -13deg; --drift: 3%, -6%; --tilt: -5deg; --period: 4.2s; --phase: -2s; }
   .studio-mark__arrow { --arrival: 220ms; --offset: 23% -18%; --turn: -17deg; --drift: 3%, 7%; --tilt: 5deg; --period: 4.8s; }
   .studio-mark__switch { --arrival: 75ms; --offset: -18% 22%; --turn: 11deg; --drift: 0, 6%; --tilt: -4deg; --period: 5.2s; }
-  .studio-mark__track { animation: studio-activate 330ms var(--click-at) ease-out backwards; }
-  .studio-mark__knob { animation: studio-on 440ms var(--click-at) cubic-bezier(.27, 1.2, .39, 1) backwards; }
+  .studio-mark__stage[data-intro] .studio-mark__track { animation: studio-activate 330ms var(--click-at) ease-out backwards; }
+  .studio-mark__stage[data-intro] .studio-mark__knob { animation: studio-on 440ms var(--click-at) cubic-bezier(.27, 1.2, .39, 1) backwards; }
   .studio-mark__pulse { animation: studio-pulse 1750ms var(--click-at) cubic-bezier(.26, .65, .34, 1); }
   .studio-mark__stage .studio-mark__cursor {
     --drift: -6%, -7%;
@@ -166,6 +216,11 @@
     --contact-y: calc(-120% - var(--look-y) * 4.7%);
     animation: studio-click 2180ms cubic-bezier(.42, 0, .23, 1), studio-float 3s 2180ms ease-in-out infinite alternate;
   }
+  .studio-mark__stage[data-skip] .studio-mark__pulse { animation: none; }
+  .studio-mark__stage[data-skip] > :not(svg, .studio-mark__cursor) {
+    animation: studio-float var(--period, 4s) ease-in-out var(--phase, 0s) infinite alternate;
+  }
+  .studio-mark__stage[data-skip] .studio-mark__cursor { animation: studio-float 3s ease-in-out infinite alternate; }
   .studio-mark .studio-mark__stage[data-waiting] *,
   .studio-mark .studio-mark__stage[data-paused] *,
   .studio-mark[data-paused] .home-hues::before,
@@ -175,10 +230,11 @@
 }
 @media (scripting: none) {
   .studio-mark .studio-mark__stage * { animation: none; }
+  .studio-mark__handle { display: none; }
+  .studio-mark__switch { --switch: 0; }
 }
 @media (prefers-reduced-motion: no-preference) and (any-pointer: fine) {
   .studio-mark__view {
-    transition: transform 550ms cubic-bezier(.21, .68, .21, 1);
     transform: rotateX(calc(var(--look-y) * -8deg)) rotateY(calc(var(--look-x) * 11deg));
   }
   .studio-mark__orbit { --travel: -1.6%; transition: translate 640ms ease-out; }
@@ -203,8 +259,7 @@
   from { translate: var(--offset); rotate: var(--turn); scale: var(--start, .79); }
 }
 @keyframes studio-assemble {
-  from { transform: translate3d(var(--position)) rotate3d(var(--axis)); }
-  to { transform: translate3d(0, 0, 0) rotate3d(0, 1, 0, 0deg); }
+  from { transform: translate(var(--position)); }
 }
 @keyframes studio-float {
   to { transform: translate(var(--drift)) rotate(var(--tilt, 0deg)); }

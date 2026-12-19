@@ -54,14 +54,23 @@ test('every public route renders its actual content without JavaScript or stream
   }
 });
 
-test('the decorative home scene uses the brand gradient and leaves pricing cards clear', async () => {
+test('only the relief switch is interactive in the branded home scene and pricing cards stay clear', async () => {
   const colors = file => readFileSync(new URL(file, import.meta.url), 'utf8').match(/stop-color="#[a-f0-9]{6}"/gi);
   const brand = colors('../src/assets/logo-pixelito-symbole.svg');
   assert.equal(brand.length, 5);
   assert.deepEqual(colors('../src/assets/pixelito-band.svg'), brand);
 
   const home = await renderPublicPage('/', defaultPricing);
-  assert.match(home, /class="studio-mark" aria-hidden="true"/);
+  assert.match(home, /<div class="studio-mark">/);
+  for (const part of ['orbit', 'symbol']) {
+    assert.match(home, new RegExp(`class="studio-mark__${part}" aria-hidden="true"`));
+  }
+  const switches = home.match(/<button [^>]+role="switch"[^>]+>/g) ?? [];
+  assert.equal(switches.length, 1);
+  assert.match(switches[0], /aria-label="Relief 3D du logo Pixelito"/);
+  assert.match(switches[0], /aria-checked="false"/);
+  assert.match(switches[0], /disabled=""/);
+  assert.match(home, /class="studio-mark__stage" data-waiting="" data-intro=""/);
   const images = home.match(/<img [^>]*class="studio-mark__[^>]+>/g) ?? [];
   assert.equal(images.length, 5);
   for (const image of images) {

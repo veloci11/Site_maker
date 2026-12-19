@@ -1,5 +1,9 @@
 # studio — décisions et consignes actuelles
 
+## Interrupteur et relief du logo (19 décembre 2026)
+
+Mathis souhaite pouvoir glisser l’interrupteur de l’accueil dans les deux sens une fois le clic de la flèche terminé. Garder la prise en main à la souris, au toucher et au clavier. Sur la branche de test, le glissement fait passer du symbole officiel à gauche aux trois rectangles mats en relief à droite. Préserver le défilement vertical du téléphone et l’accès immédiat au bouton quand les animations sont réduites.
+
 ## Boutons, filtres et bords des forfaits (19 décembre 2026)
 
 Mathis souhaite le rendu « Nappes lentes » avec les petits points partout où figurait l’ancien dégradé de forfait. Le reprendre sur les boutons, dans les menus de choix, sur les filtres de la galerie et sur ses badges. Garder les boutons unis et le filtre « Tous » dans leurs couleurs habituelles. Contrôler les deux angles du bas de la carte ouverte au défilement et au zoom fractionnaire. Conserver des objets 3D mats, aux détails lisibles à leur taille réelle.

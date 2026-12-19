@@ -8,7 +8,8 @@ Les menus de forfaits, les boutons du comparatif, les filtres de forfaits et les
 
 ## Fichiers
 
-- `StudioMark.tsx` et `studio-mark.css` composent les trois volumes du symbole et les objets flottants de l’accueil. Les animations respectent `prefers-reduced-motion`. La section décorative est masquée aux lecteurs d’écran.
+- `StudioMark.tsx` orchestre l’introduction, la visibilité et l’inclinaison du symbole. Seul l’interrupteur de `StudioSwitch.tsx` est interactif et annoncé aux lecteurs d’écran. Le glissement horizontal règle le relief. Le clic, Espace, Entrée ou les flèches permettent aussi de basculer. La réduction du mouvement donne accès au bouton immédiatement.
+- `studio-solid.ts` charge le maillage de `src/lib/studio-geometry.ts` quand la scène devient visible. Les programmes `studio-solid.vert` et `studio-solid.frag` assurent la projection et l’éclairage mat. La position gauche restitue le SVG d’origine. Les faces de `studio-mark.css` prennent le relais en cas d’absence ou de perte de WebGL 2.
 - `StudioScenes.tsx` et `studio-scenes.css` superposent les deux bulles de la FAQ et les trois éléments du courrier sur Contact. La lettre sort de l’enveloppe quand un champ du formulaire prend le focus.
 - `docs/asset-sources/studio/create.py` conserve les modèles et les caméras des objets. Les éléments sous la ligne de flottaison de l’accueil sont chargés à la demande.
 - `src/assets/pixelito-band.svg` reprend les cinq couleurs et le grain de `logo-pixelito-symbole.svg` sur une surface rectangulaire. Garder ces deux matières synchronisées si la charte change.

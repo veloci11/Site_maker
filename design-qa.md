@@ -1,3 +1,13 @@
+## Interrupteur de l’accueil et relief du symbole (19 décembre 2026)
+
+Validation locale dans le navigateur intégré sur la branche `codex/test-pixelito-animations-forfaits`. Vérifications sur le serveur de développement, la compilation Express et les deux aperçus autonomes. Aucun déploiement.
+
+- Sur écran court de 320 × 568 px, le clic attend que la scène entre dans le champ. À 390 × 844 px, la pointe touche la pastille gauche, puis le bouton se colore et le logo prend du relief. Le bouton devient utilisable à la fin du geste. Contrôle du rendu à 832 × 738 px, à 1 280 et à 1 440 px de large, avec des densités de 1 à 3.
+- Glissement dans les deux sens avec mesure de positions intermédiaires, retour à la position de départ après un déplacement de 7 px, relâchement hors du bouton et clic suivant. Le toucher émulé a enregistré les contacts et les relâchements dans les deux sens ainsi qu’un appui court. Les premières séquences interrompues ont permis de vérifier l’annulation. Le défilement vertical démarré sur le bouton a conservé son état. Ces essais ne couvrent pas un téléphone physique.
+- Focus visible, flèches, Début, Fin, Espace et Entrée. Tab poursuit vers « Comparer les forfaits ». Le mode de mouvement réduit laisse les deux positions disponibles sans rejouer le clic au rétablissement du mouvement. Essais de secours sur la scène isolée avec animations CSS bloquées puis avec moteur WebGL désactivé.
+- Vérification des arêtes à mi-course, des ombres mates et du dégradé continu. Le maillage indexé compte 1 152 sommets, 1 764 triangles et 52 056 octets de données graphiques. Le module du rendu est chargé à la demande. Les mouvements se suspendent hors écran.
+- Navigation vers les forfaits, vers la galerie puis retour par « Accueil » et le logo de navigation. Aucun avertissement ou erreur de la page dans la console lors des derniers contrôles. `npm run check` passe avec 330 tests.
+
 ## Dégradés des commandes et finition des objets (19 décembre 2026)
 
 Contrôles locaux dans le navigateur intégré sur la branche de test `codex/test-pixelito-animations-forfaits`. Les essais couvrent le développement et la compilation servie par Express. Largeurs de 320 à 1 440 px et densités de 1 à 3, avec émulation pour les écrans mobiles. Aucun déploiement.

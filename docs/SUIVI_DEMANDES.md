@@ -1,3 +1,10 @@
+# Interrupteur et logo de l’accueil (19 décembre 2026)
+
+Vérifiés localement sur la branche de test. Cocher après contrôle de la version publiée.
+
+- [ ] Après l’animation initiale, permettre de faire glisser le bouton de droite à gauche et de gauche à droite. Conserver le clic, le clavier et le défilement vertical sur téléphone.
+- [ ] Améliorer le relief des trois rectangles avec des faces mates, des arêtes fines et les couleurs du symbole officiel sur fond transparent.
+
 # Boutons, filtres, arrondis et pictogrammes 3D (19 décembre 2026)
 
 Vérifiés localement sur la branche de test. Cocher après contrôle de la version publiée.
