@@ -1,3 +1,11 @@
+## Logo d’accueil en 3D permanente (19 décembre 2026)
+
+Mathis a validé le rendu en relief et demandé de supprimer le passage par le dessin à plat. Contrôles locaux dans le navigateur intégré sur la branche de test, sans publication.
+
+- À 1 280 px et en émulation à 390 px, les trois volumes sont visibles avant le clic automatique, après celui-ci et en position gauche. Les relevés intermédiaires pendant le glissement montrent un rendu continu. Le bouton conserve son changement de couleur, sa course et ses commandes clavier.
+- En mouvement réduit, les trois zones du logo isolé donnent chacune une image identique avant et après le clic. Le rendu CSS de secours conserve aussi les trois faces visibles de chaque rectangle.
+- Le serveur fournit les trois volumes CSS dès le HTML initial. Le maillage utilise directement les coordonnées 3D. `npm run check` passe avec 330 tests.
+
 ## Interrupteur de l’accueil et relief du symbole (19 décembre 2026)
 
 Validation locale dans le navigateur intégré sur la branche `codex/test-pixelito-animations-forfaits`. Vérifications sur le serveur de développement, la compilation Express et les deux aperçus autonomes. Aucun déploiement.

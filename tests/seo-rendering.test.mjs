@@ -54,7 +54,7 @@ test('every public route renders its actual content without JavaScript or stream
   }
 });
 
-test('only the relief switch is interactive in the branded home scene and pricing cards stay clear', async () => {
+test('the homepage starts with all three logo volumes and an independent switch', async () => {
   const colors = file => readFileSync(new URL(file, import.meta.url), 'utf8').match(/stop-color="#[a-f0-9]{6}"/gi);
   const brand = colors('../src/assets/logo-pixelito-symbole.svg');
   assert.equal(brand.length, 5);
@@ -65,9 +65,11 @@ test('only the relief switch is interactive in the branded home scene and pricin
   for (const part of ['orbit', 'symbol']) {
     assert.match(home, new RegExp(`class="studio-mark__${part}" aria-hidden="true"`));
   }
+  assert.equal((home.match(/class="studio-mark__block studio-mark__block--/g) ?? []).length, 3);
+  assert.doesNotMatch(home, /studio-mark__flat|studio-mark__strip|--relief:/);
   const switches = home.match(/<button [^>]+role="switch"[^>]+>/g) ?? [];
   assert.equal(switches.length, 1);
-  assert.match(switches[0], /aria-label="Relief 3D du logo Pixelito"/);
+  assert.match(switches[0], /aria-label="Interrupteur Pixelito"/);
   assert.match(switches[0], /aria-checked="false"/);
   assert.match(switches[0], /disabled=""/);
   assert.match(home, /class="studio-mark__stage" data-waiting="" data-intro=""/);

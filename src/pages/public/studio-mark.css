@@ -8,29 +8,15 @@
   aspect-ratio: 1;
   top: 4%;
   left: 21.5%;
-  filter: drop-shadow(2px 12px 9px rgb(20 20 20 / calc(.16 * var(--relief))));
+  filter: drop-shadow(2px 12px 9px rgb(20 20 20 / .16));
 }
-/* Flat mode uses the original artwork, centred in the same 254-unit
-   frame as the model. Separate strips let the mark assemble before the click. */
-.studio-mark__flat, .studio-mark__strip {
-  position: absolute;
-  inset: 0;
-}
-.studio-mark__flat { opacity: calc(1 - var(--relief)); }
-.studio-mark__strip {
-  background: url('../../assets/logo-pixelito-symbole.svg') center / calc(22800% / 254) auto no-repeat;
-}
-.studio-mark__strip--top { clip-path: inset(0 0 69%); }
-.studio-mark__strip--middle { clip-path: inset(31% 0 31%); }
-.studio-mark__strip--bottom { clip-path: inset(69% 0 0); }
-.studio-mark__view { opacity: var(--relief); }
 .studio-mark__symbol > canvas {
   position: absolute;
   inset: 0;
   width: 100%;
   height: 100%;
 }
-.studio-mark__symbol:has(> canvas) > :is(.studio-mark__flat, .studio-mark__view) { display: none; }
+.studio-mark__symbol:has(> canvas) > .studio-mark__view { display: none; }
 /* The mark uses a parallel projection. Its front stays square to the viewer
    and its depth runs diagonally up to the right, like the source SVG. */
 .studio-mark__view, .studio-mark__blocks, .studio-mark__block {
@@ -93,7 +79,7 @@
   filter: drop-shadow(1px 7px 5px rgb(52 28 81 / .12));
 }
 .studio-mark__code { width: 25%; left: 1.5%; top: 1%; }
-.studio-mark__switch { width: 24%; right: -1%; top: 0; }
+.studio-mark__switch { --switch: 1; width: 24%; right: -1%; top: 0; }
 .studio-mark__track { filter: saturate(calc(1.2 * var(--switch))) brightness(calc(.73 + .23 * var(--switch))); }
 .studio-mark__knob {
   position: absolute;
@@ -172,34 +158,17 @@
       studio-float var(--period, 4s) ease-in-out var(--phase, 0s) infinite alternate;
     transition: translate 460ms cubic-bezier(.22, .72, .26, 1);
   }
-  /* Assemble along the same oblique axis as the mark. The faces remain
-     attached to their own block throughout, even during pointer movement. */
   .studio-mark__symbol { --offset: 0 2%; --turn: 0deg; --start: .94; --drift: 0, -3.5%; }
-  .studio-mark__blocks { animation: studio-angle 6s ease-in-out infinite alternate; }
-  .studio-mark__stage[data-intro] .studio-mark__strip {
-    animation: studio-assemble 880ms var(--arrival, 0ms) cubic-bezier(.24, .81, .21, 1) backwards;
-  }
-  .studio-mark__strip--top { --arrival: 125ms; --position: 5%, -7%; }
-  .studio-mark__strip--middle { --position: -11%, 5%; }
-  .studio-mark__strip--bottom { --arrival: 65ms; --position: -6%, 7%; }
-  .studio-mark__stage:not([data-dragging]) .studio-mark__symbol {
-    transition: filter 340ms ease-out;
-  }
-  .studio-mark__stage:not([data-dragging]) .studio-mark__flat {
-    transition: opacity 330ms cubic-bezier(.24, .8, .26, 1);
-  }
-  .studio-mark__stage:not([data-dragging]) .studio-mark__view {
-    transition: opacity 330ms cubic-bezier(.24, .8, .26, 1), transform 550ms cubic-bezier(.21, .68, .21, 1);
-  }
-  .studio-mark__stage:not([data-intro], [data-dragging]) .studio-mark__track { transition: filter 240ms ease-out; }
-  .studio-mark__stage:not([data-intro], [data-dragging]) .studio-mark__knob {
+  .studio-mark__blocks { animation: studio-angle 9s ease-in-out infinite; }
+  .studio-mark__stage:not([data-intro]) .studio-mark__switch:not([data-dragging]) .studio-mark__track { transition: filter 240ms ease-out; }
+  .studio-mark__stage:not([data-intro]) .studio-mark__switch:not([data-dragging]) .studio-mark__knob {
     transition: transform 340ms cubic-bezier(.24, 1.15, .34, 1), scale 150ms ease-out;
   }
   @media (hover: hover) {
     .studio-mark__switch:has(.studio-mark__handle:enabled:hover) .studio-mark__knob { scale: 1.055; }
   }
   .studio-mark__switch:has(.studio-mark__handle:active) .studio-mark__knob { scale: .96; }
-  .studio-mark__stage:not([data-intro]):is([data-dragging], :has(.studio-mark__handle:is(:hover, :focus-visible))) .studio-mark__switch {
+  .studio-mark__stage:not([data-intro]) .studio-mark__switch:is([data-dragging], :has(.studio-mark__handle:is(:hover, :focus-visible))) {
     animation-play-state: paused;
   }
   .studio-mark__code { --arrival: 150ms; --offset: 17% 21%; --turn: -13deg; --drift: 3%, -6%; --tilt: -5deg; --period: 4.2s; --phase: -2s; }
@@ -235,6 +204,7 @@
 }
 @media (prefers-reduced-motion: no-preference) and (any-pointer: fine) {
   .studio-mark__view {
+    transition: transform 550ms cubic-bezier(.21, .68, .21, 1);
     transform: rotateX(calc(var(--look-y) * -8deg)) rotateY(calc(var(--look-x) * 11deg));
   }
   .studio-mark__orbit { --travel: -1.6%; transition: translate 640ms ease-out; }
@@ -252,14 +222,12 @@
   100% { opacity: 0; stroke-dashoffset: -85; }
 }
 @keyframes studio-angle {
-  from { transform: rotateX(-3.5deg) rotateY(-4deg) var(--projection); }
-  to { transform: rotateX(3.5deg) rotateY(4deg) var(--projection); }
+  from, to { transform: var(--projection); }
+  25% { transform: rotateX(2deg) rotateY(2.5deg) var(--projection); }
+  75% { transform: rotateX(-2deg) rotateY(-2.5deg) var(--projection); }
 }
 @keyframes studio-arrive {
   from { translate: var(--offset); rotate: var(--turn); scale: var(--start, .79); }
-}
-@keyframes studio-assemble {
-  from { transform: translate(var(--position)); }
 }
 @keyframes studio-float {
   to { transform: translate(var(--drift)) rotate(var(--tilt, 0deg)); }

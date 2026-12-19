@@ -2,7 +2,7 @@
 
 ## Interrupteur et relief du logo (19 décembre 2026)
 
-Mathis souhaite pouvoir glisser l’interrupteur de l’accueil dans les deux sens une fois le clic de la flèche terminé. Garder la prise en main à la souris, au toucher et au clavier. Sur la branche de test, le glissement fait passer du symbole officiel à gauche aux trois rectangles mats en relief à droite. Préserver le défilement vertical du téléphone et l’accès immédiat au bouton quand les animations sont réduites.
+Mathis souhaite pouvoir glisser l’interrupteur de l’accueil dans les deux sens une fois le clic de la flèche terminé. Garder la prise en main à la souris, au toucher et au clavier. Mathis a validé le rendu 3D. Garder les trois rectangles mats en relief dès la première image et dans toutes les positions du bouton. Le glissement déplace la pastille et change la couleur du rail sans modifier le logo. Préserver le défilement vertical du téléphone et l’accès immédiat au bouton quand les animations sont réduites.
 
 ## Boutons, filtres et bords des forfaits (19 décembre 2026)
 

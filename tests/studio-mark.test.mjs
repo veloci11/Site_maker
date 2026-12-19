@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict'
 import test from 'node:test'
-import { studioBlocks, studioMesh } from '../src/lib/studio-geometry.ts'
+import { studioBlocks, studioMesh, studioVertexSize } from '../src/lib/studio-geometry.ts'
 import { switchKey, switchPosition } from '../src/lib/studio-switch.ts'
 
 test('the switch follows the initial grab in either direction and stops at both ends', () => {
@@ -26,23 +26,24 @@ test('directional keys select a state, leaving Tab, Enter and Space to the butto
   for (const key of ['Tab', ' ', 'Enter', 'ArrowDown']) assert.equal(switchKey(key), undefined)
 })
 
-test('the three closed solids fold back onto the six original corners of each band', () => {
+test('all three closed logo blocks retain their full depth', () => {
   const { vertices, indices } = studioMesh()
-  const corners = studioBlocks.map(() => new Set())
+  const depths = studioBlocks.map(() => new Set())
   const edges = new Map()
   const points = []
-  for (let i = 0; i < vertices.length; i += 9) {
-    const [x, y, z, nx, ny, nz, flatX, flatY, layer] = vertices.subarray(i, i + 9)
+  for (let i = 0; i < vertices.length; i += studioVertexSize) {
+    const [x, y, z, nx, ny, nz, layer] = vertices.subarray(i, i + studioVertexSize)
     assert.ok(Math.abs(Math.hypot(nx, ny, nz) - 1) < 1e-6)
-    const [left, top, width, height, depth] = studioBlocks[layer].box
+    const [left, top, width, height, depth] = studioBlocks[layer]
     assert.ok(x >= left && x <= left + width && y >= top && y <= top + height)
     assert.ok(z >= 0 && z <= Math.SQRT2 * depth + 1e-5)
-    corners[layer].add([flatX, flatY].map(n => n.toFixed(1)).join(','))
+    depths[layer].add(z)
     points.push([layer, x, y, z].join(','))
   }
   assert.equal(studioBlocks.length, 3)
-  for (const [layer, { outline }] of studioBlocks.entries()) {
-    for (const point of outline) assert.ok(corners[layer].has(point.map(n => n.toFixed(1)).join(',')))
+  for (const [layer, box] of studioBlocks.entries()) {
+    assert.equal(Math.min(...depths[layer]), 0)
+    assert.ok(Math.abs(Math.max(...depths[layer]) - box[4] * Math.SQRT2) < 1e-5)
   }
   // The face grids share physical edges even when the vertex indices differ.
   // An edge with only one neighbouring triangle leaves a crack at oblique angles.

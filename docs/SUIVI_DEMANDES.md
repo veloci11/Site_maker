@@ -1,3 +1,7 @@
+# Logo en relief permanent (19 décembre 2026)
+
+- [ ] Conserver le logo 3D validé dès l’arrivée et pendant toute la course de l’interrupteur. Garder le bouton manipulable après l’animation. Vérifié localement, à contrôler après publication.
+
 # Interrupteur et logo de l’accueil (19 décembre 2026)
 
 Vérifiés localement sur la branche de test. Cocher après contrôle de la version publiée.

@@ -2,7 +2,7 @@
 
 `create.py` modélise les éléments d’interface, les pictogrammes des étapes et ceux des rubriques du configurateur. Les rendus transparents utilisent Cycles, la transformation colorimétrique `Khronos PBR Neutral` et l’éclairage `studio.exr` fourni avec Blender 5.2. Le symbole officiel de navigation est indépendant de cette scène.
 
-Le relief du logo est calculé dans le navigateur. Les trois rectangles de `src/lib/studio-geometry.ts` utilisent le repère du SVG de 228 × 217, centré dans un carré de 254 unités. Conserver les six sommets du contour de chaque bande à plat. La traverse centrale reprend les cinq couleurs de `src/assets/logo-pixelito-symbole.svg`. Vérifier le dessin à plat, la mi-course et les inclinaisons extrêmes après toute modification. Maintenir les dimensions de secours dans `src/pages/public/studio-mark.css` en accord avec le maillage.
+Le relief du logo est calculé dans le navigateur. Les trois rectangles de `src/lib/studio-geometry.ts` utilisent le repère du SVG de 228 × 217, centré dans un carré de 254 unités. Conserver les trois volumes à chaque instant, y compris au chargement et pendant le glissement de la pastille. La traverse centrale reprend les cinq couleurs de `src/assets/logo-pixelito-symbole.svg`. Vérifier les deux positions du bouton, la mi-course et les inclinaisons extrêmes après toute modification. Maintenir les dimensions de secours dans `src/pages/public/studio-mark.css` en accord avec le maillage.
 
 Pour générer les images depuis la racine du site, lancer Blender en arrière-plan dans une session vide, puis convertir les PNG avec `cwebp`.
 

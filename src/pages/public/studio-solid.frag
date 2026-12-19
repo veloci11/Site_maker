@@ -1,7 +1,6 @@
 #version 300 es
 precision highp float;
 uniform vec3 stops[5];
-uniform float relief;
 in vec3 local;
 in vec3 surface;
 flat in float layer;
@@ -33,20 +32,17 @@ void main() {
   float light = max(0.,dot(n,key));
   float bevel = max(0., top + front - 1.);
   float grain = noise(gl_FragCoord.xy) + noise(gl_FragCoord.yx + 71.2) - 1.;
-  vec3 base;
   vec3 finish;
   if (layer == 1.) {
     // All three planes are cut from one continuous strip of the SVG ramp.
-    base = pigment(u);
+    vec3 base = pigment(u);
     float shadow = smoothstep(.44,.8,u) * top * (.52 + .48 * smoothstep(0.,52.,local.z));
     float exposure = .893 + .123 * light + .014 * top - .217 * side;
     finish = base * (exposure - .105 * shadow);
     finish += vec3(.066 * top + .166 * bevel + .005 * light);
     finish -= vec3(.043,.024,.021) * smoothstep(109.,148.,xy.y);
-    base += .048 * grain;
     finish += .060 * grain;
   } else {
-    base = vec3(8./255.);
     float shade = layer > 1.5 ? smoothstep(25.,91.,xy.x) * top : 0.;
     float graphite = .018 + .065 * light + .159 * top + .081 * side;
     graphite += .19 * bevel + .024 * (1.-u) - .087 * shade;
@@ -55,5 +51,5 @@ void main() {
     graphite += .018 * top * smoothstep(0.,45.,local.z);
     finish = vec3(graphite) * vec3(.978,.982,1.04) + .033 * grain;
   }
-  color = vec4(mix(base, finish, relief), 1.);
+  color = vec4(finish, 1.);
 }
