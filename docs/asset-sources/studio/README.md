@@ -1,6 +1,6 @@
 # Objets flottants de Pixelito
 
-`create.py` modélise les éléments d’interface, les pictogrammes des étapes et ceux des rubriques du configurateur. Les rendus transparents utilisent Cycles et l’éclairage `studio.exr` fourni avec Blender 5.2. Le logo de l’accueil est construit directement en CSS 3D dans `src/pages/public/studio-mark.css`. Le symbole officiel de navigation est indépendant de cette scène.
+`create.py` modélise les éléments d’interface, les pictogrammes des étapes et ceux des rubriques du configurateur. Les rendus transparents utilisent Cycles, la transformation colorimétrique `Khronos PBR Neutral` et l’éclairage `studio.exr` fourni avec Blender 5.2. Le logo de l’accueil est construit directement en CSS 3D dans `src/pages/public/studio-mark.css`. Le symbole officiel de navigation est indépendant de cette scène.
 
 Pour générer les images depuis la racine du site, lancer Blender en arrière-plan dans une session vide, puis convertir les PNG avec `cwebp`.
 
@@ -15,6 +15,7 @@ done
 Le mode `draft` permet de contrôler le cadrage rapidement. Pour refaire un seul objet, donner son nom après le mode. Les PNG de travail restent dans ce dossier. Seuls les rendus utilisés sont exportés en WebP vers `src/assets/studio`.
 
 - Le curseur `compose` conserve sa tranche en titane et son inclinaison modérée. Le curseur d’accueil utilise la même découpe et un biseau teinté aux cinq couleurs de la marque.
-- Utiliser la même caméra pour `toggle` et `knob`. Le déplacement du bouton et la pointe du curseur sont calés dans `studio-mark.css`.
+- Les profils de `shell` décrivent le retrait du contour, la hauteur et le matériau de chaque tranche. Conserver les faces mates et limiter la bande colorée aux arêtes et aux détails.
+- Utiliser la même caméra pour `toggle` et `knob`. La course du bouton suit l’axe projeté du rail. Le pivot du curseur est sa pointe à 20,8 % de la largeur et 13,2 % de la hauteur. Vérifier le contact à 1 240 ms dans `studio-mark.css` après un changement de cadrage.
 - Les trois couches `lining`, `letter` et `envelope` partagent la vue `envelope_view`. Conserver tout le transparent autour de chaque objet pour que le courrier passe derrière le rabat.
 - Les bulles `question` et `reply` sont composées séparément dans `studio-scenes.css`. Les autres rendus illustrent la sécurité, les données personnelles, les étapes du projet, la confirmation et les rubriques du configurateur.

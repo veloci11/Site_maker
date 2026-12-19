@@ -85,6 +85,22 @@ test('only consecutive project steps are linked by decorative arrows', async () 
   }
 });
 
+test('gallery filters, badges and comparison buttons share a decorative plan surface', async () => {
+  const gallery = await renderPublicPage('/exemples', defaultPricing);
+  const comparison = await renderPublicPage('/forfaits', defaultPricing);
+  const ink = '<span class="plan-ink" aria-hidden="true"></span>';
+  assert.equal(gallery.split(ink).length - 1, 3 + (gallery.match(/class="public-example-tag /g) ?? []).length);
+  assert.match(gallery, /<button [^>]*aria-pressed="true">Tous<\/button>/);
+  for (const variant of ['vitrine', 'connecte', 'immersif']) {
+    assert.ok(gallery.includes(`class="public-gallery-filter pricing-card--${variant}" aria-pressed="false">${ink}`));
+    assert.ok(gallery.includes(`class="public-example-tag pricing-card--${variant}">${ink}`));
+    assert.ok(existsSync(new URL('../src/assets/ink-' + variant + '.webp', import.meta.url)));
+  }
+  const buttons = comparison.match(/class="plan-cta comparison-cta [^<]+<span [^>]+>/g) ?? [];
+  assert.equal(buttons.length, 6);
+  assert.equal(comparison.split(ink).length - 1, buttons.length);
+});
+
 test('the decorative FAQ and contact scenes keep their space without adding controls', async () => {
   const home = await renderPublicPage('/', defaultPricing);
   const faq = await renderPublicPage('/faq', defaultPricing);
@@ -122,7 +138,7 @@ test('the decorative FAQ and contact scenes keep their space without adding cont
 test('high-density studio objects have transparent padding and matching layer dimensions', async () => {
   const { default: sharp } = await import('sharp');
   const sizes = new Map();
-  for (const name of ['cursor', 'code', 'arrow', 'toggle', 'knob', 'lining', 'letter', 'envelope',
+  for (const name of ['cursor', 'compose', 'code', 'arrow', 'toggle', 'knob', 'lining', 'letter', 'envelope',
     'shield', 'privacy', 'question', 'reply', 'message', 'check', 'features', 'essentials', 'content', 'launch', 'visibility']) {
     const file = readFileSync(new URL('../src/assets/studio/' + name + '.webp', import.meta.url));
     const { data, info } = await sharp(file).extractChannel('alpha').raw().toBuffer({ resolveWithObject: true });

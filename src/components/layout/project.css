@@ -161,7 +161,7 @@
     faces the other way in the original render. */
  .configurator-group__icon { --level:7deg; transition:transform 360ms cubic-bezier(.2,.8,.25,1); }
  .configurator-group__icon[data-group="content"] { --level:-7deg; }
- .configurator-group__icon[data-group="essentials"] { --level:11deg; }
+ .configurator-group__icon[data-group="essentials"] { --level:8deg; }
  .accordion-trigger:focus-visible .configurator-group__icon { transform:translateY(-2px) rotate(var(--level)); }
  @media (hover:hover) {
   .accordion-trigger:hover .configurator-group__icon { transform:translateY(-2px) rotate(var(--level)); }

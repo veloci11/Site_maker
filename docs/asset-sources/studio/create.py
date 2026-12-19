@@ -13,14 +13,14 @@ mode, *names = sys.argv[sys.argv.index("--") + 1 :]
 bpy.ops.wm.read_factory_settings(use_empty=True)
 sc = bpy.context.scene
 sc.render.engine = "CYCLES"
-sc.cycles.samples = 32 if mode == "final" else 5
+sc.cycles.samples = 32 if mode == "final" else 10
 sc.cycles.use_denoising = True
 sc.cycles.max_bounces = 8
 sc.render.film_transparent = True
 sc.render.image_settings.file_format = "PNG"
 sc.render.image_settings.color_mode = "RGBA"
-sc.view_settings.view_transform = "AgX"
-sc.view_settings.look = "AgX - Medium High Contrast"
+sc.view_settings.view_transform = "Khronos PBR Neutral"
+sc.view_settings.look = "None"
 sc.world = bpy.data.worlds.new("Softbox")
 sc.world.use_nodes = True
 world = sc.world.node_tree
@@ -32,7 +32,7 @@ tex.image = bpy.data.images.load(
     )
 )
 world.links.new(tex.outputs[0], world.nodes["Background"].inputs[0])
-world.nodes["Background"].inputs[1].default_value = 0.65
+world.nodes["Background"].inputs[1].default_value = 0.37
 bpy.ops.object.camera_add(location=(0, 0, 9))
 cam = sc.camera = bpy.context.object
 cam.data.type = "ORTHO"
@@ -49,13 +49,13 @@ def softbox(loc, power, width, height, color):
     ob.rotation_euler = Vector(loc).to_track_quat("Z", "Y").to_euler()
 
 
-softbox((-4, 4, 5), 450, 4, 2.4, (1, 0.94, 0.98))
-softbox((3, 3, -1), 380, 2, 4, (1, 0.58, 0.74))
-softbox((-3, -3, -1), 240, 2, 4, (0.46, 0.63, 1))
-softbox((4, -1, 3), 100, 1, 3, (0.65, 0.78, 1))
+softbox((-4.2, 4.9, 6), 520, 3.8, 3.1, (1, 0.965, 0.98))
+softbox((2, 4, -1), 480, 2, 4, (1, 0.75, 0.86))
+softbox((-3, -3, -1), 180, 2, 4, (0.58, 0.81, 1))
+softbox((4, -1, 3), 80, 1.4, 3, (0.75, 0.86, 1))
 
 
-def mat(name, color, metal=0, rough=0.3, coat=0.3):
+def mat(name, color, metal, rough, coat):
     m = bpy.data.materials.new(name)
     m.use_nodes = True
     t = m.node_tree
@@ -71,17 +71,17 @@ def mat(name, color, metal=0, rough=0.3, coat=0.3):
     return m
 
 
-milk = mat("Porcelaine", (1.25, 1.25, 1.27), 0.03, 0.44, 0.016)
+milk = mat("Porcelaine", (1.14, 1.17, 1.22), 0.03, 0.44, 0.016)
 ink = mat("Carbone", (0.003, 0.003, 0.004), 0.16, 0.5, 0)
-graphite = mat("Graphite", (0.024, 0.025, 0.03), 0.36, 0.44, 0.01)
-titanium = mat("Titane", (0.34, 0.36, 0.41), 0.83, 0.36, 0.04)
-blue = mat("Indigo", (0.02, 0.13, 0.7), 0.12, 0.42, 0.015)
+graphite = mat("Graphite", (0.018, 0.019, 0.025), 0.5, 0.46, 0)
+titanium = mat("Titane", (0.38, 0.4, 0.47), 0.76, 0.41, 0)
+blue = mat("Indigo", (0.012, 0.183, 0.875), 0.08, 0.57, 0)
 
 
 def band_material():
     # Match the five sRGB stops of pixelito-band.svg in scene-linear light.
     stops = ("f899d8", "e4b2ed", "bdc6fa", "8cdcff", "62d8f7")
-    material = mat("Bande Pixelito", (1, 1, 1), 0.05, 0.54, 0)
+    material = mat("Bande Pixelito", (1, 1, 1), 0.02, 0.52, 0)
     graph = material.node_tree
     axis = graph.nodes.new("ShaderNodeSeparateXYZ")
     coords = graph.nodes.new("ShaderNodeTexCoord")
@@ -99,6 +99,9 @@ def band_material():
 
 
 band = band_material()
+slate = mat("Ardoise", (0.058, 0.059, 0.074), 0.47, 0.43, 0)
+pearl = mat("Nacre", (0.75, 0.774, 0.844), 0.32, 0.5, 0)
+screen = mat("Écran mat", (0.002, 0.002, 0.005), 0.26, 0.64, 0)
 
 
 def mesh(name, verts, faces, material, bevel=0):
@@ -167,111 +170,162 @@ def curve(a, b, c, d, steps=24):
     ]
 
 
+# A single closed shell. Adjacent rings share their vertices, including
+# between finishes. Each tuple defines inset, height and material up to it.
+def shell(name, outline, profile):
+    rings = [outline(d) for d, z, m in profile]
+    n = len(rings[0])
+    vertices = [(x, y, z) for ring, (_, z, _) in zip(rings, profile) for x, y in ring]
+    last = n * (len(profile) - 1)
+    faces = [tuple(reversed(range(n))), tuple(range(last, last + n))]
+    for base in range(0, last, n):
+        for i in range(n):
+            a, b = base + i, base + (i + 1) % n
+            faces.append((a, b, b + n, a + n))
+    body = mesh(name, vertices, faces, profile[0][2])
+    slots = {profile[0][2]: 0}
+    for _, _, m in profile:
+        if m not in slots:
+            slots[m] = len(slots)
+            body.data.materials.append(m)
+    for i, face in enumerate(body.data.polygons):
+        if i < 2:
+            face.use_smooth = False
+        layer = i * (len(profile) - 1) if i < 2 else 1 + (i - 2) // n
+        face.material_index = slots[profile[layer][2]]
+    return body
+
+
+def case(name, w, h, r, profile):
+    return shell(name, lambda d: rounded_rect(w - d * 2, h - d * 2, r - d), profile)
+
+
+def inset_outline(points, distance):
+    # Intersect the inward parallels. Scale about the origin would give
+    # a different bevel width on each arm of the pointer.
+    def normal(a, b):
+        v = Vector(b) - Vector(a)
+        return Vector((-v.y, v.x)).normalized()
+
+    edges = [normal(a, b) for a, b in zip(points, points[1:] + points[:1])]
+    result = []
+    for i, point in enumerate(points):
+        left, right = edges[i - 1], edges[i]
+        offset = (left + right) * distance / (1 + left.dot(right))
+        result.append(tuple(Vector(point) + offset))
+    return result
+
+
+def soften(points, distance):
+    """Round a polygon's vertices without changing its straight stretches."""
+    contour = []
+    for i, p in enumerate(points):
+        vertex = Vector(p)
+        l = Vector(points[i - 1]) - vertex
+        r = Vector(points[(i + 1) % len(points)]) - vertex
+        radius = min(distance, 0.41 * l.length, 0.41 * r.length)
+        a = vertex + l.normalized() * radius
+        b = vertex + r.normalized() * radius
+        contour += curve(a, vertex, vertex, b, 8)
+    return contour
+
+
+def circle(name, radius, profile):
+    return shell(name, lambda d: [
+        ((radius - d) * cos(i * pi / 64), (radius - d) * sin(i * pi / 64))
+        for i in range(128)
+    ], profile)
+
+
 def shield():
     half = curve((0, 1.66), (0.49, 1.37), (0.94, 1.23), (1.43, 1.13))
     half += curve((1.43, 1.13), (1.44, -0.07), (1.55, -0.98), (0, -1.76))
     outline = half + [(0, -1.76)] + [(-x, y) for x, y in half[:0:-1]]
-    for scale, z, depth, material, bevel in [
-        (1, -0.34, 0.43, ink, 0.074),
-        (0.987, 0.065, 0.14, band, 0.044),
-        (0.864, 0.19, 0.166, graphite, 0.058),
-    ]:
-        extrude("Écu", [(x * scale, y * scale) for x, y in outline], z, z + depth, material, bevel)
-    extrude(
-        "Contrôle",
-        [(-0.83, 0.08), (-0.57, 0.34), (-0.23, 0.00), (0.59, 0.82),
-         (0.85, 0.56), (-0.23, -0.53)],
-        0.34, 0.46, milk, 0.047,
-    )
+    shell("Protection", lambda d: [(x * (1 - d), y * (1 - d)) for x, y in reversed(outline)], [
+        (0.073, -0.349, ink), (0.011, -0.274, graphite), (0, -0.039, graphite),
+        (0.018, 0.085, titanium), (0.053, 0.144, band), (0.137, 0.15, band),
+        (0.153, 0.136, graphite), (0.168, 0.175, slate), (0.203, 0.206, graphite),
+    ])
+    points = [(-0.818, 0.086), (-0.597, 0.319), (-0.233, -0.032),
+              (0.592, 0.769), (0.824, 0.525), (-0.231, -0.488)]
+    extrude("Contrôle", soften(points, 0.063), 0.199, 0.327, milk, 0.023)
 
 
 def privacy():
-    # Brushed steel shackle, pastel gasket and matte case with a raised keyway.
-    bow = [(0.986, 0.07)]
-    for radius, direction in [(0.986, 1), (0.568, -1)]:
-        bow.extend(
-            (direction * radius * cos(a), 0.752 + radius * sin(a))
-            for a in (pi * i / 56 for i in range(57))
-        )
-        if direction == 1:
-            bow.extend([(-radius, 0.07), (-0.568, 0.07)])
-    bow.append((0.568, 0.07))
-    extrude("Anse", bow, -0.25, 0.18, titanium, 0.185)
-    for w, h, z0, z1, m, bevel in [
-        (2.79, 2.04, -0.44, 0.12, ink, 0.103),
-        (2.76, 2.01, 0.09, 0.28, band, 0.054),
-        (2.48, 1.73, 0.24, 0.428, graphite, 0.074),
-    ]:
-        keycap(w, h, 0.35, z0, z1, m, bevel).location.y = -0.615
-    hole = [(0.15, -1.054), (0.118, -0.655)]
-    hole += [(0.295 * cos(t), -0.437 + 0.295 * sin(t)) for t in (radians(i) for i in range(-65, 246, 5))]
-    extrude("Serrure", hole + [(-0.118, -0.655), (-0.15, -1.054)], 0.41, 0.496, milk, 0.033)
+    # The steel arc slides into the two openings in the top of the case.
+    shackle = bpy.data.curves.new("Anse", "CURVE")
+    shackle.dimensions = "3D"
+    shackle.bevel_depth = 0.194
+    shackle.bevel_resolution = 9
+    shackle.use_fill_caps = True
+    path = shackle.splines.new("POLY")
+    path.points.add(66)
+    path.points[0].co = (0.759, 0.133, -0.066, 1)
+    for i in range(65):
+        t = pi * i / 64
+        path.points[i + 1].co = (0.759 * cos(t), 0.751 + 0.759 * sin(t), -0.066, 1)
+    path.points[66].co = (-0.759, 0.133, -0.066, 1)
+    bow = bpy.data.objects.new("Anse", shackle)
+    sc.collection.objects.link(bow)
+    bow.parent = root
+    bow.data.materials.append(titanium)
+    case("Cadenas", 2.806, 2.073, 0.364, [
+        (0.157, -0.445, ink), (0.041, -0.416, ink), (0, -0.327, graphite),
+        (0, 0.191, graphite), (0.034, 0.265, titanium), (0.083, 0.287, band),
+        (0.169, 0.292, band), (0.181, 0.268, ink), (0.207, 0.325, slate),
+        (0.239, 0.336, graphite),
+    ]).location.y = -0.586
+    hole = [(0.171, -1.104), (0.127, -0.656)]
+    hole += [(0.317 * cos(t), -0.387 + 0.317 * sin(t)) for t in (radians(i) for i in range(-65, 246, 5))]
+    extrude("Serrure", hole + [(-0.127, -0.656), (-0.171, -1.104)], 0.318, 0.399, milk, 0.021)
 
 
 def code():
-    # The editor shares the rim and graphite back with the other controls.
-    keycap(3.50, 2.78, 0.355, -0.48, -0.13, ink, 0.085)
-    keycap(3.45, 2.73, 0.34, -0.16, -0.048, band, 0.033)
-    keycap(3.39, 2.67, 0.32, -0.078, 0.30, graphite, 0.081)
-    keycap(3.09, 1.91, 0.215, 0.28, 0.337, ink, 0.027).location.y = -0.244
+    case("Éditeur", 3.64, 2.85, 0.364, [
+        (0.117, -0.431, ink), (0.052, -0.413, ink), (0.016, -0.377, ink),
+        (0, -0.308, graphite), (0, -0.158, graphite), (0, -0.071, band),
+        (0, 0.117, slate), (0.021, 0.188, titanium), (0.049, 0.211, titanium),
+        (0.071, 0.214, graphite), (0.096, 0.218, graphite),
+    ])
+    case("Écran", 3.32, 2.018, 0.228, [
+        (0, 0.20, slate), (0, 0.226, titanium), (0.027, 0.272, graphite),
+        (0.057, 0.269, ink), (0.094, 0.233, screen),
+    ]).location.y = -0.257
     for i, tone in enumerate([(0.93, 0.28, 0.63), (0.54, 0.55, 1), (0.09, 0.72, 0.97)]):
-        keycap(0.171, 0.171, 0.085, 0.289, 0.333, mat("Onglet", tone, 0, 0.55, 0), 0.018).location = (
-            -1.32 + i * 0.287, 1.013, 0,
-        )
-    keycap(1.54, 0.104, 0.05, 0.29, 0.327, titanium, 0.016).location = (0.616, 1.013, 0)
+        circle("Témoin", 0.108, [
+            (0, 0.209, ink), (0.014, 0.235, ink),
+            (0.022, 0.253, mat("Onglet", tone, 0, 0.55, 0)),
+        ]).location = (-1.409 + i * 0.31, 1.014, 0)
+    keycap(1.686, 0.168, 0.083, 0.214, 0.237, ink, 0.009).location = (0.617, 1.012, 0)
+    keycap(1.575, 0.071, 0.035, 0.232, 0.241, titanium, 0.003).location = (0.617, 1.012, 0)
     for d in (-1, 1):
-        poly = [
-            (0.43, 0.11),
-            (0.89, 0.51),
-            (1.05, 0.32),
-            (0.68, 0),
-            (1.05, -0.32),
-            (0.89, -0.51),
-            (0.43, -0.11),
-        ]
-        extrude(
-            "Chevron", [(d * (1.48 - x), y - 0.24) for x, y in poly], 0.33, 0.398, milk, 0.021
-        )
-    extrude(
-        "Slash",
-        [(-0.366, -0.64), (0.135, 0.64), (0.366, 0.64), (-0.135, -0.64)],
-        0.33,
-        0.398,
-        milk,
-        0.021,
-    ).location.y = -0.24
+        p = [(0.986, 0), (0.509, 0.421), (0.642, 0.579), (1.222, 0.064),
+             (1.222, -0.064), (0.642, -0.579), (0.509, -0.421)]
+        extrude("Chevron", soften([(d * x, y - 0.253) for x, y in p], 0.04),
+                0.231, 0.314, milk, 0.009)
+    slash = [(-0.355, -0.674), (0.118, 0.674), (0.355, 0.674), (-0.118, -0.674)]
+    extrude("Barre", soften(slash, 0.028), 0.231, 0.314, band, 0.009).location.y = -0.253
 
 
 def pointer(deep=False):
-    shape = [
-        (-1.16, 1.42),
-        (-0.82, -1.11),
-        (-0.18, -0.46),
-        (0.65, -1.43),
-        (1.23, -0.93),
-        (0.34, 0.02),
-        (1.13, 0.37),
+    points = [
+        (-1.188, 1.57), (-0.844, -1.265), (-0.171, -0.531),
+        (0.516, -1.475), (1.066, -1.070), (0.401, -0.147), (1.358, 0.206),
     ]
-    # A heavier base for the smaller step icon, a fine band for the hero.
-    extrude("Base", shape, -0.46 if deep else -0.38, 0.13, graphite, 0.068)
-    extrude("Biseau", shape, 0.1, 0.27, titanium if deep else band, 0.042)
-    extrude("Liseré", shape, 0.255, 0.345, milk, 0.034)
-    extrude(
-        "Pointe",
-        [
-            (-1.055, 1.278),
-            (-0.759, -0.927),
-            (-0.176, -0.334),
-            (0.659, -1.31),
-            (1.107, -0.923),
-            (0.196, 0.049),
-            (0.923, 0.371),
-        ],
-        0.335,
-        0.421,
-        ink,
-        0.036,
-    )
+
+    def outline(d):
+        return soften(inset_outline(points, d), 0.077)
+
+    base = -0.615 if deep else -0.435
+    shell("Curseur", outline, [
+        (0.082, base, ink), (0.024, base + 0.026, ink),
+        (0, base + 0.085, graphite), (0, -0.009, graphite),
+        (0, 0.084, titanium if deep else band),
+        (0, 0.159, slate), (0.009, 0.20, titanium),
+        (0.033, 0.24, pearl), (0.068, 0.253, pearl),
+        (0.081, 0.253, pearl), (0.101, 0.239, slate),
+        (0.114, 0.251, ink), (0.132, 0.256, ink),
+    ])
 
 
 def speech(name):
@@ -282,12 +336,21 @@ def speech(name):
     # Replace the middle of the lower edge with a softly tapered speech tail.
     bottom = -h * 0.5
     outline[57:57] = [
-        (-0.81, bottom), (-0.865, bottom - 0.49), (-0.79, bottom - 0.52),
+        (-0.856, bottom), (-0.892, bottom - 0.478), (-0.832, bottom - 0.51),
         (-0.125, bottom),
     ]
     outline = [(-x if reply else x, y + 0.19) for x, y in outline]
-    extrude("Dos", outline, -0.32, 0.03, titanium if reply else ink, 0.07)
-    extrude("Bulle", outline, -0.03, 0.32, band if reply else graphite, 0.076)
+    # A thin pastel insert follows the continuous side wall. The two
+    # bubbles face each other, so keep the winding of the mirrored rim.
+    if reply:
+        outline.reverse()
+    front = band if reply else graphite
+    shell("Bulle", lambda d: [(x * (1 - 0.79 * d), y * (1 - d)) for x, y in outline], [
+        (0.112, -0.377, ink), (0.047, -0.344, ink), (0, -0.251, graphite),
+        (0, -0.078, graphite), (0, 0.022, band if not reply else titanium),
+        (0, 0.159, front), (0.016, 0.245, front), (0.057, 0.305, front),
+        (0.119, 0.324, front),
+    ])
     if question:
         hook = curve((-0.626, 0.571), (-0.598, 1.24), (0.53, 1.365), (0.619, 0.684))
         hook += curve((0.619, 0.684), (0.691, 0.216), (0.161, 0.194), (0.158, -0.035))
@@ -298,9 +361,12 @@ def speech(name):
         keycap(0.407, 0.407, 0.202, 0.312, 0.432, milk, 0.028).location = (-0.013, -0.51, 0)
     else:
         for i in (-1, 0, 1):
-            keycap(0.421, 0.421, 0.21, 0.312, 0.432, ink if reply else milk, 0.046).location = (
-                i * 0.713, 0.19, 0,
-            )
+            face = ink if reply else milk
+            circle("Point", 0.236, [
+                (0, 0.318, graphite if reply else titanium),
+                (0, 0.372, graphite if reply else titanium),
+                (0.021, 0.413, face), (0.054, 0.426, face),
+            ]).location = (i * 0.71, 0.186, 0)
 
 
 def letterhead():
@@ -358,180 +424,173 @@ def envelope(layer):
 
 
 def check():
-    pts = [
-        (-1.3, -0.05),
-        (-0.93, 0.36),
-        (-0.37, -0.13),
-        (0.96, 1.05),
-        (1.32, 0.64),
-        (-0.37, -0.93),
+    points = [
+        (-1.354, -0.035), (-1.009, 0.331), (-0.381, -0.234),
+        (1.048, 1.116), (1.384, 0.751), (-0.379, -0.946),
     ]
-    extrude("Dos", pts, -0.31, -0.042, ink, 0.058)
-    extrude("Liseré", pts, -0.076, 0.076, band, 0.034)
-    extrude("Validation", pts, 0.059, 0.278, graphite, 0.06)
+    shell("Validation", lambda d: soften(inset_outline(points, d), 0.099), [
+        (0.057, -0.34, ink), (0.008, -0.295, graphite), (0, -0.182, graphite),
+        (0, -0.042, band), (0, 0.127, slate), (0.013, 0.198, titanium),
+        (0.053, 0.221, graphite), (0.071, 0.226, graphite),
+    ])
 
 
 def toggle(name):
-    chassis = [
-        keycap(3.53, 1.93, 0.964, -0.415, -0.13, ink, 0.078),
-        keycap(3.49, 1.89, 0.944, -0.15, -0.045, titanium, 0.041),
-        keycap(3.45, 1.85, 0.924, -0.069, 0.096, graphite, 0.049),
-        keycap(3.28, 1.68, 0.839, 0.087, 0.118, blue, 0.015),
-    ]
+    # The track is recessed below the upper metal lip. The two parts are
+    # rendered at the same angle and slide along the projected local X axis.
+    chassis = case("Interrupteur", 3.62, 1.98, 0.989, [
+        (0.114, -0.39, ink), (0.063, -0.381, ink), (0.016, -0.34, graphite),
+        (0, -0.266, graphite), (0, -0.125, graphite), (0, -0.082, band),
+        (0, 0.039, slate), (0.011, 0.079, titanium), (0.043, 0.108, titanium),
+        (0.078, 0.117, graphite), (0.116, 0.117, graphite),
+        (0.134, 0.091, ink), (0.143, 0.019, ink),
+        (0.163, 0.002, blue), (0.175, 0.001, blue),
+    ])
     if name == "knob":
-        for ob in chassis:
-            ob.visible_camera = False
-        keycap(1.456, 1.456, 0.727, 0.121, 0.322, titanium, 0.042)
-        keycap(1.442, 1.442, 0.72, 0.271, 0.482, milk, 0.071)
+        chassis.visible_camera = False
+        circle("Bouton", 0.762, [
+            (0.091, 0.012, ink), (0.041, 0.036, ink), (0, 0.084, slate),
+            (0, 0.224, titanium), (0.009, 0.258, pearl), (0.032, 0.286, pearl),
+            (0.061, 0.309, milk), (0.088, 0.322, milk),
+            (0.092, 0.322, milk), (0.104, 0.313, pearl), (0.12, 0.321, milk),
+            (0.14, 0.323, milk),
+        ])
 
 
 def arrow():
-    keycap(3.45, 2.32, 1.15, -0.41, -0.123, graphite, 0.078)
-    keycap(3.43, 2.30, 1.14, -0.16, -0.023, band, 0.044)
-    keycap(3.37, 2.24, 1.11, -0.055, 0.3, milk, 0.097)
+    case("Bouton Suivant", 3.60, 2.035, 1.016, [
+        (0.125, -0.444, ink), (0.065, -0.421, graphite), (0.023, -0.383, graphite),
+        (0.015, -0.321, graphite), (0.015, -0.205, graphite), (0.038, -0.17, ink),
+        (0.038, -0.141, ink), (0, -0.121, titanium), (0, -0.052, band),
+        (0, 0.116, pearl), (0.012, 0.176, pearl), (0.049, 0.225, milk),
+        (0.104, 0.262, milk), (0.186, 0.278, milk),
+    ])
     pts = [
-        (-0.9, -0.146),
-        (0.32, -0.146),
-        (-0.082, -0.53),
-        (0.12, -0.742),
-        (0.91, 0),
-        (0.12, 0.742),
-        (-0.082, 0.53),
-        (0.32, 0.146),
-        (-0.9, 0.146),
+        (-0.926, -0.116), (0.396, -0.116), (-0.033, -0.539),
+        (0.162, -0.689), (0.862, 0), (0.162, 0.689),
+        (-0.033, 0.539), (0.396, 0.116), (-0.926, 0.116),
     ]
-    extrude("Suivant", pts, 0.295, 0.339, ink, 0.02)
+    extrude("Suivant", soften(pts, 0.045), 0.273, 0.295, ink, 0.01)
 
 
 def window():
-    sky = mat("Ciel", (0.112, 0.525, 0.926), 0.12, 0.53, 0)
-    keycap(3.43, 2.74, 0.38, -0.36, 0.14, ink, 0.1)
-    keycap(3.4, 2.71, 0.37, 0.03, 0.28, milk, 0.08)
-    for i, color in enumerate([graphite, graphite, graphite]):
-        keycap(0.21, 0.21, 0.104, 0.264, 0.325, color, 0.021).location = (
-            -1.29 + i * 0.335,
-            0.95,
-            0,
-        )
-    keycap(1.34, 0.14, 0.069, 0.27, 0.31, titanium, 0.015).location = (0.72, 0.95, 0)
-    keycap(2.84, 0.072, 0.035, 0.27, 0.31, titanium, 0.013).location.y = 0.62
-    keycap(1.27, 1.37, 0.19, 0.278, 0.39, band, 0.034).location = (-0.81, -0.3, 0)
-    keycap(0.3, 0.3, 0.149, 0.38, 0.43, milk, 0.02).location = (-1.12, 0.065, 0)
-    extrude(
-        "Montagne",
-        [
-            (-1.39, -0.77),
-            (-0.93, -0.22),
-            (-0.74, -0.43),
-            (-0.6, -0.26),
-            (-0.235, -0.75),
-            (-0.235, -0.91),
-            (-1.39, -0.91),
-        ],
-        0.37,
-        0.44,
-        graphite,
-        0.033,
-    )
-    for width, y, material in [
-        (1.26, 0.24, ink),
-        (0.96, -0.08, graphite),
-        (1.2, -0.38, graphite),
-    ]:
-        keycap(width, 0.146, 0.072, 0.28, 0.333, material, 0.018).location = (
-            width / 2 + 0.07,
-            y,
-            0,
-        )
-    keycap(0.88, 0.32, 0.155, 0.27, 0.393, sky, 0.06).location = (0.51, -0.82, 0)
+    case("Navigateur", 3.56, 2.834, 0.308, [
+        (0.117, -0.417, ink), (0.034, -0.392, graphite), (0, -0.305, graphite),
+        (0, -0.077, graphite), (0, 0.019, band),
+        (0, 0.142, slate), (0.04, 0.197, titanium), (0.071, 0.21, graphite),
+    ])
+    keycap(3.355, 2.024, 0.156, 0.189, 0.297, milk, 0.04).location.y = -0.307
+    for i, tone in enumerate([(0.93, 0.28, 0.63), (0.54, 0.55, 1), (0.09, 0.72, 0.97)]):
+        keycap(0.19, 0.19, 0.094, 0.207, 0.252, mat("Onglet", tone, 0, 0.55, 0),
+               0.014).location = (-1.36 + i * 0.319, 1.015, 0)
+    keycap(1.452, 0.137, 0.067, 0.207, 0.264, titanium, 0.015).location = (0.694, 1.015, 0)
+    keycap(1.244, 1.395, 0.162, 0.295, 0.391, band, 0.034).location = (-0.79, -0.30, 0)
+    keycap(0.326, 0.326, 0.162, 0.38, 0.44, milk, 0.02).location = (-1.1, 0.047, 0)
+    peaks = [(-1.348, -0.785), (-0.927, -0.224), (-0.727, -0.461), (-0.547, -0.25),
+             (-0.234, -0.775), (-0.234, -0.921), (-1.348, -0.921)]
+    extrude("Montagne", soften(peaks, 0.032), 0.386, 0.445, graphite, 0.021)
+    for w, y in [(1.285, 0.237), (1.016, -0.108)]:
+        keycap(w, 0.178, 0.085, 0.291, 0.363, graphite, 0.021).location = (w / 2 + 0.095, y, 0)
+    keycap(0.98, 0.385, 0.186, 0.297, 0.408, blue, 0.047).location = (0.585, -0.773, 0)
 
 
 def chart():
-    aqua = mat("Cyan", (0.032, 0.585, 1), 0.08, 0.48, 0)
-    berry = mat("Rose", (0.946, 0.17, 0.568), 0.08, 0.46, 0)
-    iris = mat("Iris", (0.385, 0.275, 1), 0.12, 0.48, 0)
-    for i, (height, material) in enumerate(
-        [(0.78, berry), (1.36, iris), (2.025, aqua)]
-    ):
-        keycap(0.77, height, 0.14, -0.48, 0.35, material, 0.114).location = (
-            0.991 * (i - 1),
-            height / 2 - 1.42,
-            0,
-        )
-    extrude(
-        "Progression",
-        [
-            (-1.55, 0.045),
-            (-0.55, 0.984),
-            (-0.1, 0.69),
-            (0.64, 1.39),
-            (0.3, 1.393),
-            (0.3, 1.725),
-            (1.23, 1.725),
-            (1.23, 0.78),
-            (0.89, 0.78),
-            (0.89, 1.14),
-            (-0.08, 0.204),
-            (-0.53, 0.52),
-            (-1.31, -0.225),
-        ],
-        -0.18,
-        0.27,
-        graphite,
-        0.064,
-    )
+    tones = [
+        mat("Rose", (0.91, 0.222, 0.617), 0.09, 0.51, 0),
+        mat("Lilas", (0.475, 0.423, 0.951), 0.09, 0.51, 0),
+        mat("Cyan", (0.074, 0.634, 0.967), 0.09, 0.51, 0),
+    ]
+    for i, (h, tone) in enumerate(zip((0.79, 1.29, 1.975), tones)):
+        case("Mesure", 0.814, h, 0.111, [
+            (0.054, -0.49, ink), (0, -0.444, graphite), (0, -0.32, graphite),
+            (0, 0.205, tone), (0.017, 0.273, tone), (0.059, 0.301, tone),
+        ]).location = (1.104 * (i - 1), h / 2 - 1.54, 0)
+    points = [
+        (-1.586, -0.04), (-0.623, 0.904), (-0.095, 0.548), (0.767, 1.327),
+        (0.282, 1.327), (0.282, 1.662), (1.364, 1.662), (1.364, 0.626),
+        (1.024, 0.626), (1.024, 1.079), (-0.06, 0.086), (-0.586, 0.436),
+        (-1.339, -0.295),
+    ]
+    extrude("Progression", soften(points, 0.074), -0.174, 0.216, graphite, 0.034)
 
 
 def calendar():
-    keycap(3, 2.88, 0.41, -0.35, 0.17, graphite, 0.085)
-    keycap(2.98, 2.89, 0.4, 0.13, 0.31, milk, 0.07)
-    keycap(2.98, 0.82, 0.22, 0.21, 0.37, band, 0.068).location.y = 1.04
-    for x in (-0.87, 0.87):
-        keycap(0.25, 0.68, 0.125, 0.32, 0.5, graphite, 0.071).location = (x, 1.30, 0)
-    for y in (0.077, -0.673):
-        for x in (-0.795, 0, 0.795):
-            keycap(
-                0.468,
-                0.453,
-                0.101,
-                0.31,
-                0.351,
-                blue if x == 0 and y < 0 else graphite,
-                0.018,
-            ).location = (x, y, 0)
+    # The wire follows the curve over the top of the calendar and seats
+    # inside two sockets. Keep the date blocks clear at a 38 px display size.
+    case("Agenda", 3.17, 2.845, 0.344, [
+        (0.092, -0.417, ink), (0.022, -0.38, graphite), (0, -0.297, graphite),
+        (0, -0.05, graphite), (0.028, 0.024, titanium),
+        (0.043, 0.067, pearl), (0.043, 0.233, pearl), (0.083, 0.284, milk),
+    ]).location.y = -0.105
+    keycap(3.005, 0.705, 0.196, 0.262, 0.342, band, 0.033).location.y = 0.909
+    for x in (-0.894, 0.894):
+        circle("Fixation", 0.191, [
+            (0, 0.335, graphite), (0.018, 0.367, graphite), (0.07, 0.366, ink),
+        ]).location = (x, 0.942, 0)
+        wire = bpy.data.curves.new("Anneau", "CURVE")
+        wire.dimensions = "3D"
+        wire.bevel_depth = 0.107
+        wire.bevel_resolution = 7
+        wire.use_fill_caps = True
+        arc = wire.splines.new("POLY")
+        arc.points.add(47)
+        for i, point in enumerate(arc.points):
+            t = pi * i / 47
+            point.co = (x, 0.942 + 0.676 * sin(t), 0.138 + 0.402 * cos(t), 1)
+        binding = bpy.data.objects.new("Reliure", wire)
+        sc.collection.objects.link(binding)
+        binding.parent = root
+        binding.data.materials.append(graphite)
+    for row in (0, 1):
+        for col in (-1, 0, 1):
+            selected = col == 0 and row == 1
+            r = 0.26 if selected else 0.102
+            keycap(0.55 if selected else 0.484, 0.544 if selected else 0.412, r,
+                   0.28, 0.35, blue if selected else graphite, 0.026).location = (
+                col * 0.863, -0.092 - row * 0.782, 0,
+            )
+    extrude("Date retenue", [(-0.177, -0.005), (-0.12, 0.057), (-0.055, -0.009),
+            (0.102, 0.144), (0.165, 0.08), (-0.055, -0.132)],
+            0.339, 0.374, milk, 0.012).location.y = -0.874
 
 
 def documents():
-    keycap(2.52, 3.04, 0.26, -0.37, 0.02, graphite, 0.087).location = (-0.29, 0.21, 0)
-    keycap(2.55, 3.04, 0.26, -0.05, 0.26, milk, 0.087).location = (0.23, -0.12, 0)
-    for w, y, color in [
-        (1.26, 0.697, band),
-        (1.74, 0.146, graphite),
-        (1.74, -0.35, graphite),
-        (1.01, -0.855, graphite),
+    back = case("Dos", 2.475, 2.95, 0.224, [
+        (0.083, -0.41, ink), (0, -0.305, graphite), (0, -0.091, graphite),
+        (0.042, -0.048, slate),
+    ])
+    back.location = (-0.271, 0.189, 0)
+    back.rotation_euler.z = radians(6)
+    page = [(-1.014, -1.60), (1.51, -1.60), (1.51, 0.589), (0.78, 1.322), (-1.014, 1.322)]
+    outline = soften(page, 0.154)
+    extrude("Feuilles", outline, -0.012, 0.184, titanium, 0.038)
+    extrude("Papier", outline, 0.173, 0.248, milk, 0.018)
+    fold = [(0.769, 1.303), (0.769, 0.578), (1.485, 0.578)]
+    extrude("Coin replié", soften(fold, 0.071), 0.245, 0.329, slate, 0.013)
+    for w, y, h, color in [
+        (1.106, 0.759, 0.287, band), (1.786, 0.201, 0.156, ink),
+        (1.786, -0.28, 0.156, ink), (1.276, -0.759, 0.156, graphite),
     ]:
-        keycap(w, 0.24, 0.117, 0.234, 0.33, color, 0.03).location = (
-            -0.644 + w * 0.5,
-            y,
-            0,
-        )
+        keycap(w, h, 0.064, 0.245, 0.301, color, 0.014).location = (w / 2 - 0.657, y, 0)
 
 
 def launch():
-    # A cloud for hosting and site publication, with the same trim as the lock.
-    pts = curve((-1.02, -1.17), (-2.05, -1.17), (-2.18, 0.44), (-1.09, 0.55))
-    pts += curve((-1.09, 0.55), (-0.9, 1.77), (1.01, 1.81), (1.17, 0.269))
-    pts += curve((1.17, 0.269), (2.12, 0.189), (2.1, -1.17), (1.12, -1.17))
-    pts += [(1.12, -1.17)]
-    extrude("Nuage", pts, -0.39, 0.08, ink, 0.078)
-    extrude("Bande", pts, 0.06, 0.196, band, 0.041)
-    extrude("Face", [(x * 0.89, y * 0.86) for x, y in pts], 0.16, 0.307, graphite, 0.052)
-    extrude(
-        "Publication",
-        [(-0.175, -0.672), (-0.175, 0.159), (-0.527, -0.193), (-0.773, 0.056),
-         (0, 0.83), (0.773, 0.056), (0.527, -0.193), (0.175, 0.159), (0.175, -0.672)],
-        0.286, 0.407, milk, 0.031,
-    )
+    # Keep a nearly horizontal base so it reads as a cloud at small sizes.
+    pts = curve((-1.02, -1.221), (-2.031, -1.221), (-2.16, 0.25), (-1.122, 0.407))
+    pts += curve((-1.122, 0.407), (-0.938, 1.863), (1.03, 1.879), (1.266, 0.268))
+    pts += curve((1.266, 0.268), (2.183, 0.16), (2.123, -1.221), (1.12, -1.221))
+    pts += [(1.12, -1.221)]
+    shell("Hébergement", lambda d: [(x * (1 - 0.70 * d), y * (1 - d))
+                                   for x, y in reversed(pts)], [
+        (0.066, -0.432, ink), (0.02, -0.396, graphite), (0, -0.302, graphite),
+        (0, -0.153, graphite), (0, -0.096, titanium), (0, 0.128, slate),
+        (0.023, 0.226, titanium), (0.052, 0.266, band), (0.121, 0.273, band),
+        (0.13, 0.287, ink), (0.175, 0.311, graphite),
+    ])
+    arrowhead = [(-0.174, -0.723), (-0.174, 0.191), (-0.571, -0.216),
+                 (-0.803, 0.017), (0, 0.849), (0.803, 0.017),
+                 (0.571, -0.216), (0.174, 0.191), (0.174, -0.723)]
+    extrude("Publication", soften(arrowhead, 0.059), 0.303, 0.428, milk, 0.017)
 
 
 envelope_view = ((-13, -20, -8), 4.65, 560)
@@ -541,21 +600,21 @@ parts = {
     "lining": envelope_view,
     "shield": ((-13, 20, 7), 4.04, 224),
     "privacy": ((-12, -20, -6), 4.08, 224),
-    "compose": ((-14, -19, 1), 3.48, 224),
-    "features": ((-9, -18, 7), 3.93, 160),
-    "content": ((-9, -19, -7), 4.034, 160),
-    "visibility": ((-15, -23, 8), 4.07, 160),
-    "essentials": ((-19, -29, 11), 4.12, 160),
-    "launch": ((-15, -20, 6), 4.11, 160),
-    "code": ((-15, 23, 4), 4.34, 420),
-    "cursor": ((-15, -20, 3), 3.84, 400),
-    "message": ((-14, 18, 8), 4.12, 216),
+    "compose": ((-12, -17, 4), 3.68, 288),
+    "features": ((-15, -20, 7), 4.12, 224),
+    "content": ((-15, -19, -7), 4.073, 224),
+    "visibility": ((-13, -19, 7), 4.08, 224),
+    "essentials": ((-15, -22, 8), 4.19, 224),
+    "launch": ((-14, -21, 7), 4.17, 224),
+    "code": ((-19, 24, 5), 4.46, 464),
+    "cursor": ((-17, -22, 6), 3.88, 448),
+    "message": ((-16, 20, 7), 4.12, 248),
     "question": ((-13, 23, 8), 4.12, 400),
     "reply": ((-13, -23, -8), 4.1, 320),
-    "check": ((-16, -18, 8), 3.18, 216),
-    "toggle": ((-19, -17, -13), 4.20, 420),
-    "knob": ((-19, -17, -13), 4.20, 420),
-    "arrow": ((-18, 19, 11), 4.1, 330),
+    "check": ((-15, -20, 6), 3.33, 248),
+    "toggle": ((-23, -17, -13), 4.20, 464),
+    "knob": ((-23, -17, -13), 4.20, 464),
+    "arrow": ((-24, 21, 11), 4.26, 420),
 }
 for name in names or parts:
     angles, size, res = parts[name]

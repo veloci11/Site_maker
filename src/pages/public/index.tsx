@@ -13,6 +13,7 @@ import checkIcon from '../../assets/studio/check.webp?no-inline'
 import shieldIcon from '../../assets/studio/shield.webp?no-inline'
 import privacyIcon from '../../assets/studio/privacy.webp?no-inline'
 import { PricingCard } from '../../components/layout/PricingCard'
+import { PlanInk } from '../../components/layout/PlanInk'
 import { PixelitoLoading } from '../../components/layout/PixelitoLogo'
 import { MotionLink as Link, canAnimatePlanNavigation } from '../../components/layout/plan-transition'
 import { Button } from '../../components/ui/button'
@@ -361,6 +362,7 @@ export function ExamplesPage() {
                 aria-pressed={filter === item.id}
                 onClick={() => changeFilter(item.id)}
               >
+                {offer ? <PlanInk variant={offer.variant} /> : null}
                 {item.label}
               </button>
             )
@@ -393,6 +395,7 @@ export function ExamplesPage() {
                   <span
                     className={`public-example-tag pricing-card--${getOffer(example.offerId)!.variant}`}
                   >
+                    <PlanInk variant={example.offerId} />
                     {exampleFilters.find((item) => item.id === example.offerId)?.label ??
                       example.category}
                   </span>

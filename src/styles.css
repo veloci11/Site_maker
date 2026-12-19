@@ -341,22 +341,12 @@ html:has(.public-shell .configurator-page) { scroll-padding-top: calc(24px + env
   isolation: isolate;
   overflow: hidden;
 }
-.public-offers-menu .public-offer-link::before {
-  content: "";
-  position: absolute;
-  inset: 0;
-  z-index: -1;
-  background: url("/assets/textures/grain-plasma-card.webp") var(--plasma-position, 20% 20%) / cover;
-  filter: hue-rotate(var(--card-hue, 0deg)) saturate(var(--card-saturation, .93)) brightness(var(--card-control-brightness, .76));
-  transform: scale(var(--card-scale-x, 1), var(--card-scale-y, 1));
-  opacity: 0;
-  transition: opacity 120ms linear;
-  pointer-events: none;
-}
 .public-offers-menu .public-offer-link:is(:hover, :focus-visible, [data-highlighted]) {
   color: #fff;
+  text-shadow: 0 1px 2px rgb(12 5 21 / .44);
 }
-.public-offers-menu .public-offer-link:is(:hover, :focus-visible, [data-highlighted])::before {
+.public-offers-menu .public-offer-link:is(:hover, :focus-visible, [data-highlighted]) > .plan-ink {
+  display: block;
   opacity: 1;
 }
 .nav-offers-trigger > svg { transition: transform 120ms ease; }
@@ -407,14 +397,14 @@ button.mobile-nav-heading { cursor:pointer; }
 
 .pricing-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 18px; align-items: stretch; }
 /* Whole-card navigation; approved title texture and shared plan CTA. */
-:where(.pricing-card,.selected-plan,[class*="pricing-card--"]) { --card-hue:0deg; --card-scale-x:1; --card-scale-y:1; --plasma-x:.2; --plasma-y:.2; --plasma-position:calc(var(--plasma-x) * 100%) calc(var(--plasma-y) * 100%); }
+:where(.pricing-card,.selected-plan,[class*="pricing-card--"]) { --card-hue:0deg; --card-scale-x:1; --card-scale-y:1; --plasma-x:.2; --plasma-y:.2; }
 .pricing-card { position: relative; display: flex; flex-direction: column; min-width: 0; padding: 8px; border: 1px solid #e9e6eb; border-radius: 16px; background: #fff; color: #111; text-decoration: none; transition: border-color 120ms ease; }
 .pricing-card:hover { border-color: #d4cedb; }
 .pricing-card:focus-visible { outline: 3px solid var(--ring); outline-offset: 5px; }
 .pricing-card--vitrine { --card-hue: -6deg; --plasma-x:.04; --plasma-y:.1; }
 .pricing-card--connecte { --card-hue: -57deg; --card-scale-x: -1; --plasma-x:.42; --plasma-y:.75; }
 /* Premium retains its composition with the vivid colour requested for the range. */
-.pricing-card--immersif { --card-hue: 8deg; --card-saturation: 1.2; --card-surface-brightness: 1.06; --card-control-brightness:.86; --card-scale-x: -1; --card-scale-y: -1; --plasma-x:.92; --plasma-y:.74; }
+.pricing-card--immersif { --card-hue: 8deg; --card-saturation: 1.2; --card-surface-brightness: 1.06; --card-scale-x: -1; --card-scale-y: -1; --plasma-x:.92; --plasma-y:.74; }
 .pricing-card--custom { --card-hue: 12deg; --card-scale-x: -1; --card-scale-y: -1; --plasma-x:.92; --plasma-y:.74; }
 .pricing-card--evolution { --card-hue: -112deg; --card-scale-x: -1; --plasma-x:.28; --plasma-y:.42; }
 .pricing-card--refonte { --card-hue: 55deg; --card-scale-y: -1; --plasma-x:.9; --plasma-y:.7; }
@@ -439,31 +429,9 @@ button.mobile-nav-heading { cursor:pointer; }
   white-space: nowrap;
   text-decoration: none;
 }
-.plan-cta::before {
-  content: "";
-  position: absolute;
-  inset: 0;
-  z-index: -1;
-  background: url("/assets/textures/grain-plasma-card.webp") var(--plasma-position, 20% 20%) / cover no-repeat;
-  filter: hue-rotate(var(--card-hue, 0deg)) saturate(var(--card-saturation, .93)) brightness(var(--card-control-brightness, .76));
-  transform: scale(var(--card-scale-x, 1), var(--card-scale-y, 1));
-  opacity: 0;
-  transition: opacity 120ms linear;
-  pointer-events: none;
-}
 .plan-cta:focus-visible {
   outline: 3px solid var(--ring);
   outline-offset: 4px;
-}
-.plan-cta:focus-visible::before,
-.plan-cta:active::before,
-.plan-cta:focus-visible .comparison-cta__texture,
-.plan-cta:active .comparison-cta__texture,
-.pricing-card:focus-visible .plan-cta::before {
-  opacity: 1;
-}
-@media (hover: hover) {
-  .plan-cta:hover::before,.plan-cta:hover .comparison-cta__texture { opacity: 1; }
 }
 .pricing-card__top { position: relative; isolation: isolate; overflow: hidden; display: flex; flex-direction: column; align-items: flex-start; justify-content: space-between; min-height: 196px; gap: 44px; padding: 20px 16px; border-radius: 12px; color: #111; transition: color 150ms ease; }
 .pricing-card__surface { position:absolute; inset:0; z-index:-1; isolation:isolate; overflow:hidden; border-radius:inherit; background:#f2efec; pointer-events:none; }
@@ -477,10 +445,15 @@ button.mobile-nav-heading { cursor:pointer; }
 .pricing-card__top:has(.pricing-card__featured) .pricing-card__price { order:3; flex:0 0 100%; }
 .pricing-card__top h3 { color: inherit; font-size: 28px; font-weight: 500; letter-spacing: -.045em; line-height: 1.2; }
 .pricing-card__price { color: inherit; font-size: 22px; font-weight: 500; letter-spacing: -.035em; line-height: 1.3; }
-.pricing-card__cta { min-height: 46px; margin-top: 10px; padding-inline: 10px; }
-/* The title and its CTA share one canvas; the white gap simply hides a strip.
-   A standalone comparison CTA keeps its independent texture above. */
-.pricing-card__cta::before { content: none; }
+/* The CTA follows the same pigments as the title. Give its smaller white
+   lettering extra contrast even when a bright band crosses the centre. */
+.pricing-card__cta {
+  --card-surface-brightness: .64;
+  min-height: 46px;
+  margin-top: 10px;
+  padding-inline: 10px;
+}
+/* A single texture runs through the title and its CTA behind the white gap. */
 .pricing-card .pricing-card__texture {
   position:absolute;
   inset:0 0 auto;

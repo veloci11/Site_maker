@@ -73,15 +73,15 @@
 }
 .studio-mark__code { width: 25%; left: 1.5%; top: 1%; }
 .studio-mark__switch { width: 24%; right: -1%; top: 0; }
-.studio-mark__track { filter: saturate(1.65) brightness(.93); }
+.studio-mark__track { filter: saturate(1.2) brightness(.96); }
 .studio-mark__knob {
   position: absolute;
   inset: 0;
-  transform: translate(17.75%, 4.1%);
+  transform: translate(18.2%, 4.2%);
   filter: drop-shadow(1px 3px 3px rgb(10 20 40 / .3));
 }
 .studio-mark__arrow { width: 23%; left: 3%; bottom: -1%; }
-.studio-mark__cursor { width: 25.5%; right: 4.7%; bottom: -3%; transform-origin: 20% 14%; filter: drop-shadow(2px 8px 5px rgb(52 28 81 / .20)); }
+.studio-mark__cursor { width: 25.5%; right: 4.7%; bottom: -3%; transform-origin: 20.8% 13.2%; filter: drop-shadow(2px 8px 5px rgb(52 28 81 / .20)); }
 
 @media (max-width: 760px) {
   .studio-mark { width: min(100%, 360px); }
@@ -162,8 +162,8 @@
     --drift: -6%, -7%;
     --tilt: 5deg;
     /* The tip is the pivot. Follow the switch's parallax during contact. */
-    --contact-x: calc(35% - var(--look-x) * 4.7%);
-    --contact-y: calc(-124% - var(--look-y) * 4.7%);
+    --contact-x: calc(36% - var(--look-x) * 4.7%);
+    --contact-y: calc(-120% - var(--look-y) * 4.7%);
     animation: studio-click 2180ms cubic-bezier(.42, 0, .23, 1), studio-float 3s 2180ms ease-in-out infinite alternate;
   }
   .studio-mark .studio-mark__stage[data-waiting] *,
@@ -219,7 +219,8 @@
   to { transform: translate(-33%, -14%) rotate(-18deg); }
 }
 @keyframes studio-on {
-  from { transform: translate(-17.75%, -4.1%); }
+  from { transform: translate(-18.2%, -4.2%); }
+  13% { transform: translate(-18.2%, -3.4%) scale(.97); }
 }
 @keyframes studio-activate { from { filter: saturate(0) brightness(.73); } }
 @keyframes studio-click {

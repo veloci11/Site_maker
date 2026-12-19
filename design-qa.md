@@ -1,3 +1,14 @@
+## Dégradés des commandes et finition des objets (19 décembre 2026)
+
+Contrôles locaux dans le navigateur intégré sur la branche de test `codex/test-pixelito-animations-forfaits`. Les essais couvrent le développement et la compilation servie par Express. Largeurs de 320 à 1 440 px et densités de 1 à 3, avec émulation pour les écrans mobiles. Aucun déploiement.
+
+- Reproduction du défaut de la capture Business à 832 × 738 px, densité 2,4, carte de 737 × 466 px CSS. La texture et son grain restent dans le même arrondi après défilement. Les deux coins inférieurs restent nets sur Vitrine, Business et Premium / 3D. Le retrait et l’ajout de « Liens de paiement » conservent la largeur de rendu de 1 768 pixels et font varier le prix entre 1 490 € et 1 590 €.
+- Le retour à la liste prépare l’image après la mesure du bouton. Pour 397 × 252 px CSS à densité 2, la première image utilise les 794 × 504 pixels attendus. À 390 × 844 px, le centre de Business revient à 456 px entre l’en-tête et le bas de l’écran.
+- Survol des boutons, changement de forfait par le comparatif, parcours des menus « Forfaits » et « Changer » au clavier. Vérification des filtres, badges et résultats de la galerie avec 2 exemples Vitrine, 4 Business et 3 Premium / 3D. « Tous » rétablit les 9 exemples.
+- Le texte blanc des boutons des cartes conserve un contraste minimal estimé à 4,71 pour 1 sur les points échantillonnés derrière le texte, avec 160 phases, 6 largeurs et 3 variantes. Cette mesure du fond est un sondage. Elle ne couvre pas toutes les combinaisons possibles d’écran et de temps.
+- Vérification du geste sur l’interrupteur à 390 et 1 340 px, des trois étapes, des cinq pictogrammes de 38 px, des bulles de la FAQ et de la lettre au focus. Les 20 images WebP pèsent 173 086 octets, dont 59 234 pour les cinq images de la scène d’accueil. Les trois aperçus fixes des commandes pèsent 27 124 octets.
+- La réduction du mouvement arrête les animations et retire les canevas, puis le rendu reprend au changement du réglage. Les commandes visibles partagent un tampon graphique. Le menu fermé évite le chargement du code de dessin sur les pages qui n’utilisent pas les forfaits. Aucun débordement horizontal ni erreur de console relevés sur les parcours vérifiés de la compilation.
+
 ## Forfaits « Nappes lentes » et objets Pixelito (19 décembre 2026)
 
 Mathis a validé l’aperçu « Nappes lentes » avec les petits points fixes. La comparaison des deux fichiers autonomes avant et après correction du menu « Changer » ne montre qu’une différence de sélecteur CSS. Le mouvement, les couleurs et le grain sont identiques.

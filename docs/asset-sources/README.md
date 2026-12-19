@@ -4,6 +4,8 @@
 
 Le script `node docs/asset-sources/textures/sample-plan-palette.mjs`, lancé à la racine du site, échantillonne les trois WebP d’origine et régénère `src/assets/plan-pigments.json`. Le rendu « Nappes lentes » interpole les couleurs et ajoute les points fixes dans `src/components/layout/plan-flow.frag`. Les fichiers WebP restent disponibles pour le rendu statique.
 
+Les trois images `src/assets/ink-*.webp` servent aux filtres, badges, menus et boutons du comparatif avant l’animation et quand elle est désactivée. Elles proviennent du même rendu WebGL 2. Pour les reproduire, utiliser `createPlanRenderer` et le cadrage `readPlanCrop` du forfait, sans appliquer les filtres CSS. Rendre à 216 × 150 pixels pour une largeur CSS de 108 px avec la phase initiale définie dans `src/lib/plan-clock.ts`. Convertir la première image en WebP avec Sharp, qualité 75, effort 6 et `smartSubsample`. La CSS applique ensuite la teinte et le contraste.
+
 L’essai [Lampe à lave](textures/lampe-a-lave.html) du 19 décembre 2026 contient les trois versions de la matière et leurs programmes graphiques. Ouvrir le fichier dans un navigateur compatible WebGL 2 pour le revoir. Le site et les forfaits ne le chargent pas.
 
 ## Archives

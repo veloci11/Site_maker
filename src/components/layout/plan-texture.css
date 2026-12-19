@@ -13,7 +13,15 @@
   background:#302149;
   pointer-events:none;
 }
-.plan-texture::before {
+/* Composite the filtered image and the GPU layer inside the same rounded
+   edge. At fractional zoom an opaque tile can otherwise escape a corner. */
+:is(.selected-plan__surface,.pricing-card__surface) > .plan-texture {
+  border-radius:inherit;
+  mask-image:linear-gradient(white,white);
+}
+/* The live surface paints its own grain. Keep the extra paper layer only
+   under the static artwork, so its blend cannot bleed through the corners. */
+.plan-texture:not(:has(canvas))::before {
   content:"";
   position:absolute;
   inset:0;
@@ -90,7 +98,6 @@
 .pricing-card--immersif .plan-texture { background:#090719; }
 @media (width > 760px) {
   .pricing-card:is(:hover,:focus-visible) .plan-texture--preview .plan-texture__master,
-  .comparison-cta:is(:hover,:focus-visible) .plan-texture--preview .plan-texture__master,
   .motion-page--plan-transitioning .plan-texture--preview .plan-texture__master {
     background-image:url('/assets/textures/grain-plasma-master.webp'),url('/assets/textures/grain-plasma-card.webp');
   }
@@ -118,7 +125,7 @@
 /* On mouse-driven desktops these previews are transparent until interaction.
    Keep the small fallback ready without fetching the originals for hidden paint. */
 @media (width > 760px) and (hover: hover) and (pointer: fine) {
-  .motion-page:not(.motion-page--plan-transitioning) :is(.pricing-card,.comparison-cta):not(:hover,:focus-visible,:active) .plan-texture--preview {
+  .motion-page:not(.motion-page--plan-transitioning) .pricing-card:not(:hover,:focus-visible,:active) .plan-texture--preview {
     --texture-master: none;
     --texture-continuation: none;
     --texture-short-continuation: none;

@@ -47,7 +47,6 @@ export function PricingCard({
         : slug === 'connecte'
           ? 'connecte'
           : 'vitrine')
-  usePlanFlow(cardRef, color)
   const custom = color === 'custom'
   const publicSlug = slug === 'immersif' ? 'immersif-3d' : slug
   const destination = href ?? `/forfaits/${publicSlug}`
@@ -81,6 +80,9 @@ export function PricingCard({
     observer.observe(cta)
     return () => observer.disconnect()
   }, [color])
+  // The return transition snapshots the card immediately. Paint only after
+  // measuring the full title-to-button span, including the white gap.
+  usePlanFlow(cardRef, color)
   const prepareDestination = () => {
     preloadPlanImages(color)
     if (destination.startsWith('/forfaits/')) void prepare().catch(() => {})

@@ -5,8 +5,7 @@ import { MotionLink as Link, canAnimatePlanNavigation, usePlanTransition } from 
 import { configureHref, startingPrice } from './pricing'
 import { preloadPlanImages } from '../../lib/plan-images'
 import { OfferCheckGradient } from '../../components/layout/PlanFeatures'
-import { PlanTexture } from '../../components/layout/PlanTexture'
-import { usePlanFlow } from '../../components/layout/plan-flow'
+import { PlanInk } from '../../components/layout/PlanInk'
 
 type ComparisonStatus = 'included' | 'absent' | (typeof publicPageCounts)[keyof typeof publicPageCounts]
 type ComparisonRow = { title: string; values: readonly ComparisonStatus[]; hint: string }
@@ -71,8 +70,6 @@ function ComparisonReveal({ children, collapsed }: { children: ReactNode; collap
 }
 
 function ComparisonConfigureButton({ offer, price }: { offer: (typeof publicOffers)[number]; price: string }) {
-  const linkRef = useRef<HTMLAnchorElement>(null)
-  usePlanFlow(linkRef, offer.variant)
   const href = configureHref(offer.id)
   const surface = usePlanTransition(offer.variant, href, 'surface', 'comparison')
   const label = usePlanTransition(offer.variant, href, 'thumbnail', 'comparison')
@@ -82,7 +79,6 @@ function ComparisonConfigureButton({ offer, price }: { offer: (typeof publicOffe
   }
   return (
     <Link
-      ref={linkRef}
       className={`plan-cta comparison-cta pricing-card--${offer.variant}`}
       to={href}
       viewTransition={canAnimatePlanNavigation()}
@@ -96,7 +92,7 @@ function ComparisonConfigureButton({ offer, price }: { offer: (typeof publicOffe
       }}
     >
       <span className="comparison-cta__surface" style={surface} aria-hidden="true">
-        <PlanTexture preview extend={false} className="comparison-cta__texture" />
+        <PlanInk variant={offer.variant} />
       </span>
       <span className="comparison-cta__label" style={label}>Configurer</span>
     </Link>

@@ -22,6 +22,7 @@ import {
 import { cn } from '../../lib/utils'
 import { PageTransition } from './motion'
 import { AmbientGrain } from './AmbientGrain'
+import { PlanInk } from './PlanInk'
 import { MotionLink as Link, MotionNavLink as NavLink, canAnimatePlanNavigation } from './plan-transition'
 
 const offerLinks = publicOffers.map((offer) => ({
@@ -111,6 +112,7 @@ export function PublicHeader() {
                     className={`public-offer-link pricing-card--${offer.variant}`}
                     aria-current={location.pathname === offer.href ? 'page' : undefined}
                   >
+                    <PlanInk variant={offer.variant} />
                     {offer.title}
                     <ArrowRight size={14} aria-hidden="true" />
                   </Link>

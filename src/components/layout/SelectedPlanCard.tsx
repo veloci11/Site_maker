@@ -11,6 +11,7 @@ import {
 import './project.css'
 import { PlanFeatures } from './PlanFeatures'
 import { PlanTexture } from './PlanTexture'
+import { PlanInk } from './PlanInk'
 import { usePlanFlow } from './plan-flow'
 import { MotionLink as Link, canAnimatePlanNavigation, usePlanTransition } from './plan-transition'
 
@@ -107,6 +108,7 @@ export function SelectedPlanCard({
                 const current = item.id === plan.id ? 'page' : undefined
                 const label = (
                   <>
+                    <PlanInk variant={item.variant} />
                     {item.title}
                     {current ? <Check size={16} aria-hidden="true" /> : null}
                   </>

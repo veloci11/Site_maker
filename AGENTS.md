@@ -1,5 +1,9 @@
 # studio — décisions et consignes actuelles
 
+## Boutons, filtres et bords des forfaits (19 décembre 2026)
+
+Mathis souhaite le rendu « Nappes lentes » avec les petits points partout où figurait l’ancien dégradé de forfait. Le reprendre sur les boutons, dans les menus de choix, sur les filtres de la galerie et sur ses badges. Garder les boutons unis et le filtre « Tous » dans leurs couleurs habituelles. Contrôler les deux angles du bas de la carte ouverte au défilement et au zoom fractionnaire. Conserver des objets 3D mats, aux détails lisibles à leur taille réelle.
+
 ## Dégradés et objets Pixelito (19 décembre 2026)
 
 Mathis a validé « C · Nappes lentes » avec un grain fin de petits points fixes. Conserver cette vitesse, les couleurs des trois forfaits et la finesse des points au survol comme dans le configurateur ouvert. Les couleurs glissent sous le grain. Ce choix remplace l’ancien bref déplacement du grain. Éviter les masques visibles, les spirales et les bulles. Conserver l’essai « Lampe à lave » dans `docs/asset-sources/textures/` pour plus tard.

@@ -33,7 +33,7 @@ function MobilePlanImage({ src, retina }: { src: string; retina?: string }) {
   )
 }
 
-/** A single image plane shared by thumbnails, comparison buttons and plans. */
+/** A single image plane shared by thumbnails, their buttons and open plans. */
 export function PlanTexture({
   className = '', preview = false, extend = true, optimizedMobile = false, variant,
 }: {

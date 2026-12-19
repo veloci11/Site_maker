@@ -4,6 +4,8 @@ Dernière clarification : retirer la rubrique « réalisations, tarifs et avis c
 
 L’accueil anime le dégradé, le symbole et les étapes du projet. Les autres pages conservent le fond statique. Les textes partagés et règles commerciales vivent dans `shared/` et `src/content/`.
 
+Les menus de forfaits, les boutons du comparatif, les filtres de forfaits et les badges de la galerie utilisent `PlanInk`. Les surfaces visibles partagent un seul rendu WebGL et la même horloge par forfait que les cartes. La réduction du mouvement et l’absence de WebGL laissent apparaître les images fixes. Le filtre « Tous » garde son traitement neutre.
+
 ## Fichiers
 
 - `StudioMark.tsx` et `studio-mark.css` composent les trois volumes du symbole et les objets flottants de l’accueil. Les animations respectent `prefers-reduced-motion`. La section décorative est masquée aux lecteurs d’écran.

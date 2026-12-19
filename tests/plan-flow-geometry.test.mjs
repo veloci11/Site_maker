@@ -1,7 +1,33 @@
 import assert from 'node:assert/strict'
 import { readFileSync } from 'node:fs'
 import test from 'node:test'
-import { planCrop, planRaster } from '../src/lib/plan-flow-geometry.ts'
+import { planCrop, planRaster, planStripCrop } from '../src/lib/plan-flow-geometry.ts'
+import { planTime } from '../src/lib/plan-clock.ts'
+
+test('opening a menu or adding duplicate badges does not speed up or reset the approved motion', () => {
+  for (const [variant, initial] of [['vitrine', 1.6], ['connecte', 4.8], ['immersif', 2.8]]) {
+    assert.equal(planTime(variant, 100, 0), initial)
+    const first = planTime(variant, 116, 100)
+    assert.equal(first, initial + 16 * .00043)
+    const second = planTime(variant, 133, 100)
+    assert.equal(second, first + 17 * .00043)
+    for (let badge = 0; badge < 9; badge++) assert.equal(planTime(variant, 133, 116), second)
+    assert.equal(planTime(variant, 122, 100), second)
+    // Remount the selected plan after a long pause and a suspended frame.
+    assert.equal(planTime(variant, 20_000, 0), second)
+    assert.equal(planTime(variant, 21_000, 20_000), second + 64 * .00043)
+  }
+})
+
+test('menu links, filters and badges show the centre of the plan without stretching it', () => {
+  for (const crop of [planCrop(.04, .1, 1, 1), planCrop(.42, .75, -1, 1), planCrop(.92, .74, -1, -1)]) {
+    for (const [width, height] of [[210, 44], [75, 42], [84, 26], [252, 78]]) {
+      const [x, y, sx, sy] = planStripCrop(crop, width, height)
+      assert.deepEqual([x, sx, sy], [crop[0], crop[2], crop[3]])
+      assert.ok(Math.abs((y + height / width / 2) - (crop[1] + .5 / 1.45)) < 1e-8)
+    }
+  }
+})
 
 test('card, button and growing quote keep a width-based physical pixel grid', () => {
   assert.deepEqual(planRaster(397, 252, 2, false), { w: 794, h: 504 })

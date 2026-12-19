@@ -80,7 +80,7 @@ export function StudioMark() {
               stroke="white" strokeWidth="2" strokeLinecap="round" strokeDasharray="15 85" />
           </g>
         </svg>
-        <img className="studio-mark__code" src={codeIcon} alt="" width="420" height="420" />
+        <img className="studio-mark__code" src={codeIcon} alt="" width="464" height="464" />
         <div className="studio-mark__symbol">
           <div className="studio-mark__view">
             <div className="studio-mark__blocks">
@@ -91,11 +91,11 @@ export function StudioMark() {
           </div>
         </div>
         <div className="studio-mark__switch">
-          <img className="studio-mark__track" src={toggleIcon} alt="" width="420" height="420" />
-          <img className="studio-mark__knob" src={knobIcon} alt="" width="420" height="420" />
+          <img className="studio-mark__track" src={toggleIcon} alt="" width="464" height="464" />
+          <img className="studio-mark__knob" src={knobIcon} alt="" width="464" height="464" />
         </div>
-        <img className="studio-mark__arrow" src={arrowIcon} alt="" width="330" height="330" />
-        <img className="studio-mark__cursor" src={cursorIcon} alt="" width="400" height="400" />
+        <img className="studio-mark__arrow" src={arrowIcon} alt="" width="420" height="420" />
+        <img className="studio-mark__cursor" src={cursorIcon} alt="" width="448" height="448" />
       </div>
     </div>
   )

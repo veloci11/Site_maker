@@ -1,0 +1,32 @@
+/* The same first frame is available without WebGL, JavaScript or motion. */
+.pricing-card--vitrine .plan-ink { --ink-print:url('../../assets/ink-vitrine.webp'); }
+.pricing-card--connecte .plan-ink { --ink-print:url('../../assets/ink-connecte.webp'); }
+.pricing-card--immersif .plan-ink { --ink-print:url('../../assets/ink-immersif.webp'); }
+/* A hidden control has no box, so the painter skips it altogether. */
+.plan-ink {
+  display: none;
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  pointer-events: none;
+  border-radius: inherit;
+  overflow: hidden;
+  filter: hue-rotate(var(--card-hue,0deg)) saturate(var(--card-saturation,1.04)) brightness(.58);
+  background: var(--ink-print, #302149) center / cover;
+  opacity: 0;
+  transition: opacity var(--ink-fade, 120ms linear), display var(--ink-fade, 120ms linear) allow-discrete;
+}
+.plan-ink > canvas {
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+@starting-style {
+  .public-offers-menu .public-offer-link:is(:hover, :focus-visible, [data-highlighted]) > .plan-ink,
+  .public-gallery-filters .public-gallery-filter:is(:hover, :focus-visible, [aria-pressed="true"]) > .plan-ink,
+  .comparison-cta:is(:hover, :focus-visible) .plan-ink { opacity: 0; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .plan-ink { transition: none; }
+  .plan-ink > canvas { display: none; }
+}

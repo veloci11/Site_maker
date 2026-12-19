@@ -1,3 +1,11 @@
+# Boutons, filtres, arrondis et pictogrammes 3D (19 décembre 2026)
+
+Vérifiés localement sur la branche de test. Cocher après contrôle de la version publiée.
+
+- [ ] Étendre le dégradé validé aux boutons des forfaits et du comparatif, aux menus « Forfaits » et « Changer », aux filtres de forfaits et aux badges des exemples. Vérifier la lisibilité des libellés blancs.
+- [ ] Éliminer les coins noirs visibles sous les arrondis de Business et vérifier les trois forfaits au défilement, au zoom et à l’ajout d’une option.
+- [ ] Améliorer les icônes 3D de l’accueil, des étapes, des options, de la sécurité, de la FAQ, du contact et de la confirmation. Vérifier le geste du curseur sur l’interrupteur et les petits pictogrammes à leur taille d’affichage.
+
 # Forfaits et scène 3D Pixelito (19 décembre 2026)
 
 Rendu validé localement sur la branche de test `codex/test-pixelito-animations-forfaits`. Les cases restent à cocher après contrôle sur le site publié.
