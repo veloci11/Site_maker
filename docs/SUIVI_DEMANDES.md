@@ -1,3 +1,14 @@
+# Forfaits et scène 3D Pixelito (19 décembre 2026)
+
+Rendu validé localement sur la branche de test `codex/test-pixelito-animations-forfaits`. Les cases restent à cocher après contrôle sur le site publié.
+
+- [ ] Conserver le mouvement « Nappes lentes » et les petits points fixes sur Vitrine, Business et Premium / 3D, au survol, au clavier et dans le forfait ouvert.
+- [ ] Garder les couleurs d’origine et la netteté sur écran haute densité, y compris quand une option agrandit la carte. Écarter les masques mobiles, la spirale et les bulles.
+- [ ] Conserver l’essai « Lampe à lave » séparément pour une utilisation ultérieure.
+- [ ] Affiner l’arrivée du logo en trois volumes, du curseur, de la fenêtre et de l’interrupteur. Synchroniser le geste et la couleur du bouton.
+- [ ] Assortir les objets des étapes, des rubriques d’options, de la FAQ, du contact et de la confirmation aux matières mates de l’accueil. Garder les cartes des forfaits sans pictogramme.
+- [ ] Contrôler le contraste du forfait actif dans « Changer », la réduction du mouvement et les parcours sur téléphone et ordinateur.
+
 # Animations Pixelito (14 décembre 2026)
 
 Branche de test GitHub `codex/test-pixelito-animations-forfaits`. Contrôles effectués en local. Cases à cocher après vérification sur le site publié.

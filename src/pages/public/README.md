@@ -7,6 +7,8 @@ L’accueil anime le dégradé, le symbole et les étapes du projet. Les autres 
 ## Fichiers
 
 - `StudioMark.tsx` et `studio-mark.css` composent les trois volumes du symbole et les objets flottants de l’accueil. Les animations respectent `prefers-reduced-motion`. La section décorative est masquée aux lecteurs d’écran.
+- `StudioScenes.tsx` et `studio-scenes.css` superposent les deux bulles de la FAQ et les trois éléments du courrier sur Contact. La lettre sort de l’enveloppe quand un champ du formulaire prend le focus.
+- `docs/asset-sources/studio/create.py` conserve les modèles et les caméras des objets. Les éléments sous la ligne de flottaison de l’accueil sont chargés à la demande.
 - `src/assets/pixelito-band.svg` reprend les cinq couleurs et le grain de `logo-pixelito-symbole.svg` sur une surface rectangulaire. Garder ces deux matières synchronisées si la charte change.
 - `index.tsx` : accueil, pages de forfaits/options, galerie, FAQ et contact.
 - `OfferComparison.tsx` : tableau à en-tête fixe au défilement, avec détails repliables. Les colonnes suivent les trois offres de `publicOffers`.

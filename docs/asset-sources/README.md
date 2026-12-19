@@ -1,5 +1,13 @@
 # Sources conservées hors du build
 
+## Dégradés des forfaits
+
+Le script `node docs/asset-sources/textures/sample-plan-palette.mjs`, lancé à la racine du site, échantillonne les trois WebP d’origine et régénère `src/assets/plan-pigments.json`. Le rendu « Nappes lentes » interpole les couleurs et ajoute les points fixes dans `src/components/layout/plan-flow.frag`. Les fichiers WebP restent disponibles pour le rendu statique.
+
+L’essai [Lampe à lave](textures/lampe-a-lave.html) du 19 décembre 2026 contient les trois versions de la matière et leurs programmes graphiques. Ouvrir le fichier dans un navigateur compatible WebGL 2 pour le revoir. Le site et les forfaits ne le chargent pas.
+
+## Archives
+
 Originaux et essais de design retirés de `public/assets` : aucun de ces fichiers n’est utilisé par l’interface actuelle. Les exports WebP actifs et la texture des cartes restent dans `public/assets`. Conserver les sources et leur provenance ici pour de futures retouches ; ne pas les recopier dans les fichiers servis.
 
 - `atelier/provenance.json` — 1,407 octets.

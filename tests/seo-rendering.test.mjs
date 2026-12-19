@@ -85,6 +85,60 @@ test('only consecutive project steps are linked by decorative arrows', async () 
   }
 });
 
+test('the decorative FAQ and contact scenes keep their space without adding controls', async () => {
+  const home = await renderPublicPage('/', defaultPricing);
+  const faq = await renderPublicPage('/faq', defaultPricing);
+  const contact = await renderPublicPage('/contact', defaultPricing);
+  function scene(html, name, count) {
+    const body = html.match(new RegExp('<div class="studio-' + name + '" aria-hidden="true">([\\s\\S]*?)</div>'))?.[1];
+    assert.ok(body, name);
+    const images = body.match(/<img [^>]+>/g) ?? [];
+    assert.equal(images.length, count, name);
+    assert.doesNotMatch(body, /<a |<button |tabindex=/);
+    return images.map(image => {
+      assert.match(image, /alt=""/);
+      assert.match(image, /width="(\d+)" height="\1"/);
+      const [, url] = image.match(/src="(\/assets\/[^"]+\.webp)"/) ?? [];
+      assert.ok(url && existsSync(new URL('../dist/client' + url, import.meta.url)), image);
+      return { image, url };
+    });
+  }
+  const questions = scene(home, 'conversation', 2);
+  const heading = scene(faq, 'conversation', 2);
+  for (const [index, { image, url }] of questions.entries()) {
+    assert.match(image, /loading="lazy"/);
+    assert.ok(!(home.match(/<link [^>]+rel="preload"[^>]+>/g) ?? []).some(link => link.includes(url)));
+    assert.equal(url, heading[index].url);
+    assert.match(heading[index].image, /loading="eager"/);
+  }
+  const envelope = scene(contact, 'mail', 3);
+  assert.equal(new Set(envelope.map(layer => layer.url)).size, 3);
+  for (const { url } of envelope) {
+    assert.ok(!home.includes(url));
+    assert.ok(!faq.includes(url));
+  }
+});
+
+test('high-density studio objects have transparent padding and matching layer dimensions', async () => {
+  const { default: sharp } = await import('sharp');
+  const sizes = new Map();
+  for (const name of ['cursor', 'code', 'arrow', 'toggle', 'knob', 'lining', 'letter', 'envelope',
+    'shield', 'privacy', 'question', 'reply', 'message', 'check', 'features', 'essentials', 'content', 'launch', 'visibility']) {
+    const file = readFileSync(new URL('../src/assets/studio/' + name + '.webp', import.meta.url));
+    const { data, info } = await sharp(file).extractChannel('alpha').raw().toBuffer({ resolveWithObject: true });
+    const { width, height } = info;
+    assert.equal(width, height, name);
+    assert.ok(data.includes(255), name);
+    for (let i = 0; i < width; i++) {
+      assert.equal(data[i] + data[(height - 1) * width + i] + data[i * width] + data[(i + 1) * width - 1], 0, name);
+    }
+    sizes.set(name, width);
+  }
+  assert.equal(sizes.get('knob'), sizes.get('toggle'));
+  assert.equal(sizes.get('letter'), sizes.get('lining'));
+  assert.equal(sizes.get('letter'), sizes.get('envelope'));
+});
+
 test('the first project step loads its own cursor only when needed', async () => {
   const home = await renderPublicPage('/', defaultPricing);
   const [, cursor] = home.match(/class="studio-mark__cursor" src="([^"]+)"/) ?? [];

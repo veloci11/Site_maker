@@ -1,6 +1,7 @@
 import { useEffect, useRef } from 'react'
-import { ArrowRight, Mail } from 'lucide-react'
+import { ArrowRight } from 'lucide-react'
 import { Link } from 'react-router-dom'
+import checkIcon from '../../assets/studio/check.webp?no-inline'
 import { Button } from '../ui/button'
 import './brief-form.css'
 
@@ -16,9 +17,7 @@ export function InquiryConfirmation() {
   return (
     <section className="inquiry-confirmation" ref={panel}>
       <div role="status">
-        <span className="inquiry-confirmation__icon">
-          <Mail size={28} strokeWidth={1.6} aria-hidden="true" />
-        </span>
+        <img className="inquiry-confirmation__icon" src={checkIcon} width="64" height="64" alt="" />
         <h2 ref={heading} tabIndex={-1}>Votre demande a bien été enregistrée.</h2>
         <p>Un développeur vous répondra au plus vite.</p>
       </div>

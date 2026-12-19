@@ -1,3 +1,17 @@
+## Forfaits « Nappes lentes » et objets Pixelito (19 décembre 2026)
+
+Mathis a validé l’aperçu « Nappes lentes » avec les petits points fixes. La comparaison des deux fichiers autonomes avant et après correction du menu « Changer » ne montre qu’une différence de sélecteur CSS. Le mouvement, les couleurs et le grain sont identiques.
+
+Contrôles en local dans le navigateur intégré sur la version de développement et la compilation servie par Express. Largeurs de 320 à 1 440 px et densités de 1 à 3. Téléphone et tablette émulés. Aucun déploiement ni test sur appareil physique.
+
+- Le curseur de l’accueil actionne l’interrupteur et le bouton devient bleu. Les trois pavés gardent la vue de trois quarts. La scène s’arrête hors écran. Les objets des étapes, les bulles de la FAQ et la lettre du formulaire respectent les zones de texte.
+- Survol et focus clavier sur les cartes, passage de l’accueil et du comparatif à Business, puis changement de forfait au clavier et au toucher simulé. Le libellé et la coche du forfait choisi restent blancs sur un fond sombre dans le menu « Changer ».
+- Les cartes utilisent la densité de l’écran. À 390 px de large et à densité 3, chaque en-tête visible de 332 px utilise une surface de 996 pixels de large. À 1 280 px et à densité 2, le forfait Business ouvert utilise 1 138 pixels pour 569 px affichés. L’ajout d’une option révèle le bas du fond sans étirer le haut.
+- L’activation de la réduction du mouvement retire les canevas et arrête les animations du symbole, du curseur et de l’interrupteur. Le retour au réglage normal réinitialise le rendu animé. Les WebP d’origine restent sous les canevas.
+- Les cinq rubriques du configurateur affichent leur pictogramme. L’option « Liens de paiement » fait passer Business de 1 490 € à 1 590 €, puis l’estimation revient à 1 490 € après retrait. Le tarif flottant reste réservé au mobile.
+- Filtre Vitrine, ouverture d’une réponse de FAQ, focus sur le formulaire et confirmation vérifiés. Demandes fictives dans des bases temporaires isolées, transports de messagerie désactivés. Aucune erreur de console relevée pendant le contrôle de la compilation.
+- Les 20 WebP des objets pèsent au total 131 216 octets. La scène d’accueil en utilise cinq pour 42 574 octets. L’essai « Lampe à lave » est archivé hors du site.
+
 ## Accueil animé et logo de trois quarts (14 décembre 2026)
 
 Contrôle local dans le navigateur intégré avec la version de développement et la compilation servie par Express. Largeurs contrôlées de 320 à 1 440 px, téléphone et tablette émulés. Aucun déploiement, essai sur appareil physique ou envoi de formulaire.

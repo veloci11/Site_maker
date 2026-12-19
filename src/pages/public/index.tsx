@@ -1,6 +1,6 @@
 import { lazy, Suspense, useEffect, useLayoutEffect, useRef } from 'react'
 import { Navigate, useLocation, useParams, useSearchParams } from 'react-router-dom'
-import { ArrowRight, FileLock, ShieldCheck } from 'lucide-react'
+import { ArrowRight } from 'lucide-react'
 import {
   publicOffers,
   getOffer,
@@ -10,6 +10,8 @@ import {
 import composeIcon from '../../assets/studio/compose.webp?no-inline'
 import messageIcon from '../../assets/studio/message.webp?no-inline'
 import checkIcon from '../../assets/studio/check.webp?no-inline'
+import shieldIcon from '../../assets/studio/shield.webp?no-inline'
+import privacyIcon from '../../assets/studio/privacy.webp?no-inline'
 import { PricingCard } from '../../components/layout/PricingCard'
 import { PixelitoLoading } from '../../components/layout/PixelitoLogo'
 import { MotionLink as Link, canAnimatePlanNavigation } from '../../components/layout/plan-transition'
@@ -21,6 +23,7 @@ import { homeAgencySaving, homeDescription } from '../../content/home-copy'
 import { FaqList } from './FaqList'
 import { OfferComparison } from './OfferComparison'
 import { StudioMark } from './StudioMark'
+import { ConversationArt, MailArt } from './StudioScenes'
 import { configureHref, startingPrice, usePricing } from './pricing'
 import '../public.css'
 
@@ -34,18 +37,22 @@ function Intro({
   title,
   description,
   eyebrow,
+  art,
 }: {
   title: string
   description?: string
   eyebrow?: string
+  art?: 'conversation' | 'mail'
 }) {
   return (
-    <section className="container page-intro public-intro">
+    <section className="container page-intro public-intro" data-art={art}>
       <div>
         {eyebrow ? <p className="eyebrow">{eyebrow}</p> : null}
         <h1 className="page-heading">{title}</h1>
         {description ? <p className="page-subtitle">{description}</p> : null}
       </div>
+      {art === 'conversation' && <ConversationArt />}
+      {art === 'mail' && <MailArt />}
     </section>
   )
 }
@@ -169,14 +176,14 @@ export function HomePage() {
       </section>
       <section className="container home-assurance" aria-label="Sécurité et protection des données">
         <div className="home-assurance__item">
-          <ShieldCheck size={20} aria-hidden="true" />
+          <img src={shieldIcon} alt="" width="60" height="60" loading="lazy" />
           <div>
             <h2>Une revue de sécurité avant livraison.</h2>
             <p>Les accès, les formulaires et la protection des données sont contrôlés avant la mise en ligne.</p>
           </div>
         </div>
         <div className="home-assurance__item">
-          <FileLock size={20} aria-hidden="true" />
+          <img src={privacyIcon} alt="" width="60" height="60" loading="lazy" />
           <div>
             <h2>Un site conçu pour respecter le RGPD.</h2>
             <p>Formulaires, gestion du consentement et informations sur les données personnelles sont préparés selon les outils retenus.</p>
@@ -199,6 +206,7 @@ export function HomePage() {
         <Reveal>
           <div className="section-heading">
             <h2 id="home-faq-title">Questions fréquentes</h2>
+            <ConversationArt deferred />
           </div>
           <FaqList items={homeFaqs} prefix="home" />
           <Link className="text-link home-faq__all" to="/faq" viewTransition={canAnimatePlanNavigation()}>
@@ -463,7 +471,7 @@ export function FaqPage() {
   const { hash } = useLocation()
   return (
     <>
-      <Intro title="Questions fréquentes" />
+      <Intro title="Questions fréquentes" art="conversation" />
       <section className="container public-faq-page">
         <FaqList items={faqs} filterable anchor={hash.slice(1)} />
         <div className="public-faq-contact">
@@ -492,6 +500,7 @@ export function ContactPage() {
     <>
       <Intro
         title="Contacter Pixelito"
+        art="mail"
         description="Décrivez votre projet ou posez votre question. Nous vous recontactons par e-mail pour préciser votre besoin."
       />
       <section className="container public-contact-page">

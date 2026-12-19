@@ -440,6 +440,7 @@ export function ConfiguratorPage() {
                           <span className="configurator-group__heading">
                             <img
                               className="configurator-group__icon"
+                              data-group={group.id}
                               src={groupIcons[group.id]}
                               width="38"
                               height="38"

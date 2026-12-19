@@ -467,41 +467,13 @@ button.mobile-nav-heading { cursor:pointer; }
 }
 .pricing-card__top { position: relative; isolation: isolate; overflow: hidden; display: flex; flex-direction: column; align-items: flex-start; justify-content: space-between; min-height: 196px; gap: 44px; padding: 20px 16px; border-radius: 12px; color: #111; transition: color 150ms ease; }
 .pricing-card__surface { position:absolute; inset:0; z-index:-1; isolation:isolate; overflow:hidden; border-radius:inherit; background:#f2efec; pointer-events:none; }
-/* Keep the approved image still. Only this fine grain moves briefly on entry. */
-.pricing-card__grain {
-  position: absolute;
-  inset: -4px;
-  z-index: -1;
-  background: url("/assets/textures/card-grain.webp") repeat;
-  background-size: 128px 128px;
-  mix-blend-mode: overlay;
-  opacity: 0;
-  pointer-events: none;
-  transition: opacity 300ms cubic-bezier(.4, 0, .2, 1);
-}
-.pricing-card:focus-visible .pricing-card__grain {
-  opacity: .32;
-  animation: card-grain-entry 360ms steps(1, end) 1;
-}
-@media (hover: hover) {
-  .pricing-card:hover .pricing-card__grain {
-    opacity: .32;
-    animation: card-grain-entry 360ms steps(1, end) 1;
-  }
-}
-@keyframes card-grain-entry {
-  0% { transform: translate3d(-2px, 1px, 0); }
-  20% { transform: translate3d(2px, -2px, 0); }
-  40% { transform: translate3d(-1px, -3px, 0); }
-  60% { transform: translate3d(3px, 1px, 0); }
-  80% { transform: translate3d(-2px, 2px, 0); }
-  100% { transform: none; }
-}
-.pricing-card:is(:hover, :focus-visible) .pricing-card__top { color: #fff; }
+.pricing-card:is(:hover, :focus-visible) .pricing-card__top { color: #fff; text-shadow: 0 1px 3px rgb(5 4 15 / .48); }
 .pricing-card:is(:hover, :focus-visible) .pricing-card__surface > .pricing-card__texture { opacity: 1; }
 .pricing-card__top:has(.pricing-card__featured) { flex-direction:row; flex-wrap:wrap; align-content:space-between; gap:12px 10px; }
 .pricing-card__top:has(.pricing-card__featured) h3 { order:1; }
 .pricing-card__featured { order:2; flex:none; margin-top:3px; padding:4px 9px; border:1px solid currentColor; border-radius:999px; font-size:10px; line-height:1.3; opacity:.8; }
+.public-shell .pricing-card:is(:hover, :focus-visible) .pricing-card__featured { background: rgb(17 8 30 / .26); opacity: 1; }
+.public-shell .plan-cta:is(:hover, :focus-visible), .public-shell .pricing-card:focus-visible .plan-cta { text-shadow: 0 1px 3px rgb(5 4 15 / .7); }
 .pricing-card__top:has(.pricing-card__featured) .pricing-card__price { order:3; flex:0 0 100%; }
 .pricing-card__top h3 { color: inherit; font-size: 28px; font-weight: 500; letter-spacing: -.045em; line-height: 1.2; }
 .pricing-card__price { color: inherit; font-size: 22px; font-weight: 500; letter-spacing: -.035em; line-height: 1.3; }
@@ -623,6 +595,7 @@ button.mobile-nav-heading { cursor:pointer; }
   .header-actions { gap: 5px; }
 }
 @media (max-width: 760px), (hover: none), (pointer: coarse) {
+  .public-shell .pricing-card__featured { background: rgb(17 8 30 / .26); opacity: 1; }
   .pricing-card .pricing-card__top {
     color: #fff;
     text-shadow: 0 1px 3px rgb(5 4 15 / .65);

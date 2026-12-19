@@ -98,7 +98,6 @@ export function PricingCard({
       <div ref={topRef} className="pricing-card__top" style={thumbnailTransition}>
         <span className="pricing-card__surface" style={surfaceTransition} aria-hidden="true">
           <PlanTexture preview variant={color} className="pricing-card__texture" />
-          <span className="pricing-card__grain" />
         </span>
         {featured ? <span className="pricing-card__featured">Populaire</span> : null}
         <h3>{title}</h3>

@@ -58,14 +58,15 @@
   scroll-margin-block: 16px;
 }
 .inquiry-confirmation__icon {
-  display: grid;
-  place-items: center;
-  width: 56px;
-  height: 56px;
-  margin-bottom: 22px;
-  border-radius: 50%;
-  background: var(--accent);
-  color: #593b86;
+  margin-bottom: 14px;
+  filter: drop-shadow(0 5px 5px rgb(36 23 65 / .13));
+}
+@media (prefers-reduced-motion: no-preference) {
+  .inquiry-confirmation__icon { animation: confirm-check 510ms cubic-bezier(.22, .76, .25, 1); }
+}
+@keyframes confirm-check {
+  from { transform: translateY(6px) rotate(-12deg) scale(.8); }
+  68% { transform: translateY(-2px) rotate(2deg) scale(1.05); }
 }
 .inquiry-confirmation h2 {
   margin: 0 0 12px;

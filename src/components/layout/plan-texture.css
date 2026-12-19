@@ -161,15 +161,22 @@
     linear-gradient(to bottom,rgb(0 0 0 / .12),transparent 35%,rgb(0 0 0 / .2)) 0 0 / 100% var(--texture-canvas-height) no-repeat,
     linear-gradient(rgb(0 0 0 / .2),rgb(0 0 0 / .2)) 0 var(--texture-canvas-height) / 100% 100% no-repeat;
 }
-/* The live texture shares the image plane, its crop and the brand colours. */
-.plan-texture__master canvas {
+/* One native-density surface for each active card. The painterly fallback
+   remains underneath, ready for context loss and reduced motion. */
+.plan-texture__paint > canvas {
   position:absolute;
-  inset:0;
+  inset:0 0 auto;
   width:100%;
-  height:100%;
-  animation:plan-flow-in 360ms ease-out;
+  height:auto;
+  min-height:100%;
+  pointer-events:none;
 }
-@keyframes plan-flow-in { from { opacity:0; } }
+.pricing-card__cta .plan-texture__paint > canvas {
+  top:auto;
+  bottom:0;
+  min-height:0;
+  height:calc(100% - var(--card-cta-offset, 0px));
+}
 @media (prefers-reduced-motion: reduce) {
-  .plan-texture__master canvas { display:none; }
+  .plan-texture__paint > canvas { display:none; }
 }

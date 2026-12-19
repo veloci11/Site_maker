@@ -6,10 +6,15 @@ Pour générer les images depuis la racine du site, lancer Blender en arrière-p
 
 ```sh
 blender --background --factory-startup --python-exit-code 1 --python docs/asset-sources/studio/create.py -- final
-for part in arrow check code compose cursor knob message toggle content essentials features launch visibility
+for part in arrow check code compose cursor knob message toggle content essentials features launch visibility shield privacy question reply lining letter envelope
 do
   cwebp -quiet -q 90 -m 5 -sharp_yuv "docs/asset-sources/studio/final-$part.png" -o "src/assets/studio/$part.webp"
 done
 ```
 
-Le mode `draft` permet de contrôler le cadrage rapidement. Pour refaire un seul objet, donner son nom après le mode. Le curseur `compose` de la première étape est plus profond que `cursor` dans la scène d’accueil. Garder le même cadrage pour `toggle` et `knob`, animés séparément sur le site.
+Le mode `draft` permet de contrôler le cadrage rapidement. Pour refaire un seul objet, donner son nom après le mode. Les PNG de travail restent dans ce dossier. Seuls les rendus utilisés sont exportés en WebP vers `src/assets/studio`.
+
+- Le curseur `compose` conserve sa tranche en titane et son inclinaison modérée. Le curseur d’accueil utilise la même découpe et un biseau teinté aux cinq couleurs de la marque.
+- Utiliser la même caméra pour `toggle` et `knob`. Le déplacement du bouton et la pointe du curseur sont calés dans `studio-mark.css`.
+- Les trois couches `lining`, `letter` et `envelope` partagent la vue `envelope_view`. Conserver tout le transparent autour de chaque objet pour que le courrier passe derrière le rabat.
+- Les bulles `question` et `reply` sont composées séparément dans `studio-scenes.css`. Les autres rendus illustrent la sécurité, les données personnelles, les étapes du projet, la confirmation et les rubriques du configurateur.

@@ -7,6 +7,7 @@
 .configurator-card-column { position:sticky; top:min(calc(var(--public-header-height) + 16px),calc(100dvh - var(--selected-plan-height,580px) - 24px)); min-width:0; }
 .selected-plan { --plan-padding:32px; --option-duration:620ms; --option-ease:cubic-bezier(.25,.1,.25,1); position:relative; isolation:isolate; overflow:hidden; display:flex; flex-direction:column; padding:32px; border-radius:24px; color:#fff; }
 .selected-plan__content { display:flex; flex:1; flex-direction:column; min-width:0; text-shadow:0 1px 3px rgb(5 4 15 / .65); }
+.public-shell .selected-plan__content { text-shadow:0 1px 3px rgb(5 4 15 / .64), 0 0 1px rgb(5 4 15 / .38); }
 .selected-plan__copy { display:flex; flex:1; flex-direction:column; min-width:0; }
 .selected-plan__surface { position:absolute; inset:0; z-index:-1; isolation:isolate; overflow:hidden; border-radius:inherit; background:#302149; pointer-events:none; }
 .pricing-card--immersif .selected-plan__surface { background:#090719; }
@@ -18,6 +19,9 @@
 .selected-plan__change { display:inline-flex; align-items:center; flex-shrink:0; gap:6px; height:32px; padding:6px 10px; border:1px solid rgb(255 255 255 / .38); border-radius:999px; color:inherit; background:rgb(255 255 255 / .08); font-size:12px; line-height:18px; white-space:nowrap; transition:background-color 180ms ease,border-color 180ms ease; }
 .selected-plan__change:hover { background:rgb(255 255 255 / .18); }
 .selected-plan__change[data-state="open"] { background:rgb(255 255 255 / .18); border-color:rgb(255 255 255 / .65); }
+.public-shell .selected-plan__eyebrow { opacity:1; }
+.public-shell .selected-plan__change { background-color:rgb(17 8 30 / .31); border-color:rgb(255 255 255 / .5); }
+.public-shell .selected-plan__change:is(:hover,:focus-visible,[data-state="open"]) { background-color:rgb(17 8 30 / .45); border-color:rgb(255 255 255 / .8); }
 .selected-plan__change > svg { transition:transform 220ms cubic-bezier(.25,.75,.25,1); }
 .selected-plan__change[data-state="open"] > svg { transform:rotate(180deg); }
 @media (prefers-reduced-motion: reduce) {
@@ -101,7 +105,7 @@
  .public-offers-menu.selected-plan-menu:is([data-state="open"],[data-state="closed"]) { animation:none; }
 }
 .public-offers-menu.selected-plan-menu .dropdown-item { min-height:40px; padding:10px 12px; color:#fff; background:transparent; font-size:13px; }
-.selected-plan-menu .dropdown-item[aria-current="page"] { background:rgb(255 255 255 / .1); }
+.public-offers-menu.selected-plan-menu .dropdown-item[aria-current="page"] { background:rgb(255 255 255 / .1); }
 .selected-plan-menu .select-separator { margin:5px 0; background:rgb(255 255 255 / .2); }
 .public-offers-menu.selected-plan-menu .public-offer-link > svg { color:inherit; }
 .existing-site-page { padding-bottom:64px; }
@@ -153,8 +157,17 @@
 .configurator-group__icon + .configurator-group__number { position:absolute; width:1px; height:1px; overflow:hidden; clip-path:inset(50%); }
 .configurator-group__copy:has(.configurator-group__icon) .configurator-group__summary { padding-left:50px; }
 @media (prefers-reduced-motion:no-preference) {
- .configurator-group__icon { transition:transform 300ms cubic-bezier(.2,.8,.25,1); }
- .accordion-trigger:is(:hover,:focus-visible,[data-state="open"]) .configurator-group__icon { transform:translateY(-2px) rotate(-5deg); }
+ /* Each icon settles upright as its section opens. The document stack
+    faces the other way in the original render. */
+ .configurator-group__icon { --level:7deg; transition:transform 360ms cubic-bezier(.2,.8,.25,1); }
+ .configurator-group__icon[data-group="content"] { --level:-7deg; }
+ .configurator-group__icon[data-group="essentials"] { --level:11deg; }
+ .accordion-trigger:focus-visible .configurator-group__icon { transform:translateY(-2px) rotate(var(--level)); }
+ @media (hover:hover) {
+  .accordion-trigger:hover .configurator-group__icon { transform:translateY(-2px) rotate(var(--level)); }
+ }
+ .accordion-trigger[data-state="open"] .configurator-group__icon { transform:rotate(var(--level)) scale(1.09); }
+ .accordion-trigger:active .configurator-group__icon { transform:rotate(var(--level)) scale(.95); transition-duration:80ms; }
 }
 .configurator-group__count { display:inline-flex; align-items:center; justify-content:center; min-width:21px; height:21px; padding:0 6px; border-radius:999px; background:#e6dff0; font-size:11px; font-weight:500; color:#42334f; }
 .configurator-choice-list { display:grid; padding-bottom:32px; }

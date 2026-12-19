@@ -1,5 +1,11 @@
 # studio — décisions et consignes actuelles
 
+## Dégradés et objets Pixelito (19 décembre 2026)
+
+Mathis a validé « C · Nappes lentes » avec un grain fin de petits points fixes. Conserver cette vitesse, les couleurs des trois forfaits et la finesse des points au survol comme dans le configurateur ouvert. Les couleurs glissent sous le grain. Ce choix remplace l’ancien bref déplacement du grain. Éviter les masques visibles, les spirales et les bulles. Conserver l’essai « Lampe à lave » dans `docs/asset-sources/textures/` pour plus tard.
+
+Garder le symbole de trois quarts et les objets d’interface mats sur l’accueil. Les pictogrammes accompagnent les rubriques d’options, les étapes, la FAQ et le contact. Les forfaits restent sans illustration. Respecter la réduction du mouvement et le rendu fixe si WebGL 2 manque.
+
 ## Animation de l’accueil et symbole Pixelito (14 décembre 2026)
 
 Mathis souhaite un fond animé dans les tons du site, sans arc-en-ciel, sélecteur de couleur ni bouton Pause. Garder « Clé en main. » sans trait. Les éléments flottants évoquent une interface avec bouton, interrupteur et curseur. Écarter l’anneau et l’astérisque en volume.

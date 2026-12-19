@@ -1,124 +1,148 @@
-import { useEffect, type RefObject } from 'react'
-import { desktopPlanMasterImage } from '../../lib/plan-images'
+import { useLayoutEffect, type RefObject } from 'react'
+import { planCrop, planRaster } from '../../lib/plan-flow-geometry'
+import { LIVE_PLAN_MOTION_QUERY } from '../../lib/plan-motion-policy'
+import pigments from '../../assets/plan-pigments.json'
+import vertex from './plan-flow.vert?raw'
+import fragment from './plan-flow.frag?raw'
 
-// A single, continuous coordinate field. Both axes ease back to the original
-// pixels at the edges, including the seam with the lower part of a long card.
-const vertex = `#version 300 es
-out vec2 uv;
-void main() {
-  vec2 p = vec2(gl_VertexID == 1 ? 2. : 0., gl_VertexID == 2 ? 2. : 0.);
-  uv = vec2(p.x, 1. - p.y);
-  gl_Position = vec4(p * 2. - 1., 0., 1.);
-}`
+// Preserve the shape as the same offer moves between thumbnail and quote.
+const clocks = new Map([
+  ['vitrine', { phase: 1.6 }],
+  ['connecte', { phase: 4.8 }],
+  ['immersif', { phase: 2.8 }],
+])
+let samples: Uint8Array<ArrayBuffer> | undefined
 
-const fragment = `#version 300 es
-precision highp float;
-uniform sampler2D artwork;
-uniform vec2 motion;
-in vec2 uv;
-out vec4 color;
-void main() {
-  float time = motion.x;
-  vec2 edge = 4. * uv * (1. - uv);
-  vec2 flow = vec2(
-    sin(6.6 * uv.y + time) + .46 * cos(4. * uv.x + 3.2 * uv.y - .73 * time),
-    cos(6.2 * uv.x - .83 * time) + .54 * sin(5. * uv.y - 3. * uv.x + .61 * time)
-  );
-  vec2 offset = vec2(.032, .054) * flow * edge.x * edge.y;
-  color = texture(artwork, uv + offset * smoothstep(0., .9, motion.y));
-}`
-
-function createRenderer(canvas: HTMLCanvasElement, image: HTMLImageElement) {
+function createRenderer(canvas: HTMLCanvasElement, surface: HTMLElement) {
   const gl = canvas.getContext('webgl2', { alpha: false, antialias: false, depth: false, powerPreference: 'low-power' })
   if (!gl) return
   const program = gl.createProgram()
+  const texture = gl.createTexture()
+  const dispose = () => {
+    gl.deleteTexture(texture)
+    gl.deleteProgram(program)
+    gl.getExtension('WEBGL_lose_context')?.loseContext()
+  }
   for (const [type, source] of [[gl.VERTEX_SHADER, vertex], [gl.FRAGMENT_SHADER, fragment]] as const) {
     const shader = gl.createShader(type)
-    if (!shader) return
+    if (!shader) return dispose()
     gl.shaderSource(shader, source)
     gl.compileShader(shader)
     gl.attachShader(program, shader)
     gl.deleteShader(shader)
   }
   gl.linkProgram(program)
-  if (!gl.getProgramParameter(program, gl.LINK_STATUS)) return
+  if (!gl.getProgramParameter(program, gl.LINK_STATUS)) {
+    if (import.meta.env.DEV) console.warn('Pixelito', gl.getProgramInfoLog(program))
+    return dispose()
+  }
   gl.useProgram(program)
-  const motion = gl.getUniformLocation(program, 'motion')
-  const texture = gl.createTexture()
+  const style = getComputedStyle(surface)
+  const x = Number(style.getPropertyValue('--plasma-x'))
+  const y = Number(style.getPropertyValue('--plasma-y'))
+  const scaleX = Number(style.getPropertyValue('--card-scale-x'))
+  const scaleY = Number(style.getPropertyValue('--card-scale-y'))
+  gl.uniform4f(gl.getUniformLocation(program, 'crop'), ...planCrop(x, y, scaleX, scaleY))
+  const aspect = gl.getUniformLocation(program, 'aspect')
+  const time = gl.getUniformLocation(program, 'time')
+  const rasterWidth = gl.getUniformLocation(program, 'rasterWidth')
+  const grainAmount = gl.getUniformLocation(program, 'grainAmount')
   gl.bindTexture(gl.TEXTURE_2D, texture)
-  // Filter the fine grain before downsampling so it stays stable in motion.
-  gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, gl.LINEAR_MIPMAP_LINEAR)
+  gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, gl.LINEAR)
   gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_S, gl.CLAMP_TO_EDGE)
   gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE)
-  gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, gl.RGBA, gl.UNSIGNED_BYTE, image)
-  gl.generateMipmap(gl.TEXTURE_2D)
-  if (gl.getError() !== gl.NO_ERROR) return
+  const { columns, rgb } = pigments
+  samples ??= Uint8Array.from(atob(rgb), c => c.charCodeAt(0))
+  const rows = samples.length / (columns * 3)
+  gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGB, columns, rows, 0, gl.RGB, gl.UNSIGNED_BYTE, samples)
+  if (gl.getError() !== gl.NO_ERROR) return dispose()
   return {
-    draw(seconds: number, phase: number) {
-      gl.uniform2f(motion, (seconds + phase) * .63, seconds)
+    resize(w: number, h: number, cssWidth: number) {
+      if (canvas.width !== w) canvas.width = w
+      if (canvas.height !== h) canvas.height = h
+      gl.viewport(0, 0, w, h)
+      gl.uniform1f(aspect, h / w)
+      gl.uniform1f(rasterWidth, w)
+      // One grain per physical pixel. Give the finer dots on Retina a
+      // little more contrast instead of scaling up the paper texture.
+      gl.uniform1f(grainAmount, .115 * Math.min(1.43, Math.sqrt(w / cssWidth)))
+    },
+    draw(phase: number) {
+      gl.uniform1f(time, phase)
       gl.drawArrays(gl.TRIANGLES, 0, 3)
     },
-    dispose() {
-      gl.deleteTexture(texture)
-      gl.deleteProgram(program)
-      gl.getExtension('WEBGL_lose_context')?.loseContext()
-    },
+    dispose,
   }
 }
 
-/** Enhance the existing print only while visible. CSS owns the crop, colours
- * and static fallback, including when WebGL or the full image is unavailable. */
+/** Enhance the static print on public offers. No canvas is required for SSR,
+ * reduced motion, unavailable WebGL or a lost graphics context. */
 export function usePlanFlow(ref: RefObject<HTMLElement | null>, variant: string) {
-  useEffect(() => {
+  useLayoutEffect(() => {
     const card = ref.current
-    if (!card?.closest('.public-shell')) return
-    return mountPlanFlow(card, variant)
+    const clock = clocks.get(variant)
+    if (!clock || !card?.closest('.public-shell')) return
+    return mountPlanFlow(card, clock)
   }, [ref, variant])
 }
 
-function mountPlanFlow(card: HTMLElement, variant: string) {
-  const [surface, button] = card.querySelectorAll<HTMLElement>('.plan-texture__master')
+function mountPlanFlow(card: HTMLElement, clock: { phase: number }) {
+  const [surface, button] = card.querySelectorAll<HTMLElement>('.plan-texture__paint')
   if (!surface) return
-  const mobile = window.matchMedia('(width <= 760px)')
-  const touch = window.matchMedia('(hover: none), (pointer: coarse)')
+  const automatic = window.matchMedia(LIVE_PLAN_MOTION_QUERY)
   const motion = window.matchMedia('(prefers-reduced-motion: no-preference)')
-  const picture = surface.querySelector('img')
-  const cta = button?.closest('.pricing-card__cta')
-  const phase = variant === 'connecte' ? 4 : variant === 'immersif' ? 8 : 0
+  const cta = button?.closest<HTMLElement>('.pricing-card__cta')
+  const selected = card.classList.contains('selected-plan')
+  const listeners = new AbortController()
+  const { signal } = listeners
   let visible = false
   let active = false
   let failed = false
   let copyButton = false
   let frame = 0
-  let elapsed = 0
-  let lastFrame = 0
+  let previous = 0
+  let dirty = true
   let renderer: ReturnType<typeof createRenderer>
-  let pending: HTMLImageElement | undefined
   let canvas: HTMLCanvasElement | undefined
   let copy: CanvasRenderingContext2D | null = null
 
+  function resize() {
+    if (!renderer || !canvas) return
+    const width = surface.clientWidth
+    const height = surface.clientHeight
+    if (!width || !height) return
+    const { w, h } = planRaster(width, height, window.devicePixelRatio || 1, selected)
+    renderer.resize(w, h, width)
+    if (copy && cta) {
+      const strip = Math.ceil(cta.clientHeight * canvas.width / width)
+      if (copy.canvas.width !== canvas.width) copy.canvas.width = canvas.width
+      if (copy.canvas.height !== strip) copy.canvas.height = strip
+    }
+    dirty = false
+  }
+
   function draw(now: number) {
     if (!active || !renderer || !canvas) return
-    // Resume from the last rendered shape even after a long pause.
-    elapsed += Math.min(50, Math.max(0, now - lastFrame)) / 1000
-    lastFrame = now
-    renderer.draw(elapsed, phase)
-    // The title and CTA are two crops of the exact same frame.
-    if (copyButton && button) {
-      if (!copy) {
-        const mirror = canvas.cloneNode() as HTMLCanvasElement
-        copy = mirror.getContext('2d', { alpha: false })
-        if (copy) button.append(mirror)
-      }
-      copy?.drawImage(canvas, 0, 0)
-    }
     frame = requestAnimationFrame(draw)
+    const resized = dirty
+    if (dirty) resize()
+    if (dirty) return
+    // A slow liquid surface does not need 120 redraws per second on ProMotion.
+    if (!resized && previous && now - previous < 1000 / 60 - 1) return
+    const elapsed = previous ? Math.min(64, Math.max(0, now - previous)) : 0
+    clock.phase += elapsed * .00043
+    previous = now
+    renderer.draw(clock.phase)
+    if (copyButton && copy) {
+      // Only mirror the visible strip at the bottom, not the entire card.
+      const { width, height } = copy.canvas
+      copy.drawImage(canvas, 0, canvas.height - height, width, height, 0, 0, width, height)
+    }
   }
 
   function dispose() {
+    active = false
     cancelAnimationFrame(frame)
-    elapsed = 0
-    pending = undefined
     copy?.canvas.remove()
     copy = null
     canvas?.removeEventListener('webglcontextlost', fallback)
@@ -126,6 +150,7 @@ function mountPlanFlow(card: HTMLElement, variant: string) {
     canvas = undefined
     renderer?.dispose()
     renderer = undefined
+    dirty = true
   }
 
   function fallback() {
@@ -133,67 +158,64 @@ function mountPlanFlow(card: HTMLElement, variant: string) {
     dispose()
   }
 
-  function prepare() {
-    const image = mobile.matches && picture ? picture : new Image()
-    if (image === picture) {
-      if (!image.complete || image.naturalWidth <= 1) return
-    } else {
-      image.src = desktopPlanMasterImage
-    }
-    pending = image
-    const source = image.currentSrc || image.src
-    void image.decode().then(() => {
-      if (pending !== image || image.currentSrc !== source) return
-      pending = undefined
-      if (!active) return
+  function update(snapshot = false) {
+    if (signal.aborted || failed) return
+    if (!motion.matches) return dispose()
+    const focus = card.matches(':focus-visible')
+    copyButton = Boolean(cta && (focus || cta.matches(':hover, :active')))
+    const engaged = focus || (automatic.matches ? Boolean(button) : card.matches(':hover, :active'))
+    active = visible && !document.hidden && (selected || engaged)
+    cancelAnimationFrame(frame)
+    if (!active && !snapshot) return
+    if (!canvas) {
       canvas = document.createElement('canvas')
-      canvas.width = Math.min(button ? 900 : 1200, image.naturalWidth)
-      canvas.height = Math.round(canvas.width * image.naturalHeight / image.naturalWidth)
-      renderer = createRenderer(canvas, image)
+      renderer = createRenderer(canvas, surface)
       if (!renderer) return fallback()
       canvas.addEventListener('webglcontextlost', fallback)
       surface.append(canvas)
-      draw(performance.now())
-    }).catch(() => { if (pending === image) pending = undefined })
+    }
+    if (copyButton && button && !copy) {
+      const strip = document.createElement('canvas')
+      copy = strip.getContext('2d', { alpha: false })
+      if (copy) {
+        button.append(strip)
+        dirty = true
+      }
+    }
+    previous = 0
+    if (active) draw(performance.now())
+    else {
+      resize()
+      renderer?.draw(clock.phase)
+    }
   }
 
-  function update() {
-    const focus = card.matches(':focus-visible')
-    copyButton = Boolean(cta && (focus || cta.matches(':hover, :active')))
-    active = visible && !document.hidden && !failed && motion.matches &&
-      (!button || mobile.matches || touch.matches || focus || card.matches(':hover, :active'))
-    cancelAnimationFrame(frame)
-    if (!motion.matches) return dispose()
-    if (!active) return
-    if (renderer) frame = requestAnimationFrame(draw)
-    else if (!pending) prepare()
-  }
-
-  function changeImage() {
-    dispose()
-    update()
-  }
-
+  const size = new ResizeObserver(() => { dirty = true })
+  size.observe(surface)
+  if (cta) size.observe(cta)
   const observer = new IntersectionObserver(([entry]) => {
     visible = entry.isIntersecting
     update()
   })
   observer.observe(surface)
-  const listeners = new AbortController()
-  const { signal } = listeners
-  if (button) {
+  // Paint before the browser captures the shared element. On the way back,
+  // keep this single frame until the hit test or the observer takes over.
+  const snapshot = surface.closest<HTMLElement>('.plan-texture')?.parentElement
+  if (snapshot?.style.viewTransitionName && !document.hidden) update(true)
+  const refresh = () => update()
+  if (!selected) {
     for (const name of ['pointerenter', 'pointerleave', 'focusin', 'focusout'])
-      card.addEventListener(name, update, { signal })
-    cta?.addEventListener('pointerenter', update, { signal })
-    cta?.addEventListener('pointerleave', update, { signal })
+      card.addEventListener(name, refresh, { signal })
+    cta?.addEventListener('pointerenter', refresh, { signal })
+    cta?.addEventListener('pointerleave', refresh, { signal })
   }
-  document.addEventListener('visibilitychange', update, { signal })
-  motion.addEventListener('change', update, { signal })
-  touch.addEventListener('change', update, { signal })
-  mobile.addEventListener('change', changeImage, { signal })
-  picture?.addEventListener('load', changeImage, { signal })
+  document.addEventListener('visibilitychange', refresh, { signal })
+  window.addEventListener('resize', () => { dirty = true }, { signal })
+  motion.addEventListener('change', refresh, { signal })
+  automatic.addEventListener('change', refresh, { signal })
   return () => {
     observer.disconnect()
+    size.disconnect()
     listeners.abort()
     dispose()
   }
